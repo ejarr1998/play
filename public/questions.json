@@ -3208,6 +3208,626 @@
    "verified": "source",
    "source": "Monmouth University Polling Institute, 'America's Favorite Christmas Cookie', released Dec 7 2023 (fieldwork Nov 30-Dec 4 2023), https://www.monmouth.edu/polling-institute/reports/monmouthpoll_us_120723/",
    "fact": "Monmouth University phone poll of 803 US adults, Dec 2023. Only about half of Americans even have a favorite Christmas cookie."
+  },
+  {
+   "id": "sp-gavle-goat",
+   "mechanic": "speed",
+   "category": "Christmas Around the World",
+   "difficulty": 2,
+   "prompt": "Every December, a giant straw Christmas goat goes up in the town of Gävle, and pranksters keep trying to burn it. Which country?",
+   "answer": "Sweden",
+   "choices": [
+    "Norway",
+    "Finland",
+    "Denmark"
+   ],
+   "source": "Visit Sweden / Wikipedia, Gävle goat, https://en.wikipedia.org/wiki/G%C3%A4vle_goat",
+   "verified": "source"
+  },
+  {
+   "id": "sp-caracas-skates",
+   "mechanic": "speed",
+   "category": "Christmas Around the World",
+   "difficulty": 2,
+   "prompt": "Before Christmas in Caracas, Venezuela, some streets have been closed to cars so people can get to early-morning Mass how?",
+   "answer": "On roller skates",
+   "choices": [
+    "On horseback",
+    "By boat",
+    "On bicycles"
+   ],
+   "source": "Latin Post, Church-goers Roller-skate to Christmas Mass in Caracas, Venezuela, https://www.latinpost.com/articles/4882/20131217/christmas-latin-christmas-caracas-venezuela-venezuela-misas-de-aguinaldo-roller-skating-on-christmas.htm",
+   "verified": "source"
+  },
+  {
+   "id": "sp-ukraine-spider",
+   "mechanic": "speed",
+   "category": "Christmas Around the World",
+   "difficulty": 3,
+   "prompt": "In Ukraine, Christmas trees are often decorated with ornaments shaped like what, after a folk tale about a poor widow's tree?",
+   "answer": "Spiders and webs",
+   "choices": [
+    "Mice",
+    "Bats",
+    "Snails"
+   ],
+   "source": "Mental Floss, Why Ukrainians Hang Spider Webs on Their Christmas Trees, https://mentalfloss.com/posts/why-eastern-europeans-hang-spider-webs-from-christmas-trees",
+   "verified": "source"
+  },
+  {
+   "id": "sp-jbr-singer",
+   "mechanic": "speed",
+   "category": "Christmas Music",
+   "difficulty": 2,
+   "prompt": "Who recorded the original 1957 hit version of \"Jingle Bell Rock\"?",
+   "answer": "Bobby Helms",
+   "choices": [
+    "Brenda Lee",
+    "Elvis Presley",
+    "Gene Autry"
+   ],
+   "source": "Wikipedia, Jingle Bell Rock, https://en.wikipedia.org/wiki/Jingle_Bell_Rock",
+   "verified": "source"
+  },
+  {
+   "id": "sp-brenda-lee-age",
+   "mechanic": "speed",
+   "category": "Christmas Music",
+   "difficulty": 3,
+   "prompt": "Brenda Lee recorded \"Rockin' Around the Christmas Tree\" in 1958. How old was she?",
+   "answer": "13",
+   "choices": [
+    "16",
+    "19",
+    "22"
+   ],
+   "source": "NPR, 65 years after release, a rockin' Christmas classic hits number one, https://www.npr.org/2023/12/08/1198909457/65-years-after-release-a-rockin-christmas-classic-hits-number-one",
+   "verified": "source"
+  },
+  {
+   "id": "sp-die-hard-sweatshirt",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "prompt": "In \"Die Hard\", John McClane sends a dead terrorist down in the elevator wearing a Santa hat and a sweatshirt that says what?",
+   "answer": "Now I have a machine gun. Ho-ho-ho.",
+   "choices": [
+    "Yippee-ki-yay",
+    "Merry Christmas from Nakatomi",
+    "Welcome to the party, pal"
+   ],
+   "source": "Filmsite, Die Hard (1988) Greatest Film Scenes, https://www.filmsite.org/diehard.html",
+   "verified": "source"
+  },
+  {
+   "id": "sp-buzz-tarantula",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "prompt": "In \"Home Alone\", which of Kevin's older brothers keeps a pet tarantula?",
+   "answer": "Buzz",
+   "choices": [
+    "Jeff",
+    "Fuller",
+    "Frank"
+   ],
+   "fact": "Fuller is a cousin and Frank is an uncle.",
+   "source": "Wikipedia, Home Alone, https://en.wikipedia.org/wiki/Home_Alone",
+   "verified": "source"
+  },
+  {
+   "id": "sp-wet-bandits",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "prompt": "In the first \"Home Alone\", what do Harry and Marv call themselves, after Marv's habit of flooding the houses they rob?",
+   "answer": "The Wet Bandits",
+   "choices": [
+    "The Sticky Bandits",
+    "The Flood Bandits",
+    "The Soggy Bandits"
+   ],
+   "fact": "In \"Home Alone 2\" they become the Sticky Bandits.",
+   "source": "Wikipedia, Home Alone, https://en.wikipedia.org/wiki/Home_Alone",
+   "verified": "source"
+  },
+  {
+   "id": "sp-papa-elf",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "prompt": "In \"Elf\", which comedy legend plays Papa Elf, who raises Buddy at the North Pole?",
+   "answer": "Bob Newhart",
+   "choices": [
+    "Ed Asner",
+    "James Caan",
+    "Steve Martin"
+   ],
+   "fact": "Ed Asner plays Santa and James Caan plays Buddy's real dad.",
+   "source": "Wikipedia, Elf (film), https://en.wikipedia.org/wiki/Elf_(film)",
+   "verified": "source"
+  },
+  {
+   "id": "sp-eddie-dog",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 3,
+   "prompt": "In \"National Lampoon's Christmas Vacation\", what is the name of Cousin Eddie's dog?",
+   "answer": "Snots",
+   "choices": [
+    "Rufus",
+    "Buster",
+    "Sparky"
+   ],
+   "source": "Wikipedia, National Lampoon's Christmas Vacation, https://en.wikipedia.org/wiki/Christmas_Vacation",
+   "verified": "source"
+  },
+  {
+   "id": "sp-bedford-falls",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "prompt": "In \"It's a Wonderful Life\", George Bailey lives in which small town?",
+   "answer": "Bedford Falls",
+   "choices": [
+    "Pottersville",
+    "Mayberry",
+    "Stars Hollow"
+   ],
+   "fact": "Pottersville is what it becomes in the world where George was never born.",
+   "source": "Wikipedia, It's a Wonderful Life, https://en.wikipedia.org/wiki/It%27s_a_Wonderful_Life",
+   "verified": "source"
+  },
+  {
+   "id": "sp-crumpit",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 3,
+   "prompt": "The Grinch lives in a cave on top of which mountain, high above Whoville?",
+   "answer": "Mount Crumpit",
+   "choices": [
+    "Mount Grumpet",
+    "Mount Whoopla",
+    "Mount Snarlbark"
+   ],
+   "source": "Wikipedia, How the Grinch Stole Christmas!, https://en.wikipedia.org/wiki/How_the_Grinch_Stole_Christmas!",
+   "verified": "source"
+  },
+  {
+   "id": "sp-hermey",
+   "mechanic": "speed",
+   "category": "Christmas TV",
+   "difficulty": 2,
+   "prompt": "In the 1964 \"Rudolph the Red-Nosed Reindeer\" special, which elf would rather be a dentist than make toys?",
+   "answer": "Hermey",
+   "choices": [
+    "Yukon Cornelius",
+    "Bumble",
+    "Clarice"
+   ],
+   "source": "Wikipedia, Rudolph the Red-Nosed Reindeer (TV special), https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer_(TV_special)",
+   "verified": "source"
+  },
+  {
+   "id": "sp-billy-mack",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 3,
+   "prompt": "In \"Love Actually\", aging rocker Billy Mack hits Christmas No. 1 with a reworked version of a love song. What is his single called?",
+   "answer": "Christmas Is All Around",
+   "choices": [
+    "Christmas Is Coming Home",
+    "All I Want Is Christmas",
+    "Rock and Roll Christmas"
+   ],
+   "source": "Wikipedia, Love Actually, https://en.wikipedia.org/wiki/Love_Actually",
+   "verified": "source"
+  },
+  {
+   "id": "sp-randy-piggies",
+   "mechanic": "speed",
+   "category": "Christmas Movies",
+   "difficulty": 1,
+   "prompt": "In \"A Christmas Story\", Ralphie's mom gets little brother Randy to eat by asking him to show her how what animals eat?",
+   "answer": "The piggies",
+   "choices": [
+    "The puppies",
+    "The bunnies",
+    "The reindeer"
+   ],
+   "source": "Wikipedia, A Christmas Story, https://en.wikipedia.org/wiki/A_Christmas_Story",
+   "verified": "source"
+  },
+  {
+   "id": "sp-erised-socks",
+   "mechanic": "speed",
+   "category": "Christmas Books",
+   "difficulty": 2,
+   "prompt": "In the first Harry Potter book, Harry asks Dumbledore over Christmas what he sees in the Mirror of Erised. What does Dumbledore say?",
+   "answer": "A pair of thick woolen socks",
+   "choices": [
+    "His family",
+    "The Elder Wand",
+    "A lemon drop"
+   ],
+   "fact": "Harry suspects it was not entirely true.",
+   "source": "J.K. Rowling, Harry Potter and the Philosopher's/Sorcerer's Stone, ch. 12 'The Mirror of Erised' (Bloomsbury 1997)",
+   "verified": "source"
+  },
+  {
+   "id": "sp-venus-day",
+   "mechanic": "speed",
+   "category": "Science",
+   "difficulty": 3,
+   "prompt": "On which planet does it take longer to spin once on its axis than to go once around the Sun?",
+   "answer": "Venus",
+   "choices": [
+    "Mercury",
+    "Mars",
+    "Neptune"
+   ],
+   "source": "NASA Science, Venus: Facts, https://science.nasa.gov/venus/venus-facts/",
+   "verified": "source"
+  },
+  {
+   "id": "sp-sudan-pyramids",
+   "mechanic": "speed",
+   "category": "History",
+   "difficulty": 3,
+   "prompt": "Which country has more ancient pyramids than Egypt?",
+   "answer": "Sudan",
+   "choices": [
+    "Morocco",
+    "Ethiopia",
+    "Kenya"
+   ],
+   "source": "History.co.uk, Sudan: why does it have so many pyramids?, https://www.history.co.uk/articles/sudan-so-many-pyramids",
+   "verified": "source"
+  },
+  {
+   "id": "sp-shortest-flight",
+   "mechanic": "speed",
+   "category": "Geography",
+   "difficulty": 3,
+   "prompt": "The world's shortest scheduled passenger flight takes under two minutes and links two islands in which country?",
+   "answer": "Scotland",
+   "choices": [
+    "Norway",
+    "Iceland",
+    "Canada"
+   ],
+   "source": "Guinness World Records, Shortest domestic scheduled flight, https://www.guinnessworldrecords.com/world-records/63191-shortest-domestic-scheduled-flight",
+   "verified": "source"
+  },
+  {
+   "id": "sp-letter-q",
+   "mechanic": "speed",
+   "category": "Geography",
+   "difficulty": 2,
+   "prompt": "Which is the only letter of the alphabet that does not appear in any U.S. state name?",
+   "answer": "Q",
+   "choices": [
+    "J",
+    "X",
+    "Z"
+   ],
+   "source": "Merriam-Webster / any state list; e.g. World Atlas, https://www.worldatlas.com/",
+   "verified": "source"
+  },
+  {
+   "id": "sp-scotland-unicorn",
+   "mechanic": "speed",
+   "category": "Geography",
+   "difficulty": 2,
+   "prompt": "What is the national animal of Scotland?",
+   "answer": "The unicorn",
+   "choices": [
+    "The red stag",
+    "The lion",
+    "The golden eagle"
+   ],
+   "source": "Scotland.org (official), What is the national animal of Scotland?, https://www.scotland.org/inspiration/what-is-the-national-animal-of-scotland",
+   "verified": "source"
+  },
+  {
+   "id": "sp-wombat-cube",
+   "mechanic": "speed",
+   "category": "Science",
+   "difficulty": 1,
+   "prompt": "Thanks to its uniquely shaped intestines, what shape is wombat poop?",
+   "answer": "Cube",
+   "choices": [
+    "Star",
+    "Spiral",
+    "Pyramid"
+   ],
+   "source": "Georgia Tech / Soft Matter (2021), How do wombats make cubed poo?, https://pubs.rsc.org/en/content/articlelanding/2021/sm/d0sm01230k",
+   "verified": "source"
+  },
+  {
+   "id": "sp-polar-skin",
+   "mechanic": "speed",
+   "category": "Science",
+   "difficulty": 2,
+   "prompt": "Under all that white fur, what color is a polar bear's skin?",
+   "answer": "Black",
+   "choices": [
+    "White",
+    "Pink",
+    "Gray"
+   ],
+   "source": "Polar Bears International, Polar bear facts, https://polarbearsinternational.org/polar-bears-changing-arctic/polar-bear-facts/",
+   "verified": "source"
+  },
+  {
+   "id": "sp-ketchup-medicine",
+   "mechanic": "speed",
+   "category": "Food",
+   "difficulty": 2,
+   "prompt": "In the 1830s, tomato ketchup was promoted in the U.S. as what?",
+   "answer": "Medicine",
+   "choices": [
+    "Hair dye",
+    "Paint",
+    "Perfume"
+   ],
+   "source": "JSTOR Daily, 'Tomatoes as Medicine', https://daily.jstor.org/tomatoes-as-medicine (drawing on Andrew F. Smith, The Tomato in America)",
+   "verified": "source"
+  },
+  {
+   "id": "sp-german-choc",
+   "mechanic": "speed",
+   "category": "Food",
+   "difficulty": 2,
+   "prompt": "German chocolate cake is named after what?",
+   "answer": "A chocolate maker named Sam German",
+   "choices": [
+    "The country of Germany",
+    "A German pastry chef",
+    "A town in Germany"
+   ],
+   "source": "NPR, 'Celebrating Not-So-German Chocolate Cake' (2007), https://www.npr.org/2007/06/23/11331541/celebrating-not-so-german-chocolate-cake",
+   "verified": "source"
+  },
+  {
+   "id": "sp-fortune-cookie",
+   "mechanic": "speed",
+   "category": "Food",
+   "difficulty": 3,
+   "prompt": "Fortune cookies are almost unknown in China. In which country did they become popular?",
+   "answer": "United States",
+   "choices": [
+    "China",
+    "Singapore",
+    "South Korea"
+   ],
+   "source": "Yale Global / New York Times (Jennifer 8. Lee), 'Solving a Riddle Wrapped in a Mystery Inside a Cookie', https://archive-yaleglobal.yale.edu/content/solving-riddle-wrapped-mystery-inside-cookie",
+   "verified": "source"
+  },
+  {
+   "id": "sp-harrison-tree",
+   "mechanic": "speed",
+   "category": "Christmas History",
+   "difficulty": 3,
+   "prompt": "Which president, a Hoosier, is usually credited with the first indoor Christmas tree in the White House, in 1889?",
+   "answer": "Benjamin Harrison",
+   "choices": [
+    "Abraham Lincoln",
+    "Theodore Roosevelt",
+    "Calvin Coolidge"
+   ],
+   "source": "White House Historical Association, 'White House Christmas Trees', https://www.whitehousehistory.org/press-room/press-backgrounders/white-house-christmas-trees",
+   "verified": "source"
+  },
+  {
+   "id": "sp-mass-ban",
+   "mechanic": "speed",
+   "category": "Christmas History",
+   "difficulty": 2,
+   "prompt": "From 1659 to 1681, celebrating Christmas could get you fined five shillings in which American colony?",
+   "answer": "Massachusetts",
+   "choices": [
+    "Virginia",
+    "Pennsylvania",
+    "New York"
+   ],
+   "source": "WBUR, 'Massachusetts holiday feasts: Puritans and the Christmas celebration ban' (2022), https://www.wbur.org/news/2022/12/24/mass-holiday-feasts-puritans-christmas-celebration-ban",
+   "verified": "source"
+  },
+  {
+   "id": "sp-napoleon-rabbits",
+   "mechanic": "speed",
+   "category": "History",
+   "difficulty": 2,
+   "prompt": "According to a famous story, Napoleon was once chased off during a hunt by a swarm of what?",
+   "answer": "Rabbits",
+   "choices": [
+    "Geese",
+    "Bees",
+    "Rats"
+   ],
+   "source": "Mental Floss, 'The Time Napoleon Was Attacked by Rabbits', https://www.mentalfloss.com/history/military/time-napoleon-was-attacked-rabbits",
+   "verified": "source"
+  },
+  {
+   "id": "sp-nintendo-cards",
+   "mechanic": "speed",
+   "category": "Video Games",
+   "difficulty": 2,
+   "prompt": "Nintendo was founded in Kyoto in 1889 to make what?",
+   "answer": "Playing cards",
+   "choices": [
+    "Bicycles",
+    "Sewing machines",
+    "Radios"
+   ],
+   "source": "Nintendo Co., Ltd., 'Corporate Information: Company History', https://www.nintendo.co.jp/corporate/en/history/index.html",
+   "verified": "source"
+  },
+  {
+   "id": "sp-playdoh",
+   "mechanic": "speed",
+   "category": "History",
+   "difficulty": 2,
+   "prompt": "Before it was a kids' toy, Play-Doh was sold as what?",
+   "answer": "Wallpaper cleaner",
+   "choices": [
+    "Window putty",
+    "Artists' modeling clay",
+    "Chewing gum"
+   ],
+   "source": "HuffPost, 'Play-Doh Was Originally Meant For Something Very Different', https://www.huffpost.com/entry/play-doh-was-originally-meant-for-something-very-different_n_5ac51703e4b09ef3b24300db",
+   "verified": "source"
+  },
+  {
+   "id": "sp-dillinger",
+   "mechanic": "speed",
+   "category": "Indiana",
+   "difficulty": 2,
+   "prompt": "In 1934, which Indiana-born gangster broke out of the Crown Point jail using a fake gun carved from wood?",
+   "answer": "John Dillinger",
+   "choices": [
+    "Al Capone",
+    "Baby Face Nelson",
+    "Pretty Boy Floyd"
+   ],
+   "source": "FBI, 'John Dillinger' (Famous Cases & Criminals), https://www.fbi.gov/history/cases-and-criminals/john-dillinger",
+   "verified": "source"
+  },
+  {
+   "id": "sp-elkhart-rv",
+   "mechanic": "speed",
+   "category": "Indiana",
+   "difficulty": 2,
+   "prompt": "Which Indiana city calls itself the \"RV Capital of the World\"?",
+   "answer": "Elkhart",
+   "choices": [
+    "Goshen",
+    "South Bend",
+    "Kokomo"
+   ],
+   "source": "Inside INdiana Business, 'How Elkhart Became the RV Capital of the World', https://www.insideindianabusiness.com/articles/thursday-how-elkhart-became-the-rv-capital-of-the-world",
+   "verified": "source"
+  },
+  {
+   "id": "sp-letterman",
+   "mechanic": "speed",
+   "category": "Indiana",
+   "difficulty": 1,
+   "prompt": "Which late-night host grew up in Indianapolis and worked as a TV weatherman there before moving to L.A.?",
+   "answer": "David Letterman",
+   "choices": [
+    "Jay Leno",
+    "Conan O'Brien",
+    "Johnny Carson"
+   ],
+   "source": "CBS New York, 'David Letterman career', https://www.cbsnews.com/newyork/news/david-letterman-career",
+   "verified": "source"
+  },
+  {
+   "id": "sp-true-american",
+   "mechanic": "speed",
+   "category": "TV",
+   "difficulty": 2,
+   "prompt": "On \"New Girl\", the loft's chaotic drinking game where the floor is lava is called what?",
+   "answer": "True American",
+   "choices": [
+    "Beer Pong",
+    "Kings Cup",
+    "Flip Cup"
+   ],
+   "source": "Screen Rant, 'New Girl: True American drinking game rules', https://screenrant.com/new-girl-show-true-american-drinking-game-rules/",
+   "verified": "source"
+  },
+  {
+   "id": "sp-duloc",
+   "mechanic": "speed",
+   "category": "Movies",
+   "difficulty": 2,
+   "prompt": "In \"Shrek\", Lord Farquaad rules over which kingdom?",
+   "answer": "Duloc",
+   "choices": [
+    "Far Far Away",
+    "Camelot",
+    "Dunroamin"
+   ],
+   "source": "Wikipedia, 'Lord Farquaad', https://en.wikipedia.org/wiki/Lord_Farquaad",
+   "verified": "source"
+  },
+  {
+   "id": "sp-backrub",
+   "mechanic": "speed",
+   "category": "Tech",
+   "difficulty": 2,
+   "prompt": "Before it was called Google, Larry Page and Sergey Brin's search engine had what name?",
+   "answer": "BackRub",
+   "choices": [
+    "Googol",
+    "PageRank",
+    "Searchy"
+   ],
+   "source": "History of Information, 'Google Begins with a Search Engine Called BackRub', https://www.historyofinformation.com/detail.php?id=1088",
+   "verified": "source"
+  },
+  {
+   "id": "sp-snapchat-picaboo",
+   "mechanic": "speed",
+   "category": "Tech",
+   "difficulty": 3,
+   "prompt": "Snapchat launched in 2011 under what original name?",
+   "answer": "Picaboo",
+   "choices": [
+    "Snapshot",
+    "Flashbox",
+    "Ghostgram"
+   ],
+   "source": "Wikipedia, 'Snapchat', https://en.wikipedia.org/wiki/Snapchat",
+   "verified": "source"
+  },
+  {
+   "id": "sp-xmas-tree-lights-edison",
+   "mechanic": "speed",
+   "category": "Christmas History",
+   "difficulty": 3,
+   "prompt": "The first electric Christmas tree lights were shown off in 1882 by a partner of which inventor?",
+   "answer": "Thomas Edison",
+   "choices": [
+    "Nikola Tesla",
+    "Alexander Graham Bell",
+    "George Westinghouse"
+   ],
+   "source": "Guinness World Records, 'First electric Christmas tree lights', https://www.guinnessworldrecords.com/world-records/720033-first-electric-christmas-tree-lights",
+   "verified": "source"
+  },
+  {
+   "id": "sp-candy-cane-state",
+   "mechanic": "speed",
+   "category": "Christmas",
+   "difficulty": 3,
+   "prompt": "In the 1950s, a priest invented a machine that bent candy canes for his brother-in-law's candy company. Which state was the company in?",
+   "answer": "Georgia",
+   "choices": [
+    "Indiana",
+    "Michigan",
+    "Pennsylvania"
+   ],
+   "source": "Arkansas Catholic, 'Candy-cane priest from Little Rock had a sweet secret' (2017), https://arkansas-catholic.org/2017/12/21/candy-cane-priest-from-little-rock-had-a-sweet-secret/",
+   "verified": "source"
+  },
+  {
+   "id": "sp-twas-author",
+   "mechanic": "speed",
+   "category": "Christmas Books",
+   "difficulty": 2,
+   "prompt": "\"'Twas the Night Before Christmas\" is traditionally credited to Clement Clarke Moore, but some scholars argue it was written by whom?",
+   "answer": "Henry Livingston Jr.",
+   "choices": [
+    "Washington Irving",
+    "Edgar Allan Poe",
+    "Charles Dickens"
+   ],
+   "source": "Columbia Magazine, 'The Story Behind the Most Famous Christmas Poem of All', https://magazine.columbia.edu/article/story-behind-most-famous-christmas-poem-all",
+   "verified": "source"
   }
  ]
 }
