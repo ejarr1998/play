@@ -1,3 +1,21 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import PlayerApp from './player/PlayerApp';
+
+// Phones load only the player bundle; the TV and review page load their own.
+const HostApp = lazy(() => import('./host/HostApp'));
+const ReviewApp = lazy(() => import('./review/ReviewApp'));
+
 export default function App() {
-  return <main style={{ padding: 32, fontFamily: 'Inter, sans-serif' }}>Operation Play: work in progress.</main>;
+  return (
+    <BrowserRouter>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/host" element={<HostApp />} />
+          <Route path="/review" element={<ReviewApp />} />
+          <Route path="*" element={<PlayerApp />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
 }

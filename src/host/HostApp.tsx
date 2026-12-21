@@ -1,0 +1,162 @@
+import { useCallback, useEffect, useReducer, useState } from 'react';
+import { get, ref } from 'firebase/database';
+import { loadBank } from '../lib/bank';
+import { db, ensureUser } from '../lib/firebase';
+import { sfx } from '../lib/sfx';
+import type { Question } from '../lib/types';
+import { HostEngine } from './engine';
+import { Stage } from './Stage';
+import { HostControls } from './HostControls';
+import { Lobby } from './screens/Lobby';
+import { Intro } from './screens/Intro';
+import { QuestionScreen } from './screens/QuestionScreen';
+import { RevealScreen } from './screens/RevealScreen';
+import { Standings } from './screens/Standings';
+import { Wager } from './screens/Wager';
+import { FinalQuestion, FinalReveal } from './screens/Final';
+import { GameOver } from './screens/GameOver';
+
+const HOST_ROOM = 'play:hostRoom';
+
+/** Questions marked "cut" on the review page are left out of the game. */
+async function loadPlayablePool(): Promise<Question[]> {
+  const [bank] = await Promise.all([loadBank(), ensureUser()]);
+  try {
+    const review = (await get(ref(db, 'review'))).val() as Record<string, string> | null;
+    if (review) return bank.filter((q) => review[q.id] !== 'cut');
+  } catch {
+    /* review data is optional */
+  }
+  return bank;
+}
+
+export default function HostApp() {
+  const [engine, setEngine] = useState<HostEngine | null>(null);
+  const [pool, setPool] = useState<Question[] | null>(null);
+  const [error, setError] = useState('');
+  const [resuming, setResuming] = useState(true);
+  const [, rerender] = useReducer((x: number) => x + 1, 0);
+  const [audioOn, setAudioOn] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Operation Play · TV';
+    let live = true;
+    (async () => {
+      try {
+        const p = await loadPlayablePool();
+        if (!live) return;
+        setPool(p);
+        const code = localStorage.getItem(HOST_ROOM);
+        if (code) {
+          const e = await HostEngine.resume(code, p);
+          if (e && live && e.state.phase !== 'over') setEngine(e);
+          else e?.dispose();
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        if (live) setResuming(false);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!engine) return;
+    const off = engine.subscribe(rerender);
+    return () => {
+      off();
+    };
+  }, [engine]);
+
+  useEffect(() => () => engine?.dispose(), [engine]);
+
+  const unlockAudio = useCallback(() => {
+    sfx.unlock();
+    setAudioOn(true);
+  }, []);
+
+  const newGame = useCallback(async () => {
+    if (!pool) return;
+    unlockAudio();
+    try {
+      engine?.dispose();
+      const e = await HostEngine.create(pool);
+      localStorage.setItem(HOST_ROOM, e.code);
+      setEngine(e);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }, [pool, engine, unlockAudio]);
+
+  if (!engine) {
+    return (
+      <Stage>
+        <Splash ready={!!pool && !resuming} error={error} onStart={newGame} count={pool?.length ?? 0} />
+      </Stage>
+    );
+  }
+
+  const s = engine.state;
+  let screen;
+  switch (s.phase) {
+    case 'lobby':
+      screen = <Lobby engine={engine} />;
+      break;
+    case 'intro':
+      screen = <Intro engine={engine} />;
+      break;
+    case 'question':
+      screen = <QuestionScreen engine={engine} />;
+      break;
+    case 'reveal':
+      screen = <RevealScreen engine={engine} />;
+      break;
+    case 'standings':
+      screen = <Standings engine={engine} />;
+      break;
+    case 'wager':
+      screen = <Wager engine={engine} />;
+      break;
+    case 'final':
+      screen = <FinalQuestion engine={engine} />;
+      break;
+    case 'finalReveal':
+      screen = <FinalReveal engine={engine} />;
+      break;
+    case 'over':
+      screen = <GameOver engine={engine} onNewGame={newGame} />;
+      break;
+  }
+
+  return (
+    <Stage>
+      <div key={s.phase + (s.question?.key ?? '')} style={{ position: 'absolute', inset: 0 }}>
+        {screen}
+      </div>
+      <HostControls engine={engine} audioOn={audioOn} onUnlock={unlockAudio} />
+    </Stage>
+  );
+}
+
+function Splash({ ready, error, onStart, count }: { ready: boolean; error: string; onStart: () => void; count: number }) {
+  return (
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
+      <span className="eyebrow">Christmas Trivia · 2026</span>
+      <h1 className="display" style={{ margin: 0, fontSize: 120, lineHeight: 1, color: 'var(--gold)' }}>
+        Operation Play
+      </h1>
+      {error ? (
+        <p style={{ color: 'var(--red)', fontSize: 20, maxWidth: 760, textAlign: 'center' }}>{error}</p>
+      ) : (
+        <p style={{ color: 'var(--muted)', fontSize: 20, margin: 0 }}>{ready ? `${count} questions loaded` : 'Loading…'}</p>
+      )}
+      <button className="btn btn-primary" style={{ height: 64, fontSize: 20, padding: '0 36px' }} disabled={!ready} onClick={onStart} autoFocus>
+        Open the lobby
+      </button>
+      <p style={{ color: 'var(--faint)', fontSize: 15, margin: 0 }}>Put this screen on the TV. Sound comes from here.</p>
+    </div>
+  );
+}

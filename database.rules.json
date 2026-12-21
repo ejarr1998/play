@@ -9,6 +9,13 @@
         ".validate": "newData.isString() && (newData.val() === 'keep' || newData.val() === 'cut' || newData.val() === 'fix') || !newData.exists()"
       }
     },
+    "reviewNotes": {
+      ".read": "auth != null",
+      "$qid": {
+        ".write": "auth != null",
+        ".validate": "newData.isString() && newData.val().length <= 300 || !newData.exists()"
+      }
+    },
     "rooms": {
       "$code": {
         ".validate": "$code.matches(/^[A-Z]{4}$/)",

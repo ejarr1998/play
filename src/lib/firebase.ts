@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInAnonymously, type User } from 'firebase/auth';
-import { getDatabase, onValue, ref } from 'firebase/database';
+import { connectAuthEmulator, getAuth, onAuthStateChanged, signInAnonymously, type User } from 'firebase/auth';
+import { connectDatabaseEmulator, getDatabase, onValue, ref } from 'firebase/database';
 
 // Public web config: safe to ship. Access is enforced by database.rules.json.
 const firebaseConfig = {
@@ -16,6 +16,13 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getDatabase(app);
+
+// `npm run dev:emu` points the app at local emulators (see README).
+if (import.meta.env.VITE_EMULATOR) {
+  const host = location.hostname;
+  connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
+  connectDatabaseEmulator(db, host, 9000);
+}
 
 let userPromise: Promise<User> | null = null;
 

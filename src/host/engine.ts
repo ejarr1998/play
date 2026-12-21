@@ -43,6 +43,8 @@ export interface HostPrivate {
 
 export const INITIAL_STATE: GameState = {
   phase: 'lobby',
+  phaseAt: 0,
+  prevScores: null,
   round: 0,
   plan: DEFAULT_PLAN,
   deadline: null,
@@ -90,6 +92,7 @@ export class HostEngine {
   /** Live data the host reads for the current question. */
   answers: Partial<Record<TeamId, TeamAnswer>> = {};
   buzzes: Partial<Record<TeamId, Buzz>> = {};
+  wagers: Partial<Record<TeamId, number>> = {};
 
   private subs: Unsubscribe[] = [];
   private qSubs: Unsubscribe[] = [];
@@ -181,6 +184,15 @@ export class HostEngine {
         this.autoAssignNewPlayers();
         this.emit();
       }),
+      onValue(r('wagers'), (s) => {
+        this.wagers = s.val() ?? {};
+        this.emit();
+        // Everyone has wagered: no need to wait out the clock.
+        const ids = this.activeTeamIds();
+        if (this.state.phase === 'wager' && ids.length && ids.every((t) => this.wagers[t] != null)) {
+          void this.setState({ deadline: Math.min(this.state.deadline ?? Infinity, serverNow() + 1500) });
+        }
+      }),
       onValue(r('state'), (s) => {
         if (s.exists()) this.state = { ...INITIAL_STATE, ...s.val() };
         this.emit();
@@ -221,6 +233,8 @@ export class HostEngine {
   }
 
   private async setState(patch: Partial<GameState>, extra: Record<string, unknown> = {}) {
+    if (patch.phase && patch.phase !== this.state.phase) patch = { ...patch, phaseAt: serverNow() };
+    else if (patch.phase === 'question' && patch.question?.key !== this.state.question?.key) patch = { ...patch, phaseAt: serverNow() };
     this.state = { ...this.state, ...patch };
     const paths: Record<string, unknown> = { ...extra };
     for (const [k, v] of Object.entries(patch)) paths[`state/${k}`] = v;
@@ -378,7 +392,7 @@ export class HostEngine {
     this.priv.qIdx = 0;
     qs.forEach((q) => (this.priv.used[q.id] = true));
     await this.savePrivate();
-    await this.setState({ phase: 'intro', round: i, question: null, reveal: null, deadline: null, lockedOut: null, judging: null });
+    await this.setState({ phase: 'intro', round: i, question: null, reveal: null, deadline: null, lockedOut: null, judging: null, prevScores: this.scores() });
   }
 
   private multiplier() {
@@ -509,6 +523,8 @@ export class HostEngine {
         reveal.points = r.points;
         reveal.notes = r.notes;
         reveal.answer = formatNumber(q.answer, q.format) + (q.unit ? ` ${q.unit}` : '');
+        reveal.answerValue = q.answer;
+        reveal.values = Object.fromEntries(Object.entries(guesses).filter(([, v]) => Number.isFinite(v))) as Partial<Record<TeamId, number>>;
         break;
       }
       case 'ranked': {
@@ -554,9 +570,11 @@ export class HostEngine {
   async revealNextSlot(): Promise<boolean> {
     const board = this.state.reveal?.board;
     if (this.state.phase !== 'reveal' || !board) return false;
-    const i = board.findIndex((b) => !b.shown);
+    // Flip from the bottom of the board up, so the top answer lands last.
+    let i = -1;
+    for (let k = board.length - 1; k >= 0; k--) if (!board[k].shown) { i = k; break; }
     if (i < 0) return false;
-    await this.write({ [`state/reveal/board/${i}/shown`]: true });
+    await this.write({ [`state/reveal/board/${i}/shown`]: true, [`state/reveal/board/${i}/shownAt`]: serverNow() });
     return true;
   }
 

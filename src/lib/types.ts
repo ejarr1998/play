@@ -127,11 +127,14 @@ export interface PublicQuestion {
 export interface Reveal {
   /** Closest / speed / final: the answer as text. */
   answer?: string;
+  /** Closest: the answer and each team's guess as numbers, for the number line. */
+  answerValue?: number;
+  values?: Partial<Record<TeamId, number>>;
   fact?: string;
   /** Ranked: correct order of item labels with details. */
   order?: { label: string; detail?: string }[];
   /** Survey: board slots, revealed progressively. */
-  board?: { text: string; points: number; shown: boolean; teams: TeamId[] }[];
+  board?: { text: string; points: number; shown: boolean; shownAt?: number; teams: TeamId[] }[];
   /** Points each team won on this question. */
   points: Partial<Record<TeamId, number>>;
   /** Per-team notes for the TV, e.g. "7 under", "bust", "3 of 4". */
@@ -142,6 +145,10 @@ export interface Reveal {
 
 export interface GameState {
   phase: Phase;
+  /** Server time the current phase began. Every TV animation and phone effect is timed from it. */
+  phaseAt: number;
+  /** Team scores when the current round began, for the standings race. */
+  prevScores: Partial<Record<TeamId, number>> | null;
   round: number; // 1-based index into plan
   plan: RoundPlan[];
   /** Server time (ms) when the current timer ends. */

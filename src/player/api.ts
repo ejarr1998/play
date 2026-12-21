@@ -122,10 +122,6 @@ export async function buzz(code: string, qKey: string, team: TeamId, name: strin
   await set(ref(db, `rooms/${code}/buzzes/${qKey}/${team}`), { uid, name, at: serverTimestamp(), pressedAt });
 }
 
-export async function pickOption(code: string, round: number, key: string) {
-  await set(ref(db, `rooms/${code}/picks/${round}`), key);
-}
-
 export async function wager(code: string, team: TeamId, amount: number) {
   await set(ref(db, `rooms/${code}/wagers/${team}`), Math.max(0, Math.round(amount)));
 }
