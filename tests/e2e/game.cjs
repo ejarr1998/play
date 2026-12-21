@@ -93,7 +93,7 @@ const errors = [];
           const guess = [Math.round(q.answer * 0.98), q.answer + 50, Math.round(q.answer * 0.9)][k];
           if (mate) { await mate.fill('#num', String(guess)); await mate.getByRole('button', { name: /^Send/ }).click(); await sleep(500); }
           if (k === 0) await shot('closest-question', ['TV', R[t].captain, ...(R[t].mates[0] ? [R[t].mates[0]] : [])]);
-          if (mate) await cap.getByRole('button', { name: new RegExp(guess.toLocaleString('en-US')) }).first().click();
+          if (mate) await cap.getByRole('button', { name: new RegExp(String(guess).split('').join(',?')) }).first().click();
           else await cap.fill('#num', String(guess));
           await sleep(300);
         } else if (q.mechanic === 'ranked') {
@@ -121,15 +121,15 @@ const errors = [];
       await sleep(1500 + 5 * 320);
       await shot('speed-typing', ['TV', 'Ana']);
       if (speedN === 1) {
-        // t0 mate buzzes, captain picks wrong; then t1 buzzes and is right
+        // t0 mate buzzes and picks wrong (any teammate can pick); then t1 buzzes and is right
         const m0 = phones[R.t0.mates[0] || R.t0.captain];
         await m0.getByRole('button', { name: 'Buzz' }).dispatchEvent('pointerdown');
         await sleep(900);
         await shot('speed-judging', ['TV', R.t0.captain, R.t0.mates[0] || R.t0.captain, R.t1.captain]);
         const wrong = q.choices[0];
-        await phones[R.t0.captain].getByRole('button', { name: wrong, exact: true }).click();
+        await m0.getByRole('button', { name: wrong, exact: true }).click();
         await sleep(1500);
-        await shot('speed-wrong', ['TV', R.t0.captain]);
+        await shot('speed-wrong', ['TV', R.t0.captain, R.t0.mates[0] || R.t0.captain]);
         await sleep(1500);
         await phones[R.t1.captain].getByRole('button', { name: 'Buzz' }).dispatchEvent('pointerdown');
         await sleep(900);

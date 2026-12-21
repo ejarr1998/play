@@ -70,7 +70,7 @@ export const SPEED = {
   leadInMs: 1500,
   /** After the last word, how long teams still have to buzz. */
   graceMs: 5000,
-  /** Captain's time to pick from the 4 choices. */
+  /** The team's time to pick from the 4 choices. */
   choiceMs: 5000,
   /** Network slack on top of choiceMs before the host calls time. */
   choiceGraceMs: 600,
@@ -618,7 +618,7 @@ export class HostEngine {
   // ---------- Speed round ----------
   //
   // The question types out word by word on the TV while the points on offer drain. The first
-  // team to buzz freezes it; their captain gets 4 choices on their phone and 5 seconds. Right:
+  // team to buzz freezes it; every phone on that team gets 4 choices (first tap counts) and 5 seconds. Right:
   // they bank the points shown at the moment they buzzed. Wrong (or out of time): that team is
   // locked out and typing resumes for everyone else. No host judging.
 

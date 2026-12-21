@@ -86,12 +86,21 @@ describe('team channels', () => {
     await ok(set(ref(host.db, `rooms/${R}/state/judging`), 't0'));
   });
   it('only the captain answers, and a locked answer stays locked', async () => {
+    await ok(set(ref(host.db, `rooms/${R}/state/question/mechanic`), 'closest'));
     await denied(set(ref(mate.db, `rooms/${R}/answers/q1/t0`), { value: 1, by: mate.uid, locked: false, at: 1 }));
     await ok(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 1850, by: cap.uid, locked: false, at: 1 }));
     await ok(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 1851, by: cap.uid, locked: true, at: 2 }));
     await denied(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 1900, by: cap.uid, locked: true, at: 3 }));
     await denied(get(ref(rival.db, `rooms/${R}/answers/q1/t0`)));
     await ok(get(ref(host.db, `rooms/${R}/answers/q1`)));
+    await ok(set(ref(host.db, `rooms/${R}/state/question/mechanic`), 'speed'));
+  });
+  it('speed: any teammate may pick, and the first pick stands', async () => {
+    await ok(set(ref(host.db, `rooms/${R}/answers/q1/t0`), null));
+    await denied(set(ref(rival.db, `rooms/${R}/answers/q1/t0`), { value: 'Sweden', by: rival.uid, locked: true, at: 1 }));
+    await ok(set(ref(mate.db, `rooms/${R}/answers/q1/t0`), { value: 'Norway', by: mate.uid, locked: true, at: 1 }));
+    await denied(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 'Sweden', by: cap.uid, locked: true, at: 2 }));
+    await denied(set(ref(mate.db, `rooms/${R}/answers/q1/t0`), { value: 'Norway', by: cap.uid, locked: true, at: 2 }));
   });
 });
 

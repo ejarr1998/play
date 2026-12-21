@@ -157,7 +157,7 @@ export interface GameState {
   reveal: Reveal | null;
   /** Speed round: teams who answered wrong on this question. */
   lockedOut: Partial<Record<TeamId, true>> | null;
-  /** Speed round: team whose captain is picking from the 4 choices. */
+  /** Speed round: team that is picking from the 4 choices. */
   judging: TeamId | null;
   /** Speed round: points the judged team wins if right (what was on the line when they buzzed). */
   judgePts: number | null;

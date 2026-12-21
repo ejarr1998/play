@@ -229,7 +229,7 @@ function SpeedBody({ engine }: { engine: HostEngine }) {
               {jt?.name.toUpperCase()}
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 22, fontWeight: 600, background: 'rgba(12,23,20,0.88)', padding: '8px 16px', borderRadius: 12 }}>
-              {engine.buzzes[judging]?.name ?? 'Someone'} buzzed · captain picks from 4
+              {engine.buzzes[judging]?.name ?? 'Someone'} buzzed · the team picks from 4
               <TimerRing left={choiceLeft} total={SPEED.choiceMs} size={44} color={jt?.color} />
             </span>
           </div>

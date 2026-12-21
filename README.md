@@ -16,7 +16,7 @@ Up to 4 teams; a player on their own is a team of one. Each team has a captain. 
 |---|---|---|
 | Closest Wins (5) | Guess a number without going over | 500 / 250 / 100 by closeness, +250 for exact, over = bust |
 | Ranked (4) | Drag four things into order | 100 per item in place, +200 for all four |
-| Speed Round (8) | The question types out word by word while the points drain from 1,000 to 100. Anyone can buzz. The buzzing team's captain gets 4 choices and 5 seconds. Wrong locks that team out and the question carries on for everyone else | What was on the line at the buzz |
+| Speed Round (8) | The question types out word by word while the points drain from 1,000 to 100. Anyone can buzz. The buzzing team gets 4 choices on every phone and 5 seconds; the first tap from anyone on the team counts. Wrong locks that team out and the question carries on for everyone else | What was on the line at the buzz |
 | Survey Says ×2 (4) | Three guesses at the top answers | Share of people × 10, doubled |
 | Final Wager | See the category, bet up to your score (or 500), then answer | ± the wager |
 

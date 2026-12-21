@@ -7,13 +7,13 @@ import type { TeamAnswer } from '../lib/types';
 import { buzz, draftAnswer } from './api';
 import type { Ctx } from './GameView';
 
-/** Seconds the captain gets to pick (the engine adds a little grace on top). */
+/** Seconds the team gets to pick (the engine adds a little grace on top). */
 const CHOICE_MS = 5000;
 const CHOICE_GRACE_MS = 600;
 
 /**
  * Speed Round phone. Everyone on the team has a buzzer. The first team in gets 4 choices on
- * the captain's phone and 5 seconds; teammates see the same choices so they can shout.
+ * every phone on that team and 5 seconds. Anyone on the team can tap, and the first tap counts.
  */
 export function SpeedPhone({ ctx }: { ctx: Ctx }) {
   const s = ctx.room.state!;
@@ -76,6 +76,7 @@ export function SpeedPhone({ ctx }: { ctx: Ctx }) {
   if (myTurn) {
     const left = Math.max(0, (s.deadline ?? now) - now - CHOICE_GRACE_MS);
     const picked = answer?.locked ? String(answer.value) : null;
+    const pickedBy = answer?.locked ? (answer.by === ctx.uid ? 'You' : ctx.room.players[answer.by]?.name ?? 'A teammate') : null;
     return (
       <Wrap>
         {header}
@@ -83,10 +84,12 @@ export function SpeedPhone({ ctx }: { ctx: Ctx }) {
           <Ring frac={left / CHOICE_MS} color={ctx.team.color} label={Math.ceil(left / 1000)} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span className="display" style={{ fontSize: 26, lineHeight: 1.05, color: ctx.team.color }}>
-              {ctx.captain ? 'Pick one!' : `${ctx.captainName} is picking`}
+              Pick one!
             </span>
             <span style={{ fontSize: 14, color: 'var(--muted)' }}>
-              {ctx.captain ? `Right: +${pts.toLocaleString('en-US')} · Wrong: you're out` : 'Shout it! Only the captain can tap.'}
+              Right: +{pts.toLocaleString('en-US')} · Wrong: you're out
+              <br />
+              Anyone on the team can tap. First tap counts.
             </span>
           </div>
         </div>
@@ -97,13 +100,13 @@ export function SpeedPhone({ ctx }: { ctx: Ctx }) {
             return (
               <button
                 key={c}
-                disabled={!ctx.captain || !!picked || left <= 0}
+                disabled={!!picked || left <= 0}
                 onClick={async () => {
                   haptics.lock();
                   try {
                     await draftAnswer(ctx.code, q.key, ctx.teamId, c, true);
                   } catch {
-                    /* time ran out */
+                    /* a teammate tapped first, or time ran out */
                   }
                 }}
                 className="pop"
@@ -112,8 +115,6 @@ export function SpeedPhone({ ctx }: { ctx: Ctx }) {
                   border: `2px solid ${isPick ? ctx.team.color : 'var(--line)'}`,
                   background: isPick ? `color-mix(in srgb, ${ctx.team.color} 30%, var(--panel))` : 'var(--panel)',
                   opacity: picked && !isPick ? 0.4 : 1,
-                  // Teammates see the choices clearly; they just can't tap.
-                  cursor: ctx.captain ? 'pointer' : 'default',
                 }}
               >
                 {c}
@@ -122,7 +123,7 @@ export function SpeedPhone({ ctx }: { ctx: Ctx }) {
           })}
           {!choices && <span style={{ textAlign: 'center', color: 'var(--muted)' }}>Loading choices…</span>}
         </div>
-        {picked && <span style={{ textAlign: 'center', fontWeight: 600 }}>Locked in. Eyes on the TV!</span>}
+        {picked && <span style={{ textAlign: 'center', fontWeight: 600 }}>{pickedBy} locked it in. Eyes on the TV!</span>}
       </Wrap>
     );
   }
@@ -192,7 +193,7 @@ export function SpeedPhone({ ctx }: { ctx: Ctx }) {
       </div>
       {failed && !queued && <span style={{ textAlign: 'center', fontSize: 14, color: 'var(--muted)' }}>That buzz didn't go through. Try again.</span>}
       <span style={{ textAlign: 'center', fontSize: 13, color: 'var(--faint)' }}>
-        Anyone can buzz. {ctx.captain ? 'You' : ctx.captainName} pick{ctx.captain ? '' : 's'} from 4 choices.
+        Anyone can buzz, and anyone on the team can pick from the 4 choices.
       </span>
     </Wrap>
   );
