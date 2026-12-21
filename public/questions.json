@@ -152,17 +152,6 @@
    "verified": "source"
   },
   {
-   "id": "cl-jordan-pts",
-   "mechanic": "closest",
-   "category": "Sports",
-   "difficulty": 3,
-   "prompt": "How many total points did Michael Jordan score in his NBA regular-season career?",
-   "answer": 32292,
-   "unit": "points",
-   "source": "NBA.com / StatMuse, Michael Jordan career stats, https://www.statmuse.com/nba/ask/jordan-career",
-   "verified": "source"
-  },
-  {
    "id": "cl-gretzky-goals",
    "mechanic": "closest",
    "category": "Sports",
@@ -216,17 +205,6 @@
    "answer": 96,
    "unit": "miles",
    "source": "berlin.de, \"The Wall in numbers\", https://www.berlin.de/mauer/en/history/construction-of-the-berlin-wall/the-wall-in-numbers",
-   "verified": "source"
-  },
-  {
-   "id": "cl-burj",
-   "mechanic": "closest",
-   "category": "Geography",
-   "difficulty": 2,
-   "prompt": "How tall is the Burj Khalifa, in feet (to the nearest foot)?",
-   "answer": 2717,
-   "unit": "feet",
-   "source": "Emaar press release via PR Newswire, \"Burj Khalifa ... Official Height is 828 Metres\", https://www.prnewswire.com/news-releases/burj-khalifa-is-unveiled-to-the-world-and-its-official-height-is-828-metres-80657972.html",
    "verified": "source"
   },
   {
@@ -295,30 +273,6 @@
    "answer": 193,
    "unit": "countries",
    "source": "United Nations Dag Hammarskjöld Library, \"Current UN Member States\", https://research.un.org/en/unmembers/currentmembers",
-   "verified": "source"
-  },
-  {
-   "id": "cl-gemini-jingle",
-   "mechanic": "closest",
-   "category": "Christmas History",
-   "difficulty": 3,
-   "prompt": "In what year did astronauts play \"Jingle Bells\" on a harmonica and bells, the first song played on instruments in space?",
-   "answer": 1965,
-   "format": "year",
-   "fact": "Gemini 6 crew Wally Schirra and Tom Stafford reported a \"UFO\" in a red suit first.",
-   "source": "Guinness World Records, \"First song played in space\", https://guinnessworldrecords.com/world-records/105444-first-song-played-in-space",
-   "verified": "source"
-  },
-  {
-   "id": "cl-a-christmas-carol",
-   "mechanic": "closest",
-   "category": "Christmas History",
-   "difficulty": 1,
-   "prompt": "In what year did Charles Dickens publish \"A Christmas Carol\"?",
-   "answer": 1843,
-   "format": "year",
-   "fact": "The first 6,000 copies sold out by Christmas Eve.",
-   "source": "British Library / Britannica, \"A Christmas Carol\", https://www.britannica.com/topic/A-Christmas-Carol",
    "verified": "source"
   },
   {
@@ -442,35 +396,6 @@
     }
    ],
    "source": "Box Office Mojo, Dr. Seuss' The Grinch (2018), https://www.boxofficemojo.com/title/tt2709692/ (plus Wikipedia, List of highest-grossing Christmas films, https://en.wikipedia.org/wiki/List_of_highest-grossing_Christmas_films)",
-   "verified": "source"
-  },
-  {
-   "id": "rk-twelve-days-total",
-   "mechanic": "ranked",
-   "category": "Christmas Music",
-   "difficulty": 3,
-   "prompt": "Counting every repeat across the whole song, rank these \"Twelve Days of Christmas\" gifts by how many the singer receives in total.",
-   "orderLabel": "most first",
-   "items": [
-    {
-     "label": "Five gold rings",
-     "detail": "40"
-    },
-    {
-     "label": "Four calling birds",
-     "detail": "36"
-    },
-    {
-     "label": "Three French hens",
-     "detail": "30"
-    },
-    {
-     "label": "Eleven pipers piping",
-     "detail": "22"
-    }
-   ],
-   "fact": "Day n's gift repeats on every later day, so you get n x (13 - n) of it. Geese and swans tie for the most at 42.",
-   "source": "Lyrics of The Twelve Days of Christmas (standard version, Frederic Austin 1909 arrangement), https://en.wikipedia.org/wiki/The_Twelve_Days_of_Christmas_(song)",
    "verified": "source"
   },
   {
@@ -639,62 +564,6 @@
     }
    ],
    "source": "Official histories: Kentucky Derby (kentuckyderby.com), Wimbledon (wimbledon.com), B.A.A. (baa.org), Tour de France (letour.fr)",
-   "verified": "source"
-  },
-  {
-   "id": "rk-buildings",
-   "mechanic": "ranked",
-   "category": "Geography",
-   "difficulty": 3,
-   "prompt": "Rank these skyscrapers by height.",
-   "orderLabel": "tallest first",
-   "items": [
-    {
-     "label": "Burj Khalifa (Dubai)",
-     "detail": "828 m"
-    },
-    {
-     "label": "Merdeka 118 (Kuala Lumpur)",
-     "detail": "679 m"
-    },
-    {
-     "label": "Shanghai Tower",
-     "detail": "632 m"
-    },
-    {
-     "label": "One World Trade Center (New York)",
-     "detail": "541 m"
-    }
-   ],
-   "source": "CTBUH Skyscraper Center, 100 Tallest Completed Buildings, https://www.skyscrapercenter.com/buildings",
-   "verified": "source"
-  },
-  {
-   "id": "rk-slams",
-   "mechanic": "ranked",
-   "category": "Sports",
-   "difficulty": 2,
-   "prompt": "Rank these tennis players by Grand Slam singles titles.",
-   "orderLabel": "most first",
-   "items": [
-    {
-     "label": "Novak Djokovic",
-     "detail": "24"
-    },
-    {
-     "label": "Serena Williams",
-     "detail": "23"
-    },
-    {
-     "label": "Rafael Nadal",
-     "detail": "22"
-    },
-    {
-     "label": "Roger Federer",
-     "detail": "20"
-    }
-   ],
-   "source": "ATP Tour / tournament results 2025-2026; e.g. US Open, 'Who won the 2026 US Open men's singles title?', https://www.usopen.org/en_US/news/articles/2026-09-12/who_won_the_2026_us_open.html",
    "verified": "source"
   },
   {
@@ -895,120 +764,6 @@
    "verified": "source"
   },
   {
-   "id": "rk-super-bowl-years",
-   "mechanic": "ranked",
-   "category": "Sports",
-   "difficulty": 3,
-   "prompt": "Put these NFL teams in the order they won their FIRST Super Bowl.",
-   "orderLabel": "earliest first",
-   "items": [
-    {
-     "label": "Green Bay Packers",
-     "detail": "SB I, 1967"
-    },
-    {
-     "label": "Pittsburgh Steelers",
-     "detail": "SB IX, 1975"
-    },
-    {
-     "label": "San Francisco 49ers",
-     "detail": "SB XVI, 1982"
-    },
-    {
-     "label": "New England Patriots",
-     "detail": "SB XXXVI, 2002"
-    }
-   ],
-   "source": "NFL.com, Super Bowl history, https://www.nfl.com/super-bowl/history",
-   "verified": "source"
-  },
-  {
-   "id": "rk-xmas-calories",
-   "mechanic": "ranked",
-   "category": "Food",
-   "difficulty": 3,
-   "prompt": "Rank these Christmas treats by calories per serving, according to the USDA.",
-   "orderLabel": "most first",
-   "items": [
-    {
-     "label": "Slice of pecan pie (1/6 of an 8-inch pie)",
-     "detail": "452 cal"
-    },
-    {
-     "label": "Cup of eggnog",
-     "detail": "343 cal"
-    },
-    {
-     "label": "Slice of pumpkin pie (1/6 of an 8-inch pie)",
-     "detail": "229 cal"
-    },
-    {
-     "label": "Piece of fruitcake",
-     "detail": "139 cal"
-    }
-   ],
-   "fact": "Slice for slice, pecan pie has nearly twice the calories of pumpkin pie.",
-   "source": "USDA FoodData Central (SR Legacy), via UH Hospitals nutrition-facts mirror: 'Pie, pecan, commercially prepared, 1 piece (1/6 of 8\" pie)', https://www.uhhospitals.org/health-information/health-and-wellness-library/article/nutritionfacts-v1/pie-pecan-commercially-prepared-1-piece-16-of-8-pie",
-   "verified": "source"
-  },
-  {
-   "id": "rk-beatles-albums",
-   "mechanic": "ranked",
-   "category": "Music",
-   "difficulty": 3,
-   "prompt": "Put these Beatles albums in release order.",
-   "orderLabel": "oldest first",
-   "items": [
-    {
-     "label": "Rubber Soul",
-     "detail": "1965"
-    },
-    {
-     "label": "Sgt. Pepper's Lonely Hearts Club Band",
-     "detail": "1967"
-    },
-    {
-     "label": "The White Album",
-     "detail": "1968"
-    },
-    {
-     "label": "Let It Be",
-     "detail": "1970"
-    }
-   ],
-   "fact": "Most of Let It Be was recorded before Abbey Road, but it came out last, after the band had split.",
-   "source": "The Beatles (official site) discography / Wikipedia, The Beatles discography, https://www.thebeatles.com/discography",
-   "verified": "source"
-  },
-  {
-   "id": "rk-animal-speed",
-   "mechanic": "ranked",
-   "category": "Science",
-   "difficulty": 2,
-   "prompt": "Rank these animals by top running speed.",
-   "orderLabel": "fastest first",
-   "items": [
-    {
-     "label": "Cheetah",
-     "detail": "~60-70 mph"
-    },
-    {
-     "label": "Pronghorn",
-     "detail": "~55 mph"
-    },
-    {
-     "label": "Greyhound",
-     "detail": "~40 mph"
-    },
-    {
-     "label": "African elephant",
-     "detail": "~25 mph"
-    }
-   ],
-   "source": "National Geographic, 'Now Scientists Can Accurately Guess the Speed of Any Animal' (2017), https://www.nationalgeographic.com/animals/article/Animal-speed-size-cheetahs ; NPS, Pronghorn, https://www.nps.gov/articles/000/pronghorn.htm ; AKC, Fun facts about the Greyhound, https://www.akc.org/expert-advice/lifestyle/fun-facts-greyhound/",
-   "verified": "source"
-  },
-  {
    "id": "rk-xmas-imports",
    "mechanic": "ranked",
    "category": "Christmas",
@@ -1113,21 +868,6 @@
    "verified": "source"
   },
   {
-   "id": "sp-poinsettia",
-   "mechanic": "speed",
-   "category": "Christmas",
-   "difficulty": 2,
-   "prompt": "Named after a 19th-century U.S. diplomat, the poinsettia is native to which country?",
-   "answer": "Mexico",
-   "choices": [
-    "Brazil",
-    "Spain",
-    "The Philippines"
-   ],
-   "source": "Library of Congress blog, 'Poinsettia: How a U.S. Diplomat Made a Mexican Flower an International Favorite', https://blogs.loc.gov/loc/2021/12/poinsettia-how-a-u-s-diplomat-made-a-mexican-flower-an-international-favorite/",
-   "verified": "source"
-  },
-  {
    "id": "sp-silent-night",
    "mechanic": "speed",
    "category": "Christmas Music",
@@ -1140,36 +880,6 @@
     "Poland"
    ],
    "source": "History Today, 'The First Performance of Silent Night', https://www.historytoday.com/archive/months-past/first-performance-silent-night",
-   "verified": "source"
-  },
-  {
-   "id": "sp-nutcracker",
-   "mechanic": "speed",
-   "category": "Christmas Music",
-   "difficulty": 1,
-   "prompt": "The Nutcracker ballet, with its Dance of the Sugar Plum Fairy, was composed by which Russian composer?",
-   "answer": "Tchaikovsky",
-   "choices": [
-    "Rachmaninoff",
-    "Stravinsky",
-    "Prokofiev"
-   ],
-   "source": "Britannica, 'The Nutcracker', https://www.britannica.com/topic/The-Nutcracker-ballet-by-Tchaikovsky",
-   "verified": "source"
-  },
-  {
-   "id": "sp-panettone",
-   "mechanic": "speed",
-   "category": "Food",
-   "difficulty": 2,
-   "prompt": "Panettone, the tall domed fruit bread eaten across Italy at Christmas, originated in which city?",
-   "answer": "Milan",
-   "choices": [
-    "Rome",
-    "Naples",
-    "Venice"
-   ],
-   "source": "Britannica, 'panettone', https://www.britannica.com/topic/panettone",
    "verified": "source"
   },
   {
@@ -1292,21 +1002,6 @@
     "The Cheese of the Month Club"
    ],
    "source": "Wikipedia, 'National Lampoon's Christmas Vacation', https://en.wikipedia.org/wiki/National_Lampoon%27s_Christmas_Vacation",
-   "verified": "source"
-  },
-  {
-   "id": "sp-christmas-story-award",
-   "mechanic": "speed",
-   "category": "Christmas Movies",
-   "difficulty": 1,
-   "prompt": "In \"A Christmas Story\", the Old Man's prized \"major award\" arrives in a crate marked FRAGILE. What is it?",
-   "answer": "A leg lamp",
-   "choices": [
-    "A bowling trophy",
-    "A bunny suit",
-    "A Red Ryder BB gun"
-   ],
-   "source": "Mental Floss, '10 Important Facts About A Christmas Story's Leg Lamp', https://www.mentalfloss.com/holidays/christmas/10-important-facts-about-christmas-storys-leg-lamp",
    "verified": "source"
   },
   {
@@ -1446,66 +1141,6 @@
    "verified": "source"
   },
   {
-   "id": "sp-bohemian",
-   "mechanic": "speed",
-   "category": "Music",
-   "difficulty": 1,
-   "prompt": "Which Queen song from 1975 runs almost six minutes, has no chorus, and includes the word \"Scaramouche\"?",
-   "answer": "Bohemian Rhapsody",
-   "choices": [
-    "We Are the Champions",
-    "Somebody to Love",
-    "Killer Queen"
-   ],
-   "source": "Wikipedia, 'Bohemian Rhapsody', https://en.wikipedia.org/wiki/Bohemian_Rhapsody",
-   "verified": "source"
-  },
-  {
-   "id": "sp-abbey-road",
-   "mechanic": "speed",
-   "category": "Music",
-   "difficulty": 1,
-   "prompt": "The cover of which Beatles album shows the four band members walking across a zebra crossing in London?",
-   "answer": "Abbey Road",
-   "choices": [
-    "Let It Be",
-    "Revolver",
-    "Help!"
-   ],
-   "source": "The Beatles official site / Wikipedia, 'Abbey Road', https://en.wikipedia.org/wiki/Abbey_Road",
-   "verified": "source"
-  },
-  {
-   "id": "sp-packers",
-   "mechanic": "speed",
-   "category": "Sports",
-   "difficulty": 1,
-   "prompt": "Which NFL team is the only one owned by its fans, through hundreds of thousands of shareholders?",
-   "answer": "Green Bay Packers",
-   "choices": [
-    "Buffalo Bills",
-    "Chicago Bears",
-    "Pittsburgh Steelers"
-   ],
-   "source": "Green Bay Packers, Shareholders / Executive Committee, https://www.packers.com/community/shareholders",
-   "verified": "source"
-  },
-  {
-   "id": "sp-jordan-45",
-   "mechanic": "speed",
-   "category": "Sports",
-   "difficulty": 2,
-   "prompt": "When Michael Jordan returned from baseball in March 1995, which jersey number did he wear before switching back to 23?",
-   "answer": "45",
-   "choices": [
-    "33",
-    "9",
-    "32"
-   ],
-   "source": "ESPN, 'Flashback: 20 years ago today Anderson forces MJ back to No. 23', https://www.espn.com/blog/nba/post/_/id/2648/flashback-20-years-ago-today-anderson-forces-mj-back-to-no-23",
-   "verified": "source"
-  },
-  {
    "id": "sp-miracle-ice",
    "mechanic": "speed",
    "category": "Sports",
@@ -1536,36 +1171,6 @@
    "verified": "source"
   },
   {
-   "id": "sp-masters-jacket",
-   "mechanic": "speed",
-   "category": "Sports",
-   "difficulty": 1,
-   "prompt": "What color jacket is given to the winner of golf's Masters Tournament at Augusta?",
-   "answer": "Green",
-   "choices": [
-    "Red",
-    "Navy",
-    "Gold"
-   ],
-   "source": "Masters.com, 'The Green Jacket', https://www.masters.com/en_US/tournament/history.html",
-   "verified": "source"
-  },
-  {
-   "id": "sp-zanzibar",
-   "mechanic": "speed",
-   "category": "History",
-   "difficulty": 3,
-   "prompt": "The shortest war in recorded history lasted under an hour in 1896, when Britain fought which sultanate?",
-   "answer": "Zanzibar",
-   "choices": [
-    "Oman",
-    "Brunei",
-    "Johor"
-   ],
-   "source": "History Today, 'The Anglo-Zanzibar War', https://www.historytoday.com/archive/months-past/anglo-zanzibar-war",
-   "verified": "source"
-  },
-  {
    "id": "sp-cleopatra",
    "mechanic": "speed",
    "category": "History",
@@ -1578,21 +1183,6 @@
     "The Great Wall of China"
    ],
    "source": "WorldAtlas, 'Did Cleopatra Really Live Closer In Time To The First Lunar Landing Than The Great Pyramids?', https://www.worldatlas.com/articles/so-cleopatra-lived-closer-in-time-to-the-first-lunar-landing-than-the-great-pyramids.html",
-   "verified": "source"
-  },
-  {
-   "id": "sp-oxford-aztec",
-   "mechanic": "speed",
-   "category": "History",
-   "difficulty": 3,
-   "prompt": "Teaching at Oxford University began around 1096, which makes it older than which empire?",
-   "answer": "The Aztec Empire",
-   "choices": [
-    "The Roman Empire",
-    "The Byzantine Empire",
-    "The Holy Roman Empire"
-   ],
-   "source": "Smithsonian Magazine, 'Oxford University Is Older Than the Aztecs', https://www.smithsonianmag.com/smart-news/oxford-university-is-older-than-the-aztecs-1529607/",
    "verified": "source"
   },
   {
@@ -1852,21 +1442,6 @@
     "Epiphany"
    ],
    "source": "Britannica, 'Good King Wenceslas' / St. Stephen's Day, https://www.britannica.com/topic/Saint-Stephens-Day",
-   "verified": "source"
-  },
-  {
-   "id": "sp-iceland-flood",
-   "mechanic": "speed",
-   "category": "Christmas Around the World",
-   "difficulty": 2,
-   "prompt": "Iceland's \"Jólabókaflóð\" (Christmas Book Flood) tradition means people give each other what on Christmas Eve?",
-   "answer": "Books",
-   "choices": [
-    "Candles",
-    "Socks",
-    "Chocolate"
-   ],
-   "source": "Penguin Random House, 'Jólabókaflóð: Meet Your Favorite New Holiday Tradition', https://www.penguinrandomhouse.com/articles/jolabokaflod-meet-favorite-new-holiday-tradition/",
    "verified": "source"
   },
   {
@@ -2258,134 +1833,6 @@
      "accept": [
       "ex",
       "ex is there"
-     ]
-    }
-   ],
-   "verified": "estimate"
-  },
-  {
-   "id": "sv-office-party",
-   "mechanic": "survey",
-   "category": "Parties",
-   "difficulty": 2,
-   "prompt": "Name something people do at the office holiday party that they regret on Monday.",
-   "answers": [
-    {
-     "text": "Drink too much",
-     "points": 40,
-     "accept": [
-      "drunk",
-      "get drunk",
-      "drinking"
-     ]
-    },
-    {
-     "text": "Hook up with a coworker",
-     "points": 18,
-     "accept": [
-      "kiss a coworker",
-      "kiss",
-      "flirt",
-      "hook up",
-      "make out"
-     ]
-    },
-    {
-     "text": "Tell off the boss",
-     "points": 12,
-     "accept": [
-      "insult boss",
-      "yell at boss",
-      "tell boss off",
-      "boss"
-     ]
-    },
-    {
-     "text": "Dance",
-     "points": 10,
-     "accept": [
-      "dancing",
-      "bad dancing"
-     ]
-    },
-    {
-     "text": "Karaoke",
-     "points": 8,
-     "accept": [
-      "sing",
-      "singing"
-     ]
-    },
-    {
-     "text": "Overshare",
-     "points": 7,
-     "accept": [
-      "gossip",
-      "say too much",
-      "tmi",
-      "secrets"
-     ]
-    }
-   ],
-   "verified": "estimate"
-  },
-  {
-   "id": "sv-forget-buy",
-   "mechanic": "survey",
-   "category": "Christmas",
-   "difficulty": 2,
-   "prompt": "Name something people always forget to buy until the last minute before Christmas.",
-   "answers": [
-    {
-     "text": "Batteries",
-     "points": 34,
-     "accept": [
-      "battery"
-     ]
-    },
-    {
-     "text": "Wrapping paper",
-     "points": 20,
-     "accept": [
-      "paper",
-      "gift wrap",
-      "wrap"
-     ]
-    },
-    {
-     "text": "Tape",
-     "points": 14,
-     "accept": [
-      "scotch tape"
-     ]
-    },
-    {
-     "text": "A gift for someone",
-     "points": 12,
-     "accept": [
-      "gift",
-      "present",
-      "presents",
-      "gifts"
-     ]
-    },
-    {
-     "text": "Stocking stuffers",
-     "points": 8,
-     "accept": [
-      "stocking stuff",
-      "stocking"
-     ]
-    },
-    {
-     "text": "Gift bags",
-     "points": 6,
-     "accept": [
-      "bags",
-      "bows",
-      "tags",
-      "gift tags",
-      "ribbon"
      ]
     }
    ],
@@ -2880,80 +2327,6 @@
    "verified": "estimate"
   },
   {
-   "id": "sv-xmas-job",
-   "mechanic": "survey",
-   "category": "Christmas",
-   "difficulty": 2,
-   "prompt": "Name a job that would be the worst to work on Christmas Day.",
-   "answers": [
-    {
-     "text": "Nurse",
-     "points": 26,
-     "accept": [
-      "doctor",
-      "hospital",
-      "er",
-      "healthcare"
-     ]
-    },
-    {
-     "text": "Retail",
-     "points": 22,
-     "accept": [
-      "cashier",
-      "store",
-      "walmart",
-      "mall"
-     ]
-    },
-    {
-     "text": "Police officer",
-     "points": 14,
-     "accept": [
-      "cop",
-      "police"
-     ]
-    },
-    {
-     "text": "Restaurant",
-     "points": 12,
-     "accept": [
-      "waiter",
-      "waitress",
-      "server",
-      "cook",
-      "chef"
-     ]
-    },
-    {
-     "text": "Firefighter",
-     "points": 8,
-     "accept": [
-      "fireman"
-     ]
-    },
-    {
-     "text": "Mall Santa",
-     "points": 7,
-     "accept": [
-      "santa"
-     ]
-    },
-    {
-     "text": "Delivery driver",
-     "points": 5,
-     "accept": [
-      "ups",
-      "fedex",
-      "mail carrier",
-      "mailman",
-      "amazon"
-     ]
-    }
-   ],
-   "verified": "estimate"
-  },
-  {
    "id": "sv-overeat",
    "mechanic": "survey",
    "category": "Food",
@@ -3113,56 +2486,6 @@
    "verified": "source"
   },
   {
-   "id": "fn-caganer",
-   "mechanic": "final",
-   "category": "Christmas Around the World",
-   "difficulty": 3,
-   "prompt": "In Catalonia, nativity scenes traditionally hide a small figure of a peasant squatting with his pants down. What is he called?",
-   "answer": "Caganer",
-   "accept": [
-    "el caganer",
-    "the caganer",
-    "caganers"
-   ],
-   "fact": "Modern versions include celebrities, footballers and politicians.",
-   "source": "Britannica / Catalan tourism (Catalunya.com), 'Caganer', https://www.britannica.com/topic/caganer",
-   "verified": "source"
-  },
-  {
-   "id": "fn-colly-birds",
-   "mechanic": "final",
-   "category": "Christmas Music",
-   "difficulty": 3,
-   "prompt": "In early versions of \"The Twelve Days of Christmas\", the \"four calling birds\" were four what birds?",
-   "answer": "Colly birds",
-   "accept": [
-    "colly",
-    "collie birds",
-    "colley birds",
-    "collie",
-    "blackbirds"
-   ],
-   "fact": "Colly means coal-black, so colly birds are blackbirds.",
-   "source": "Wikipedia, 'The Twelve Days of Christmas (song)', https://en.wikipedia.org/wiki/The_Twelve_Days_of_Christmas_(song)",
-   "verified": "source"
-  },
-  {
-   "id": "fn-torme",
-   "mechanic": "final",
-   "category": "Christmas Music",
-   "difficulty": 3,
-   "prompt": "\"The Christmas Song (Chestnuts Roasting on an Open Fire)\" was written in 1945 during a summer heat wave by Bob Wells and which singer, nicknamed \"The Velvet Fog\"?",
-   "answer": "Mel Tormé",
-   "accept": [
-    "mel torme",
-    "torme",
-    "tormé"
-   ],
-   "fact": "They wrote it to try to cool off. Nat King Cole made it a hit.",
-   "source": "NPR, 'The Story Behind The Christmas Song', https://www.npr.org/2017/12/25/572408088/the-story-behind-the-christmas-song",
-   "verified": "source"
-  },
-  {
    "id": "fn-krampus",
    "mechanic": "final",
    "category": "Christmas Around the World",
@@ -3191,18 +2514,6 @@
    "verified": "source"
   },
   {
-   "id": "cl-in-first-500",
-   "mechanic": "closest",
-   "category": "Indiana",
-   "difficulty": 1,
-   "prompt": "In what year was the first Indianapolis 500 run?",
-   "answer": 1911,
-   "format": "year",
-   "fact": "Ray Harroun won it, using one of the first rear-view mirrors.",
-   "source": "Indianapolis Motor Speedway / Wikipedia, Indianapolis 500, https://en.wikipedia.org/wiki/1911_Indianapolis_500",
-   "verified": "source"
-  },
-  {
    "id": "cl-in-statehood",
    "mechanic": "closest",
    "category": "Indiana",
@@ -3212,17 +2523,6 @@
    "format": "year",
    "fact": "The 19th state.",
    "source": "Britannica, Indiana, https://www.britannica.com/place/Indiana-state",
-   "verified": "source"
-  },
-  {
-   "id": "cl-in-bird-pts",
-   "mechanic": "closest",
-   "category": "Indiana Sports",
-   "difficulty": 3,
-   "prompt": "How many total points did Larry Bird score in his NBA regular-season career?",
-   "answer": 21791,
-   "unit": "points",
-   "source": "Land of Basketball, Larry Bird career stats, https://www.landofbasketball.com/nba_players_stats/larry_bird_tot.htm",
    "verified": "source"
   },
   {
@@ -3257,28 +2557,6 @@
    "answer": 1984,
    "format": "year",
    "source": "Britannica, Indianapolis Colts, https://www.britannica.com/topic/Indianapolis-Colts",
-   "verified": "source"
-  },
-  {
-   "id": "cl-in-milan",
-   "mechanic": "closest",
-   "category": "Indiana Sports",
-   "difficulty": 3,
-   "prompt": "Milan High School, the real team behind the movie \"Hoosiers\", won the 1954 state title. How many students did the school have?",
-   "answer": 161,
-   "unit": "students",
-   "source": "Milan '54 Hoosiers Museum, The Milan Story, https://milan54.org/the-milan-story/",
-   "verified": "source"
-  },
-  {
-   "id": "cl-in-salesforce",
-   "mechanic": "closest",
-   "category": "Indiana",
-   "difficulty": 3,
-   "prompt": "How tall is Indiana's tallest building, the Salesforce Tower in Indianapolis, in feet including its spires?",
-   "answer": 811,
-   "unit": "feet",
-   "source": "Indianapolis Encyclopedia, Salesforce Tower, https://indyencyclopedia.org/salesforce-tower/",
    "verified": "source"
   },
   {
@@ -3385,34 +2663,6 @@
    "verified": "source"
   },
   {
-   "id": "rk-social",
-   "mechanic": "ranked",
-   "category": "Tech",
-   "difficulty": 2,
-   "prompt": "Put these sites in the order they launched.",
-   "orderLabel": "oldest first",
-   "items": [
-    {
-     "label": "Myspace",
-     "detail": "2003"
-    },
-    {
-     "label": "Facebook",
-     "detail": "2004"
-    },
-    {
-     "label": "YouTube",
-     "detail": "2005"
-    },
-    {
-     "label": "Twitter",
-     "detail": "2006"
-    }
-   ],
-   "source": "Wikipedia, Myspace, https://en.wikipedia.org/wiki/Myspace",
-   "verified": "source"
-  },
-  {
    "id": "rk-pixar",
    "mechanic": "ranked",
    "category": "Movies",
@@ -3438,34 +2688,6 @@
     }
    ],
    "source": "Pixar, Feature Films, https://www.pixar.com/feature-films-launch",
-   "verified": "source"
-  },
-  {
-   "id": "rk-consoles-year",
-   "mechanic": "ranked",
-   "category": "Video Games",
-   "difficulty": 2,
-   "prompt": "Put these consoles in the order they launched in North America.",
-   "orderLabel": "oldest first",
-   "items": [
-    {
-     "label": "PlayStation 2",
-     "detail": "2000"
-    },
-    {
-     "label": "Original Xbox",
-     "detail": "2001"
-    },
-    {
-     "label": "Xbox 360",
-     "detail": "2005"
-    },
-    {
-     "label": "Nintendo Wii",
-     "detail": "2006"
-    }
-   ],
-   "source": "GameSpot, PS2 celebrates 10 years in North America, https://www.gamespot.com/articles/ps2-celebrates-10-years-in-north-america/1100-6283007/",
    "verified": "source"
   },
   {
@@ -3540,22 +2762,6 @@
    "verified": "source"
   },
   {
-   "id": "sp-in-pawnee",
-   "mechanic": "speed",
-   "category": "Indiana",
-   "difficulty": 1,
-   "prompt": "Leslie Knope works for the parks department of Pawnee, Indiana, in which sitcom?",
-   "answer": "Parks and Recreation",
-   "choices": [
-    "The Middle",
-    "The Office",
-    "Stranger Things"
-   ],
-   "fact": "\"The Middle\" is set in Orson, Indiana, and \"Stranger Things\" in Hawkins.",
-   "source": "Wikipedia, Parks and Recreation, https://en.wikipedia.org/wiki/Parks_and_Recreation",
-   "verified": "source"
-  },
-  {
    "id": "sp-in-hawkins",
    "mechanic": "speed",
    "category": "Indiana",
@@ -3586,37 +2792,6 @@
    "verified": "source"
   },
   {
-   "id": "sp-in-pie",
-   "mechanic": "speed",
-   "category": "Indiana",
-   "difficulty": 2,
-   "prompt": "Sometimes called \"Hoosier pie\", which custard-style dessert did the Indiana Senate name the state pie in 2009?",
-   "answer": "Sugar cream pie",
-   "choices": [
-    "Persimmon pie",
-    "Chess pie",
-    "Buttermilk pie"
-   ],
-   "source": "WRTV, National Pie Day: the history of Indiana's state pie, https://www.wrtv.com/lifestyle/food/national-pie-day-the-history-of-indianas-state-pie",
-   "verified": "source"
-  },
-  {
-   "id": "sp-in-tenderloin",
-   "mechanic": "speed",
-   "category": "Indiana",
-   "difficulty": 1,
-   "prompt": "Pounded thin, breaded and fried until it hangs way off the bun, what is Indiana's signature sandwich?",
-   "answer": "Pork tenderloin",
-   "choices": [
-    "Hot brown",
-    "Horseshoe",
-    "Fried bologna"
-   ],
-   "fact": "The hot brown is Kentucky's, the horseshoe is from Springfield, Illinois.",
-   "source": "Visit Indiana, Tenderloin Trail, https://visitindiana.com/tenderloin-trail",
-   "verified": "source"
-  },
-  {
    "id": "sp-in-santa-claus",
    "mechanic": "speed",
    "category": "Indiana",
@@ -3633,82 +2808,6 @@
    "verified": "source"
   },
   {
-   "id": "sp-in-french-lick",
-   "mechanic": "speed",
-   "category": "Indiana Sports",
-   "difficulty": 1,
-   "prompt": "Larry Bird, who led Indiana State to the 1979 title game, was nicknamed \"The Hick from\" which Indiana town?",
-   "answer": "French Lick",
-   "choices": [
-    "Terre Haute",
-    "Bloomington",
-    "Muncie"
-   ],
-   "source": "Britannica, Larry Bird, https://www.britannica.com/biography/Larry-Bird",
-   "verified": "source"
-  },
-  {
-   "id": "sp-in-knight-chair",
-   "mechanic": "speed",
-   "category": "Indiana Sports",
-   "difficulty": 1,
-   "prompt": "During a 1985 game against Purdue, Bob Knight protested a call by hurling what across the court?",
-   "answer": "A chair",
-   "choices": [
-    "A clipboard",
-    "A towel",
-    "A basketball"
-   ],
-   "source": "Sports Illustrated, Indiana basketball: anniversary of Bob Knight throwing chair, https://www.si.com/college/indiana/basketball/indiana-basketball-37-year-anniversary-bob-knight-throws-chair",
-   "verified": "source"
-  },
-  {
-   "id": "sp-in-colts-sb",
-   "mechanic": "speed",
-   "category": "Indiana Sports",
-   "difficulty": 2,
-   "prompt": "In February 2007, Peyton Manning and the Colts won Super Bowl XLI in the rain in Miami against which team?",
-   "answer": "Chicago Bears",
-   "choices": [
-    "New Orleans Saints",
-    "Green Bay Packers",
-    "New England Patriots"
-   ],
-   "fact": "The Saints beat the Colts three years later in Super Bowl XLIV.",
-   "source": "NFL.com / Pro Football Hall of Fame, Super Bowl XLI, https://www.profootballhof.com/football-history/super-bowl-history/super-bowl-xli/",
-   "verified": "source"
-  },
-  {
-   "id": "sp-in-milk",
-   "mechanic": "speed",
-   "category": "Indiana Sports",
-   "difficulty": 1,
-   "prompt": "In a tradition dating to Louis Meyer's 1936 win, what does the winner of the Indianapolis 500 drink in Victory Lane?",
-   "answer": "Milk",
-   "choices": [
-    "Champagne",
-    "Orange juice",
-    "Lemonade"
-   ],
-   "source": "Autosport, Indy 500: Why does the winner drink milk?, https://www.autosport.com/indycar/news/indy-500-why-does-the-winner-drink-milk-a-tradition-explained/10312209/",
-   "verified": "source"
-  },
-  {
-   "id": "sp-in-nabors",
-   "mechanic": "speed",
-   "category": "Indiana",
-   "difficulty": 2,
-   "prompt": "Who sang \"Back Home Again in Indiana\" before the Indy 500 a record 36 times between 1972 and 2014?",
-   "answer": "Jim Nabors",
-   "choices": [
-    "Florence Henderson",
-    "John Mellencamp",
-    "Jim Gaffigan"
-   ],
-   "source": "Indianapolis Motor Speedway, Beloved Indianapolis 500 icon Nabors passes away, https://www.indianapolismotorspeedway.com/news-multimedia/news/2017/11/30/beloved-indianapolis-500-icon-nabors-passes-away-2017",
-   "verified": "source"
-  },
-  {
    "id": "sp-in-wonder",
    "mechanic": "speed",
    "category": "Indiana",
@@ -3721,22 +2820,6 @@
     "Pepperidge Farm"
    ],
    "source": "Encyclopedia of Indianapolis, Wonder Bread, https://indyencyclopedia.org/wonder-bread/",
-   "verified": "source"
-  },
-  {
-   "id": "sp-in-armstrong",
-   "mechanic": "speed",
-   "category": "Indiana",
-   "difficulty": 1,
-   "prompt": "Which Purdue engineering graduate was the first person to walk on the Moon?",
-   "answer": "Neil Armstrong",
-   "choices": [
-    "Buzz Aldrin",
-    "John Glenn",
-    "Gus Grissom"
-   ],
-   "fact": "Gus Grissom, from Mitchell, Indiana, also went to Purdue.",
-   "source": "Purdue University, Neil Armstrong, https://www.purdue.edu/newsroom/purduetoday/neil-armstrong/",
    "verified": "source"
   },
   {
@@ -3802,66 +2885,6 @@
    "verified": "source"
   },
   {
-   "id": "sp-elf-syrup",
-   "mechanic": "speed",
-   "category": "Christmas Movies",
-   "difficulty": 1,
-   "prompt": "In \"Elf\", Buddy says elves stick to the four main food groups: candy, candy canes, candy corns and what?",
-   "answer": "Syrup",
-   "choices": [
-    "Cookies",
-    "Sprinkles",
-    "Marshmallows"
-   ],
-   "source": "IMDb, Elf (2003) quotes, https://www.imdb.com/title/tt0319343/quotes/",
-   "verified": "source"
-  },
-  {
-   "id": "sp-friends-armadillo",
-   "mechanic": "speed",
-   "category": "TV",
-   "difficulty": 2,
-   "prompt": "On \"Friends\", Ross can't find a Santa suit, so what does he dress as to teach Ben about Hanukkah?",
-   "answer": "The Holiday Armadillo",
-   "choices": [
-    "The Hanukkah Hippo",
-    "The Festive Ferret",
-    "The Menorah Moose"
-   ],
-   "source": "Wikipedia, The One with the Holiday Armadillo, https://en.wikipedia.org/wiki/The_One_with_the_Holiday_Armadillo",
-   "verified": "source"
-  },
-  {
-   "id": "sp-santa-clause-name",
-   "mechanic": "speed",
-   "category": "Christmas Movies",
-   "difficulty": 2,
-   "prompt": "In \"The Santa Clause\", what is the name of the toy-company executive played by Tim Allen?",
-   "answer": "Scott Calvin",
-   "choices": [
-    "Scott Carver",
-    "Neil Miller",
-    "Bernard Cole"
-   ],
-   "source": "Wikipedia, The Santa Clause, https://en.wikipedia.org/wiki/The_Santa_Clause",
-   "verified": "source"
-  },
-  {
-   "id": "sp-myspace-tom",
-   "mechanic": "speed",
-   "category": "Tech",
-   "difficulty": 1,
-   "prompt": "Who was automatically every new user's first friend on Myspace?",
-   "answer": "Tom",
-   "choices": [
-    "Mark",
-    "Steve",
-    "Chad"
-   ],
-   "source": "HowStuffWorks, Where in the World Is Myspace Tom?, https://history.howstuffworks.com/historical-figures/where-in-world-is-myspace-tom.htm",
-   "verified": "source"
-  },
-  {
    "id": "sp-bulbasaur",
    "mechanic": "speed",
    "category": "Video Games",
@@ -3874,237 +2897,6 @@
     "Squirtle"
    ],
    "source": "Pokémon.com Pokédex, Bulbasaur, https://www.pokemon.com/us/pokedex/bulbasaur",
-   "verified": "source"
-  },
-  {
-   "id": "sp-taylor-1989",
-   "mechanic": "speed",
-   "category": "Music",
-   "difficulty": 1,
-   "prompt": "Which Taylor Swift album, released in 2014, is named after the year she was born?",
-   "answer": "1989",
-   "choices": [
-    "Red",
-    "Reputation",
-    "Lover"
-   ],
-   "source": "Britannica, Taylor Swift, https://www.britannica.com/biography/Taylor-Swift",
-   "verified": "source"
-  },
-  {
-   "id": "sv-90s-toy",
-   "mechanic": "survey",
-   "category": "Christmas",
-   "difficulty": 2,
-   "prompt": "Name a toy every '90s kid begged for at Christmas.",
-   "answers": [
-    {
-     "text": "Furby",
-     "points": 24,
-     "accept": [
-      "furbies",
-      "furbie",
-      "furbys"
-     ]
-    },
-    {
-     "text": "Tamagotchi",
-     "points": 18,
-     "accept": [
-      "tamagotchis",
-      "tamagachi",
-      "tamagotchi",
-      "tamagatchi",
-      "virtual pet",
-      "giga pet",
-      "gigapet",
-      "digital pet"
-     ]
-    },
-    {
-     "text": "Game Boy",
-     "points": 15,
-     "accept": [
-      "gameboy",
-      "game boy color",
-      "gameboy color",
-      "game boy pocket",
-      "gameboy pocket"
-     ]
-    },
-    {
-     "text": "Tickle Me Elmo",
-     "points": 12,
-     "accept": [
-      "elmo",
-      "tickle me",
-      "tickle-me elmo",
-      "tickle elmo"
-     ]
-    },
-    {
-     "text": "Nintendo 64",
-     "points": 10,
-     "accept": [
-      "n64",
-      "nintendo",
-      "nintendo 64",
-      "n 64"
-     ]
-    },
-    {
-     "text": "Beanie Babies",
-     "points": 8,
-     "accept": [
-      "beanie baby",
-      "beanie",
-      "beanies",
-      "beanie babys"
-     ]
-    },
-    {
-     "text": "Pokémon cards",
-     "points": 6,
-     "accept": [
-      "pokemon",
-      "pokemon cards",
-      "pokemon card",
-      "pokémon",
-      "pokémon cards",
-      "pokemon tcg"
-     ]
-    }
-   ],
-   "verified": "estimate",
-   "source": "Survey estimate (not fact-checked by design)"
-  },
-  {
-   "id": "sv-in-known",
-   "mechanic": "survey",
-   "category": "Indiana",
-   "difficulty": 1,
-   "prompt": "Name something Indiana is famous for.",
-   "answers": [
-    {
-     "text": "Indy 500",
-     "points": 30,
-     "accept": [
-      "indianapolis 500",
-      "indy 500",
-      "indy500",
-      "the 500",
-      "racing",
-      "indy",
-      "race",
-      "car racing",
-      "race cars",
-      "indianapolis motor speedway",
-      "speedway"
-     ]
-    },
-    {
-     "text": "Basketball",
-     "points": 22,
-     "accept": [
-      "hoosier hysteria",
-      "iu basketball",
-      "pacers",
-      "hoops",
-      "high school basketball",
-      "iu",
-      "indiana hoosiers",
-      "hoosiers",
-      "bobby knight",
-      "bob knight"
-     ]
-    },
-    {
-     "text": "Corn",
-     "points": 16,
-     "accept": [
-      "cornfields",
-      "corn fields",
-      "cornfield",
-      "farms",
-      "farming",
-      "farmland",
-      "corn fields"
-     ]
-    },
-    {
-     "text": "Colts",
-     "points": 9,
-     "accept": [
-      "indianapolis colts",
-      "peyton manning",
-      "football"
-     ]
-    },
-    {
-     "text": "Notre Dame",
-     "points": 8,
-     "accept": [
-      "fighting irish",
-      "notre dame football",
-      "nd"
-     ]
-    },
-    {
-     "text": "Pork tenderloin",
-     "points": 6,
-     "accept": [
-      "tenderloin",
-      "tenderloin sandwich",
-      "pork tenderloin sandwich",
-      "breaded tenderloin",
-      "tenderloins"
-     ]
-    },
-    {
-     "text": "Larry Bird",
-     "points": 4,
-     "accept": [
-      "bird",
-      "larry legend"
-     ]
-    }
-   ],
-   "verified": "estimate",
-   "source": "Survey estimate (not fact-checked by design)"
-  },
-  {
-   "id": "fn-in-hohman",
-   "mechanic": "final",
-   "category": "Indiana Christmas",
-   "difficulty": 3,
-   "prompt": "What is the name of the fictional Indiana town where \"A Christmas Story\" takes place?",
-   "answer": "Hohman",
-   "accept": [
-    "hohman",
-    "hohman indiana",
-    "hohman in",
-    "homan",
-    "hohmann"
-   ],
-   "fact": "The name comes from Hohman Avenue, a main street in Jean Shepherd's real hometown of Hammond.",
-   "source": "South Shore CVA, Where does A Christmas Story take place? The real Hammond, Indiana, https://www.southshorecva.com/blog/post/where-does-a-christmas-story-take-place-the-real-hammond-indiana/",
-   "verified": "source"
-  },
-  {
-   "id": "fn-in-santa-claus",
-   "mechanic": "final",
-   "category": "Indiana Christmas",
-   "difficulty": 3,
-   "prompt": "Legend says Santa Claus, Indiana, got its name in 1856 because the Post Office rejected the town's first choice. What was it?",
-   "answer": "Santa Fe",
-   "accept": [
-    "santa fe",
-    "santafe",
-    "santa fe indiana",
-    "sante fe"
-   ],
-   "fact": "Indiana already had a Santa Fe, in Miami County.",
-   "source": "Indiana State Archives, From the Vault: Santa Claus vs. Santa Claus, https://www.in.gov/iara/from-the-vault-blog/vault-santa-claus-vs-santa-claus",
    "verified": "source"
   },
   {
@@ -4416,467 +3208,6 @@
    "verified": "source",
    "source": "Monmouth University Polling Institute, 'America's Favorite Christmas Cookie', released Dec 7 2023 (fieldwork Nov 30-Dec 4 2023), https://www.monmouth.edu/polling-institute/reports/monmouthpoll_us_120723/",
    "fact": "Monmouth University phone poll of 803 US adults, Dec 2023. Only about half of Americans even have a favorite Christmas cookie."
-  },
-  {
-   "id": "sv-real-xmas-dessert",
-   "mechanic": "survey",
-   "category": "Christmas Food",
-   "difficulty": 1,
-   "prompt": "We asked Americans: name a favorite Christmas dessert.",
-   "answers": [
-    {
-     "text": "Pumpkin pie",
-     "points": 40,
-     "accept": [
-      "pumpkin",
-      "pumkin pie",
-      "pumpkin pie"
-     ]
-    },
-    {
-     "text": "Apple pie",
-     "points": 27,
-     "accept": [
-      "apple",
-      "apple pie",
-      "apple crumble"
-     ]
-    },
-    {
-     "text": "Pecan pie",
-     "points": 25,
-     "accept": [
-      "pecan",
-      "pecan pie",
-      "peacan pie",
-      "pecan pi"
-     ]
-    },
-    {
-     "text": "Cake",
-     "points": 22,
-     "accept": [
-      "cakes",
-      "chocolate cake",
-      "layer cake",
-      "yule log",
-      "coconut cake",
-      "red velvet cake"
-     ]
-    },
-    {
-     "text": "Sugar cookies",
-     "points": 21,
-     "accept": [
-      "sugar cookie",
-      "frosted sugar cookies",
-      "iced cookies"
-     ]
-    },
-    {
-     "text": "Chocolate chip cookies",
-     "points": 18,
-     "accept": [
-      "chocolate chip",
-      "choc chip cookies",
-      "chocolate chip cookie"
-     ]
-    }
-   ],
-   "verified": "source",
-   "source": "Newsweek / Talker Research, 'America's Most Popular Christmas Desserts Revealed', Dec 2024 (fieldwork Dec 2-6 2024), https://www.newsweek.com/americans-favorite-christmas-desserts-ranking-survey-pies-2003028",
-   "fact": "Talker Research survey of 1,000 Americans for Newsweek, Dec 2024. Gingerbread cookies managed just 11%."
-  },
-  {
-   "id": "sv-real-holiday-drink",
-   "mechanic": "survey",
-   "category": "Christmas Food",
-   "difficulty": 1,
-   "prompt": "We asked Americans: what is your favorite holiday drink?",
-   "answers": [
-    {
-     "text": "Hot chocolate",
-     "points": 34,
-     "accept": [
-      "hot cocoa",
-      "cocoa",
-      "hot choc",
-      "hot chocolate",
-      "drinking chocolate"
-     ]
-    },
-    {
-     "text": "Eggnog",
-     "points": 25,
-     "accept": [
-      "egg nog",
-      "nog",
-      "eggnogg",
-      "egnog",
-      "spiked eggnog"
-     ]
-    },
-    {
-     "text": "Apple cider",
-     "points": 12,
-     "accept": [
-      "cider",
-      "hot cider",
-      "hot apple cider",
-      "mulled cider",
-      "spiced cider"
-     ]
-    },
-    {
-     "text": "Peppermint coffee drinks",
-     "points": 7,
-     "accept": [
-      "peppermint mocha",
-      "peppermint latte",
-      "peppermint coffee",
-      "peppermint",
-      "peppermint mocha latte"
-     ]
-    },
-    {
-     "text": "Mulled wine",
-     "points": 4,
-     "accept": [
-      "gluhwein",
-      "glühwein",
-      "gluwein",
-      "spiced wine",
-      "hot wine"
-     ]
-    },
-    {
-     "text": "Hot toddy",
-     "points": 3,
-     "accept": [
-      "toddy",
-      "hot toddies",
-      "hot toddie"
-     ]
-    }
-   ],
-   "verified": "source",
-   "source": "YouGov America, 'Hot chocolate is America's favorite holiday beverage', Dec 7 2020, https://today.yougov.com/topics/food/articles-reports/2020/12/07/hot-chocolate-americas-favorite-holiday-beverage",
-   "fact": "YouGov, Dec 2020, 1,000 US adults aged 21+. Mead came dead last at 1%."
-  },
-  {
-   "id": "sv-real-reindeer",
-   "mechanic": "survey",
-   "category": "Christmas Characters",
-   "difficulty": 2,
-   "prompt": "We asked American voters: who is your favorite of Santa's reindeer?",
-   "answers": [
-    {
-     "text": "Rudolph",
-     "points": 46,
-     "accept": [
-      "rudolf",
-      "rudolph the red nosed reindeer",
-      "rudy",
-      "rudolph the red-nosed reindeer"
-     ]
-    },
-    {
-     "text": "Dasher",
-     "points": 9,
-     "accept": [
-      "dash"
-     ]
-    },
-    {
-     "text": "Prancer",
-     "points": 6,
-     "accept": [
-      "prance",
-      "prancr"
-     ]
-    },
-    {
-     "text": "Comet",
-     "points": 5,
-     "accept": [
-      "commet",
-      "comit"
-     ]
-    },
-    {
-     "text": "Cupid",
-     "points": 5,
-     "accept": [
-      "cupit",
-      "qupid"
-     ]
-    },
-    {
-     "text": "Blitzen",
-     "points": 5,
-     "accept": [
-      "blitzan",
-      "blitzin",
-      "blixem",
-      "blixen",
-      "blitz"
-     ]
-    },
-    {
-     "text": "Vixen",
-     "points": 4,
-     "accept": [
-      "vixon",
-      "vixin"
-     ]
-    },
-    {
-     "text": "Donner",
-     "points": 3,
-     "accept": [
-      "donder",
-      "dunder",
-      "doner",
-      "donnor"
-     ]
-    }
-   ],
-   "verified": "source",
-   "source": "Public Policy Polling, national holiday poll ('Americans Trust Trump Most to Fight War on Christmas; GOP Down on Kwanzaa, Festivus'), Dec 16-17 2015, https://www.publicpolicypolling.com/polls/americans-trust-trump-most-to-fight-war-on-christmas-gop-down-on-kwanzaa-festivus/",
-   "fact": "Public Policy Polling, Dec 2015, 1,267 registered voters. 15% were undecided on their favorite reindeer."
-  },
-  {
-   "id": "sv-real-wish-list",
-   "mechanic": "survey",
-   "category": "Gifts",
-   "difficulty": 1,
-   "prompt": "We asked holiday shoppers: name a gift you'd like to receive this year.",
-   "answers": [
-    {
-     "text": "Gift cards",
-     "points": 50,
-     "accept": [
-      "gift card",
-      "giftcard",
-      "gift certificate",
-      "gift certificates",
-      "voucher"
-     ]
-    },
-    {
-     "text": "Clothing",
-     "points": 46,
-     "accept": [
-      "clothes",
-      "clothing and accessories",
-      "accessories",
-      "apparel",
-      "outfit",
-      "sweater"
-     ]
-    },
-    {
-     "text": "Books and media",
-     "points": 27,
-     "accept": [
-      "books",
-      "book",
-      "media",
-      "movies",
-      "music",
-      "video games",
-      "dvds"
-     ]
-    },
-    {
-     "text": "Personal care or beauty",
-     "points": 23,
-     "accept": [
-      "beauty",
-      "makeup",
-      "make up",
-      "cosmetics",
-      "skincare",
-      "skin care",
-      "perfume",
-      "personal care",
-      "beauty products"
-     ]
-    },
-    {
-     "text": "Electronics",
-     "points": 22,
-     "accept": [
-      "tech",
-      "gadgets",
-      "electronic",
-      "headphones",
-      "phone",
-      "tablet"
-     ]
-    }
-   ],
-   "verified": "source",
-   "source": "National Retail Federation (with Prosper Insights & Analytics), 2025 holiday survey press release 'Consumers to Spend Second-Highest Amount on Record, According to NRF Holiday Survey', Oct 2025, https://nrf.com/media-center/press-releases/consumers-to-spend-second-highest-amount-on-record-according-to-nrf-holiday-survey",
-   "fact": "NRF / Prosper survey of 8,247 US adults, Oct 2025. Gift cards have topped NRF's wish list for years; in Oct 2026 they were still #1 at 47%."
-  },
-  {
-   "id": "sv-real-fav-holiday",
-   "mechanic": "survey",
-   "category": "Holidays",
-   "difficulty": 1,
-   "prompt": "We asked Americans: what is your favorite holiday of the whole year?",
-   "answers": [
-    {
-     "text": "Christmas",
-     "points": 36,
-     "accept": [
-      "xmas",
-      "christmas day",
-      "christmas eve",
-      "x-mas",
-      "chrismas",
-      "christmass"
-     ]
-    },
-    {
-     "text": "Thanksgiving",
-     "points": 23,
-     "accept": [
-      "thanksgiving day",
-      "turkey day",
-      "thanks giving"
-     ]
-    },
-    {
-     "text": "Halloween",
-     "points": 15,
-     "accept": [
-      "haloween",
-      "hallowe'en",
-      "halloween night"
-     ]
-    },
-    {
-     "text": "Easter",
-     "points": 13,
-     "accept": [
-      "easter sunday"
-     ]
-    },
-    {
-     "text": "Mother's Day",
-     "points": 13,
-     "accept": [
-      "mothers day",
-      "mom's day",
-      "moms day",
-      "mother day"
-     ]
-    },
-    {
-     "text": "Valentine's Day",
-     "points": 8,
-     "accept": [
-      "valentines day",
-      "valentines",
-      "valentine's",
-      "valentine day",
-      "v day"
-     ]
-    },
-    {
-     "text": "Father's Day",
-     "points": 8,
-     "accept": [
-      "fathers day",
-      "dad's day",
-      "dads day",
-      "father day"
-     ]
-    },
-    {
-     "text": "Super Bowl Sunday",
-     "points": 6,
-     "accept": [
-      "super bowl",
-      "superbowl",
-      "superbowl sunday",
-      "the super bowl"
-     ]
-    }
-   ],
-   "verified": "source",
-   "source": "YouGov America, holidays poll, Feb 2-6 2024 (posted by @YouGovAmerica on X; article 'Which holidays do Americans enjoy most - and least?'), https://today.yougov.com/society/articles/48626-which-holidays-do-americans-enjoy-most-and-least and https://x.com/YouGovAmerica/status/1756350362041159982",
-   "fact": "YouGov, Feb 2024, 1,000 US adults. Only 5% named Christmas as their LEAST favorite."
-  },
-  {
-   "id": "sv-real-uk-xmas-film",
-   "mechanic": "survey",
-   "category": "Christmas Movies",
-   "difficulty": 3,
-   "prompt": "We asked the British: what is your favourite Christmas film?",
-   "answers": [
-    {
-     "text": "Home Alone",
-     "points": 19,
-     "accept": [
-      "home alone 1",
-      "homealone",
-      "home alon"
-     ]
-    },
-    {
-     "text": "Die Hard",
-     "points": 11,
-     "accept": [
-      "diehard",
-      "die hard 1",
-      "bruce willis"
-     ]
-    },
-    {
-     "text": "Elf",
-     "points": 9,
-     "accept": [
-      "elf movie",
-      "buddy the elf"
-     ]
-    },
-    {
-     "text": "Love Actually",
-     "points": 7,
-     "accept": [
-      "love actualy",
-      "love, actually"
-     ]
-    },
-    {
-     "text": "It's a Wonderful Life",
-     "points": 6,
-     "accept": [
-      "its a wonderful life",
-      "wonderful life",
-      "a wonderful life"
-     ]
-    },
-    {
-     "text": "The Muppet Christmas Carol",
-     "points": 5,
-     "accept": [
-      "muppet christmas carol",
-      "muppets christmas carol",
-      "muppets",
-      "a christmas carol",
-      "christmas carol",
-      "scrooge",
-      "scrooged"
-     ]
-    }
-   ],
-   "verified": "source",
-   "source": "YouGov UK, 'The YouGov Big Survey on Christmas' (favourite Christmas film), fieldwork Nov 19-24 2025, published Dec 2025, https://yougov.com/en-gb/articles/53587-the-yougov-big-survey-on-christmas",
-   "fact": "YouGov Big Survey on Christmas, Nov 2025, 4,243 Britons, who named more than 100 different films. Die Hard came SECOND."
   }
  ]
 }
