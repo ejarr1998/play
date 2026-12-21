@@ -1,3 +1,4 @@
+import { enterFullscreen } from '../lib/fullscreen';
 import { useState } from 'react';
 import { cleanCode } from './api';
 
@@ -22,6 +23,8 @@ export function JoinForm({
       onSubmit={async (e) => {
         e.preventDefault();
         if (!ready || busy) return;
+        // Joining is a tap, so it can take the phone full screen (Android; iPhones ignore it).
+        enterFullscreen();
         setBusy(true);
         await onJoin(code, name);
         setBusy(false);
