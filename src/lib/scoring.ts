@@ -108,6 +108,11 @@ export function textMatches(guess: string, target: string): boolean {
 
 /** Index of the board answer a guess hits, or -1. */
 export function matchSurvey(q: Pick<SurveyQuestion, 'answers'>, guess: string): number {
+  // Exact matches win before typo-tolerant ones, so "weight" never lands on "height"
+  // and "father's day" never lands on "mother's day" when both are on the board.
+  const g = normalize(guess);
+  const exact = q.answers.findIndex((a) => [a.text, ...(a.accept ?? [])].some((t) => normalize(t) === g));
+  if (exact >= 0) return exact;
   return q.answers.findIndex((a) => [a.text, ...(a.accept ?? [])].some((t) => textMatches(guess, t)));
 }
 
