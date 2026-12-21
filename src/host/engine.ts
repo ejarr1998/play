@@ -1,5 +1,6 @@
 import { get, onDisconnect, onValue, ref, set, update, type Unsubscribe } from 'firebase/database';
-import { DEFAULT_PLAN, questionsForRound, remaining, TIMERS } from '../lib/bank';
+import { DEFAULT_PLAN, freshCount, questionsForRound, TIMERS, topicOf } from '../lib/bank';
+import { loadHistory, saveHistory, type PlayHistory } from '../lib/history';
 import { db, ensureUser, serverNow } from '../lib/firebase';
 import {
   buzzOrder,
@@ -33,6 +34,8 @@ export interface HostPrivate {
   roundQs: string[];
   qIdx: number;
   finalId: string | null;
+  /** This game's number in the TV's play history (0 before the game starts). */
+  game: number;
   /** Ranked: secret correct order of public item ids for the live question. */
   rankedCorrect: string[] | null;
   /** Speed round: the right choice for the live question. */
@@ -89,6 +92,8 @@ export class HostEngine {
   teams: Partial<Record<TeamId, Team>> = {};
   players: Record<string, Player> = {};
   priv: HostPrivate = emptyPrivate();
+  /** Questions this TV has played in earlier games (see lib/history). */
+  private history: PlayHistory = loadHistory();
   /** Live data the host reads for the current question. */
   answers: Partial<Record<TeamId, TeamAnswer>> = {};
   buzzes: Partial<Record<TeamId, Buzz>> = {};
@@ -122,7 +127,6 @@ export class HostEngine {
       const e = new HostEngine(code, pool);
       e.state = { ...INITIAL_STATE };
       e.priv = emptyPrivate();
-      e.priv.finalId = shuffle(pool.filter((q) => q.mechanic === 'final'))[0]?.id ?? null;
       await update(ref(db, `rooms/${code}`), {
         state: e.state,
         teams: null,
@@ -363,9 +367,36 @@ export class HostEngine {
     await this.setState({ plan });
   }
 
-  /** Questions in the bank per mechanic, so the lobby can warn when a count is too high. */
+  /** Never-played questions per mechanic, so the lobby can warn before repeats. */
   available(mechanic: Mechanic) {
-    return remaining(this.pool, new Set(Object.keys(this.priv.used)), mechanic);
+    return freshCount(this.pool, mechanic, new Set(Object.keys(this.priv.used)), this.lastPlayed);
+  }
+
+  /** Forget which questions earlier games used (the lobby offers this once repeats loom). */
+  resetHistory() {
+    this.history = { games: 0, seen: {} };
+    saveHistory(this.history);
+    this.emit();
+  }
+
+  private lastPlayed = (id: string) => this.history.seen[id] ?? 0;
+
+  /** Records a question as played the moment it's shown, so an abandoned game only burns what people saw. */
+  private markPlayed(id: string) {
+    this.history = loadHistory(); // another tab may have played since
+    this.history.seen[id] = Math.max(this.priv.game, 1);
+    this.history.games = Math.max(this.history.games, this.priv.game);
+    saveHistory(this.history);
+  }
+
+  private pickOptions() {
+    const exclude = new Set(Object.keys(this.priv.used));
+    const topicCounts: Record<string, number> = {};
+    for (const id of exclude) {
+      const q = this.pool.find((x) => x.id === id);
+      if (q) topicCounts[topicOf(q.category)] = (topicCounts[topicOf(q.category)] ?? 0) + 1;
+    }
+    return { exclude, topicCounts, lastPlayed: this.lastPlayed };
   }
 
   async start() {
@@ -374,6 +405,12 @@ export class HostEngine {
       const paths: Record<string, unknown> = {};
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
       await this.write(paths);
+      this.history = loadHistory();
+      this.priv.game = this.history.games + 1;
+      this.history.games = this.priv.game;
+      saveHistory(this.history);
+      // Finals from earlier games are avoided for as long as the bank has fresh ones.
+      this.priv.finalId = questionsForRound(this.pool, 'final', 1, { lastPlayed: this.lastPlayed })[0]?.id ?? null;
       await this.beginRound(1);
     });
   }
@@ -385,8 +422,7 @@ export class HostEngine {
     while (i <= plan.length && plan[i - 1].count <= 0) i++;
     if (i > plan.length) return this.beginWager();
     const r = plan[i - 1];
-    const used = new Set(Object.keys(this.priv.used));
-    const qs = questionsForRound(this.pool, used, r.mechanic, r.count);
+    const qs = questionsForRound(this.pool, r.mechanic, r.count, this.pickOptions());
     if (!qs.length) return this.beginRound(i + 1);
     this.priv.roundQs = qs.map((q) => q.id);
     this.priv.qIdx = 0;
@@ -410,6 +446,7 @@ export class HostEngine {
     const q = this.current();
     if (!q) return this.endRound();
     const key = `r${this.state.round}q${this.priv.qIdx + 1}`;
+    this.markPlayed(q.id);
     const pub: PublicQuestion = {
       key,
       mechanic: q.mechanic,
@@ -756,6 +793,7 @@ export class HostEngine {
       const q = this.pool.find((x) => x.id === this.priv.finalId);
       if (!q) return;
       const key = 'final';
+      this.markPlayed(q.id);
       this.watchQuestion(key);
       await this.setState({
         phase: 'final',
@@ -816,7 +854,6 @@ export class HostEngine {
   async playAgain() {
     await this.exclusive(async () => {
       this.priv = emptyPrivate();
-      this.priv.finalId = shuffle(this.pool.filter((q) => q.mechanic === 'final'))[0]?.id ?? null;
       const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null };
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
       await this.setState({ ...INITIAL_STATE, plan: this.state.plan }, paths);
@@ -830,6 +867,7 @@ function emptyPrivate(): HostPrivate {
     roundQs: [],
     qIdx: 0,
     finalId: null,
+    game: 0,
     rankedCorrect: null,
     speedAnswer: null,
     finalMarks: {},

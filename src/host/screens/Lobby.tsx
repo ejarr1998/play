@@ -27,6 +27,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
 
   const plan = engine.state.plan;
   const totalQs = plan.reduce((n, r) => n + r.count, 0) + 1;
+  const repeats = plan.some((r) => r.count > engine.available(r.mechanic)) || engine.available('final') === 0;
   const minutes = Math.round(plan.reduce((n, r) => n + r.count * (r.mechanic === 'survey' ? 1.6 : r.mechanic === 'speed' ? 0.6 : 1.1), 0) + 4);
 
   return (
@@ -161,15 +162,23 @@ export function Lobby({ engine }: { engine: HostEngine }) {
                 {r.multiplier > 1 ? ` ×${r.multiplier}` : ''}
               </span>
               <button aria-label={`Fewer ${MECHANIC_LABEL[r.mechanic]} questions`} onClick={() => void engine.setRoundCount(i, r.count - 1)} style={stepBtn}>−</button>
-              <span className="num" style={{ width: 22, textAlign: 'center', fontWeight: 800, color: short ? 'var(--red)' : 'var(--text)' }} title={short ? `Only ${have} in the bank` : undefined}>
+              <span className="num" style={{ width: 22, textAlign: 'center', fontWeight: 800, color: short ? 'var(--red)' : 'var(--text)' }} title={short ? `Only ${have} new; the rest repeat from the oldest games` : undefined}>
                 {r.count}
               </span>
               <button aria-label={`More ${MECHANIC_LABEL[r.mechanic]} questions`} onClick={() => void engine.setRoundCount(i, r.count + 1)} style={stepBtn}>+</button>
             </div>
           );
         })}
-        <span style={{ fontSize: 14, color: 'var(--muted)', marginLeft: 4 }}>
-          + Final Wager · {totalQs} questions · about {minutes} min
+        <span style={{ fontSize: 14, color: 'var(--muted)', marginLeft: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span>+ Final Wager · {totalQs} questions · about {minutes} min</span>
+          {repeats && (
+            <span style={{ color: 'var(--gold)' }}>
+              Some questions will repeat from earlier games.{' '}
+              <button onClick={() => engine.resetHistory()} style={{ border: 0, background: 'none', padding: 0, color: 'var(--gold)', textDecoration: 'underline', fontSize: 14 }}>
+                Forget played questions
+              </button>
+            </span>
+          )}
         </span>
         <span style={{ flexGrow: 1 }} />
         <button className="btn btn-primary" style={{ height: 56, fontSize: 18, padding: '0 30px' }} disabled={!engine.canStart()} onClick={() => void engine.start()}>

@@ -104,7 +104,11 @@ const errors = [];
           for (let i = 0; i < g.length; i++) await cap.fill(`input[aria-label="Guess ${i + 1}"]`, g[i]);
           if (k === 0) await shot('survey-question', ['TV', R[t].captain]);
         }
-        await cap.getByRole('button', { name: 'Lock team answer' }).click();
+        if (q.mechanic === 'survey' && k === 1) {
+          // Only one guess: the main button stays disabled; the small link locks on purpose.
+          if (!(await cap.getByRole('button', { name: /Add 2 more guesses/ }).isDisabled())) throw new Error('survey lock should wait for 3 guesses');
+          await cap.getByRole('button', { name: /Lock with just 1/ }).click();
+        } else await cap.getByRole('button', { name: 'Lock team answer' }).click();
         await sleep(300);
       }
       await sleep(400);

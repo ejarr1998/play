@@ -4,6 +4,7 @@ import { members, standings, useCountdown, type RoomData } from '../lib/room';
 import type { Team, TeamId } from '../lib/types';
 import { MECHANIC_RULE } from '../lib/mechanics';
 import { rename } from './api';
+import { useFullscreen } from '../lib/fullscreen';
 import { Answering } from './Answering';
 import { SpeedPhone } from './SpeedPhone';
 import { RevealPhone } from './RevealPhone';
@@ -125,8 +126,28 @@ function TeamBar({ ctx }: { ctx: Ctx }) {
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: 'var(--bg)', background: team.color, borderRadius: 6, padding: '3px 7px' }}>CAPTAIN</span>
         )}
       </div>
-      <span className="num" style={{ fontSize: 15, fontWeight: 700 }}>{(team.score ?? 0).toLocaleString('en-US')}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <span className="num" style={{ fontSize: 15, fontWeight: 700 }}>{(team.score ?? 0).toLocaleString('en-US')}</span>
+        <FullscreenButton />
+      </div>
     </div>
+  );
+}
+
+function FullscreenButton() {
+  const fs = useFullscreen();
+  if (!fs.supported) return null;
+  return (
+    <button
+      onClick={fs.toggle}
+      aria-label={fs.active ? 'Exit full screen' : 'Full screen'}
+      title={fs.active ? 'Exit full screen' : 'Full screen'}
+      style={{ width: 36, height: 36, marginRight: -8, border: 0, background: 'transparent', color: 'var(--muted)', display: 'grid', placeItems: 'center' }}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {fs.active ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
+      </svg>
+    </button>
   );
 }
 

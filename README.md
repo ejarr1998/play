@@ -1,5 +1,7 @@
 # Operation Play
 
+[![Test and deploy](https://github.com/ejarr1998/play/actions/workflows/deploy.yml/badge.svg)](https://github.com/ejarr1998/play/actions/workflows/deploy.yml)
+
 Christmas party trivia for 6 to 12 people. The TV runs the show; everyone plays on their phone.
 
 - **TV:** open `/host` on a laptop plugged into the TV. Sound comes from the TV.
@@ -19,6 +21,8 @@ Up to 4 teams; a player on their own is a team of one. Each team has a captain. 
 | Final Wager | See the category, bet up to your score (or 500), then answer | ± the wager |
 
 The host can change how many questions each round has in the lobby.
+
+**No repeats, good mix.** The TV laptop remembers every question it has shown, so back-to-back games (even in a new room) get fresh questions until a round runs out; then it reuses the ones played longest ago, and the lobby says so. Each round spreads its questions across topics (Christmas, Indiana, sports, pop culture, history and science, food), avoids the same topic twice in a row, and leans away from topics the game has already had.
 
 ### Host keys (TV)
 

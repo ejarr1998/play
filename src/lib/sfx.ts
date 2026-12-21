@@ -13,8 +13,35 @@ class Sfx {
   private musicStep = 0;
   private beatTimer: ReturnType<typeof setTimeout> | null = null;
   muted = localStorage.getItem('play:muted') === '1';
+  private listeners = new Set<() => void>();
+  private autoUnlocking = false;
 
-  /** Must be called from a user gesture once (browsers block audio until then). */
+  /** Re-renders the TV's sound controls when audio starts, stops, or is muted. */
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => void this.listeners.delete(fn);
+  };
+  private notify() {
+    this.listeners.forEach((fn) => fn());
+  }
+
+  /**
+   * Browsers keep audio off after every page load until the person clicks or presses a key, and
+   * can suspend it again later (laptop sleep, speaker switch). Listen on the whole page so any
+   * click or key brings it back, not just one button.
+   */
+  autoUnlock() {
+    if (this.autoUnlocking) return;
+    this.autoUnlocking = true;
+    const wake = () => this.unlock();
+    for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(ev, wake, { capture: true });
+    document.addEventListener('visibilitychange', () => {
+      // Coming back to the tab: try to resume (works if the page already had a gesture).
+      if (document.visibilityState === 'visible' && this.ctx && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {});
+    });
+  }
+
+  /** Must be called from a user gesture (browsers block audio until then). Safe to call often. */
   unlock() {
     if (!this.ctx) {
       const C = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -30,8 +57,10 @@ class Sfx {
       this.musicGain = this.ctx.createGain();
       this.musicGain.gain.value = 0;
       this.musicGain.connect(this.master);
+      this.ctx.onstatechange = () => this.notify();
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (this.ctx.state !== 'running') void this.ctx.resume().then(() => this.notify(), () => {});
+    this.notify();
   }
 
   get ready() {
@@ -42,6 +71,7 @@ class Sfx {
     this.muted = m;
     localStorage.setItem('play:muted', m ? '1' : '0');
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05);
+    this.notify();
   }
 
   private at(delay: number) {

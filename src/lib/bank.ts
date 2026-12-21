@@ -1,5 +1,5 @@
 import { shuffle } from './teams';
-import type { Mechanic, Question, QuestionBank, RoundMechanic, RoundPlan } from './types';
+import type { Mechanic, Question, QuestionBank, RoundPlan } from './types';
 
 /** The night's running order. The host can change counts in the lobby. */
 export const DEFAULT_PLAN: RoundPlan[] = [
@@ -74,32 +74,74 @@ export async function loadBank(url = '/questions.json'): Promise<Question[]> {
   });
 }
 
-/** How many unused questions of a mechanic are left. */
-export function remaining(pool: Question[], used: Set<string>, mechanic: Mechanic) {
-  return pool.filter((q) => q.mechanic === mechanic && !used.has(q.id)).length;
+/**
+ * Broad topic of a category, for mixing. Categories in the bank are fine-grained ("Christmas
+ * Movies", "Indiana Sports"); a good game spreads these families, not just the labels.
+ */
+export function topicOf(category: string): string {
+  const c = category.toLowerCase();
+  if (c.startsWith('indiana')) return 'indiana';
+  if (c.startsWith('christmas') || ['holidays', 'new year', 'winter', 'gifts', 'parties'].includes(c)) return 'christmas';
+  if (c === 'sports') return 'sports';
+  if (['tv', 'movies', 'music', 'video games', 'pop culture', 'celebrities'].includes(c)) return 'pop culture';
+  if (['history', 'geography', 'science', 'tech', 'business'].includes(c)) return 'knowledge';
+  if (c.startsWith('food')) return 'food';
+  return c;
+}
+
+export interface PickOptions {
+  /** Already played this game: never picked again. */
+  exclude?: Set<string>;
+  /** The game a question was last played in (higher = more recent), 0 if never. */
+  lastPlayed?: (id: string) => number;
+  /** Topics already played this game, so later rounds lean toward the others. */
+  topicCounts?: Record<string, number>;
+  rnd?: () => number;
 }
 
 /**
- * Picks `count` unused questions for a round. Mixes categories (no category twice in a row
- * when avoidable) and builds from easier to harder.
+ * Picks `count` questions for a round.
+ * 1. Never-played questions first; once those run out, the ones played longest ago.
+ * 2. Within that, the topic played least so far this game, so every round mixes Christmas,
+ *    Indiana, sports, pop culture, history and science instead of a run of one.
+ * 3. Ordered easier to harder, never the same topic twice in a row when avoidable.
  */
-export function questionsForRound(
-  pool: Question[],
-  used: Set<string>,
-  mechanic: RoundMechanic,
-  count: number,
-  rnd: () => number = Math.random,
-): Question[] {
-  const picked = shuffle(pool.filter((q) => q.mechanic === mechanic && !used.has(q.id)), rnd)
-    .slice(0, count)
-    .sort((a, b) => a.difficulty - b.difficulty);
-  // Spread categories: greedily take the next question whose category differs from the last.
+export function questionsForRound(pool: Question[], mechanic: Mechanic, count: number, opts: PickOptions = {}): Question[] {
+  const { exclude = new Set(), lastPlayed = () => 0, rnd = Math.random } = opts;
+  const counts: Record<string, number> = { ...(opts.topicCounts ?? {}) };
+  const left = shuffle(pool.filter((q) => q.mechanic === mechanic && !exclude.has(q.id)), rnd);
+  const picked: Question[] = [];
+  while (picked.length < count && left.length) {
+    let best = 0;
+    for (let i = 1; i < left.length; i++) {
+      const a = left[i];
+      const b = left[best];
+      const ka = lastPlayed(a.id);
+      const kb = lastPlayed(b.id);
+      if (ka < kb || (ka === kb && (counts[topicOf(a.category)] ?? 0) < (counts[topicOf(b.category)] ?? 0))) best = i;
+    }
+    const [q] = left.splice(best, 1);
+    picked.push(q);
+    const t = topicOf(q.category);
+    counts[t] = (counts[t] ?? 0) + 1;
+  }
+  picked.sort((a, b) => a.difficulty - b.difficulty);
+  // Take the easiest question whose topic differs from the last one shown, unless one topic
+  // has so many left that it must go now to avoid a back-to-back pair later.
   const out: Question[] = [];
-  const left = picked.slice();
-  while (left.length) {
-    const last = out[out.length - 1]?.category;
-    const i = left.findIndex((q) => q.category !== last);
-    out.push(left.splice(i < 0 ? 0 : i, 1)[0]);
+  while (picked.length) {
+    const last = out.length ? topicOf(out[out.length - 1].category) : null;
+    const left: Record<string, number> = {};
+    for (const q of picked) left[topicOf(q.category)] = (left[topicOf(q.category)] ?? 0) + 1;
+    const crowded = Object.keys(left).find((t) => t !== last && left[t] > Math.ceil((picked.length - 1) / 2));
+    let i = crowded ? picked.findIndex((q) => topicOf(q.category) === crowded) : picked.findIndex((q) => topicOf(q.category) !== last);
+    if (i < 0) i = 0;
+    out.push(picked.splice(i, 1)[0]);
   }
   return out;
+}
+
+/** How many questions of a mechanic have never been played (and aren't in this game). */
+export function freshCount(pool: Question[], mechanic: Mechanic, exclude: Set<string>, lastPlayed: (id: string) => number) {
+  return pool.filter((q) => q.mechanic === mechanic && !exclude.has(q.id) && !lastPlayed(q.id)).length;
 }
