@@ -123,7 +123,7 @@ function CaptainView({ ctx, q, answer, suggestions }: { ctx: Ctx; q: PublicQuest
     .filter(([u]) => u !== ctx.uid)
     .sort((a, b) => b[1].at - a[1].at);
 
-  const useIdea = (v: AnswerValue) => {
+  const applyIdea = (v: AnswerValue) => {
     haptics.tap();
     if (q.mechanic === 'closest' && typeof v === 'number') {
       setText(String(v));
@@ -161,7 +161,7 @@ function CaptainView({ ctx, q, answer, suggestions }: { ctx: Ctx; q: PublicQuest
             <button
               key={u}
               className="pop"
-              onClick={() => useIdea(sgg.value)}
+              onClick={() => applyIdea(sgg.value)}
               style={{ minHeight: 50, display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px', borderRadius: 14, border: '1px solid var(--line)', background: 'var(--panel)', textAlign: 'left' }}
             >
               <span style={{ color: 'var(--muted)', fontSize: 14, flexShrink: 0 }}>{sgg.name}</span>
