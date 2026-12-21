@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { sfx } from '../lib/sfx';
 import { TEAM_IDS } from '../lib/types';
 import type { HostEngine } from './engine';
@@ -28,9 +28,11 @@ function nextLabel(e: HostEngine) {
   }
 }
 
-export function HostControls({ engine, audioOn, onUnlock }: { engine: HostEngine; audioOn: boolean; onUnlock: () => void }) {
+export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnlock: () => void }) {
   const [visible, setVisible] = useState(true);
-  const [muted, setMuted] = useState(sfx.muted);
+  // Live audio state: whether the browser is actually playing, and whether the host muted it.
+  const audioOn = useSyncExternalStore(sfx.subscribe, () => sfx.ready);
+  const muted = useSyncExternalStore(sfx.subscribe, () => sfx.muted);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -48,8 +50,8 @@ export function HostControls({ engine, audioOn, onUnlock }: { engine: HostEngine
   }, [engine]);
 
   const toggleMute = useCallback(() => {
+    sfx.unlock();
     sfx.setMuted(!sfx.muted);
-    setMuted(sfx.muted);
   }, []);
 
   const fullscreen = useCallback(() => {
@@ -61,7 +63,6 @@ export function HostControls({ engine, audioOn, onUnlock }: { engine: HostEngine
     const onKey = (ev: KeyboardEvent) => {
       const el = ev.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
-      if (!audioOn) onUnlock();
       const s = engine.state;
       const k = ev.key.toLowerCase();
       if (k === ' ' || k === 'enter' || k === 'arrowright') {
@@ -96,13 +97,19 @@ export function HostControls({ engine, audioOn, onUnlock }: { engine: HostEngine
 
   return (
     <>
+      {audioOn && muted && (
+        <span style={{ position: 'absolute', top: 16, right: 16, zIndex: 100, fontSize: 13, fontWeight: 700, color: 'var(--bg)', background: 'var(--gold)', borderRadius: 8, padding: '6px 10px' }}>
+          Muted · press M
+        </span>
+      )}
       {!audioOn && (
         <button
           onClick={onUnlock}
-          className="btn btn-ghost"
-          style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 100, height: 44, fontSize: 15 }}
+          className="btn btn-primary pop"
+          style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 100, height: 52, fontSize: 17, boxShadow: '0 10px 30px rgba(0,0,0,.5)' }}
         >
-          Click to turn sound on
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" /></svg>
+          Sound is off · click anywhere to turn it on
         </button>
       )}
       <div
@@ -119,7 +126,7 @@ export function HostControls({ engine, audioOn, onUnlock }: { engine: HostEngine
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn btn-ghost" style={{ minHeight: 40, height: 40, fontSize: 14 }} onClick={toggleMute} aria-pressed={muted}>
-            {muted ? 'Sound off' : 'Sound on'}
+            {muted ? 'Unmute (M)' : 'Mute (M)'}
           </button>
           <button className="btn btn-ghost" style={{ minHeight: 40, height: 40, fontSize: 14 }} onClick={fullscreen}>
             Full screen

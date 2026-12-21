@@ -36,7 +36,6 @@ export default function HostApp() {
   const [error, setError] = useState('');
   const [resuming, setResuming] = useState(true);
   const [, rerender] = useReducer((x: number) => x + 1, 0);
-  const [audioOn, setAudioOn] = useState(false);
 
   useEffect(() => {
     document.title = 'Operation Play · TV';
@@ -75,10 +74,8 @@ export default function HostApp() {
 
   useEffect(() => () => engine?.dispose(), [engine]);
 
-  const unlockAudio = useCallback(() => {
-    sfx.unlock();
-    setAudioOn(true);
-  }, []);
+  useEffect(() => sfx.autoUnlock(), []);
+  const unlockAudio = useCallback(() => sfx.unlock(), []);
 
   const newGame = useCallback(async () => {
     if (!pool) return;
@@ -138,7 +135,7 @@ export default function HostApp() {
       <div key={s.phase + (s.question?.key ?? '')} style={{ position: 'absolute', inset: 0 }}>
         {screen}
       </div>
-      <HostControls engine={engine} audioOn={audioOn} onUnlock={unlockAudio} />
+      <HostControls engine={engine} onUnlock={unlockAudio} />
     </Stage>
   );
 }
