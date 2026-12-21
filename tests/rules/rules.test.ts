@@ -25,7 +25,8 @@ let host: Awaited<ReturnType<typeof client>>;
 let cap: Awaited<ReturnType<typeof client>>; // captain of t0
 let mate: Awaited<ReturnType<typeof client>>; // t0 teammate
 let rival: Awaited<ReturnType<typeof client>>; // captain of t1
-const R = 'TEST';
+// A fresh room code each run, so re-running against a long-lived emulator still works.
+const R = Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
 
 beforeAll(async () => {
   [host, cap, mate, rival] = await Promise.all([client('host'), client('cap'), client('mate'), client('rival')]);
@@ -51,7 +52,7 @@ describe('rooms', () => {
     await denied(set(ref(cap.db, `rooms/${R}/teams/t0/score`), 99999));
   });
   it('host can reset the whole room in one write; players cannot', async () => {
-    const other = 'RSET';
+    const other = R.split('').reverse().join('') === R ? 'ZZZZ' : R.split('').reverse().join('');
     await ok(set(ref(host.db, `rooms/${other}/meta`), { hostUid: host.uid, createdAt: Date.now() }));
     await ok(update(ref(host.db, `rooms/${other}`), { state: { phase: 'lobby' }, teams: null, players: null, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null }));
     await denied(update(ref(cap.db, `rooms/${other}`), { answers: null }));
