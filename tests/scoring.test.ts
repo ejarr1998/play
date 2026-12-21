@@ -35,6 +35,23 @@ describe('survey matching', () => {
     expect(matchSurvey(q, 'letter')).toBe(3);
     expect(matchSurvey(q, 'beer')).toBe(-1);
   });
+  it('finds the answer inside a longer guess, word by word', () => {
+    const dinner = { answers: [{ text: 'Food gets burnt', points: 30, accept: ['burnt'] }, { text: 'An argument', points: 25, accept: ['fight', 'politics'] }, { text: 'Kids melt down', points: 9, accept: ['kids'] }] };
+    expect(matchSurvey(dinner, 'family fight')).toBe(1);
+    expect(matchSurvey(dinner, 'a big FIGHT about politics')).toBe(1);
+    expect(matchSurvey(dinner, 'the food')).toBe(-1);
+    const nye = { answers: [{ text: 'Kiss', points: 40, accept: ['kissing'] }, { text: 'Toast', points: 20, accept: ['champagne'] }] };
+    expect(matchSurvey(nye, 'Kiss somebody')).toBe(0);
+    expect(matchSurvey(nye, 'drink champagne')).toBe(1);
+    expect(matchSurvey(nye, 'drink champange')).toBe(1);
+    const party = { answers: [{ text: 'Tired', points: 30 }, { text: 'Sick', points: 20, accept: ['not feeling well'] }] };
+    expect(matchSurvey(party, 'feeling sick')).toBe(1);
+    expect(matchSurvey(party, 'I was feeling sick')).toBe(1);
+    const dating = { answers: [{ text: 'Age', points: 40 }, { text: 'Height', points: 30 }, { text: 'Weight', points: 20 }] };
+    expect(matchSurvey(dating, 'their age')).toBe(0);
+    expect(matchSurvey(dating, 'their weight')).toBe(2);
+    expect(matchSurvey(dating, 'hair color')).toBe(-1);
+  });
   it('counts each answer once', () => {
     expect(scoreSurvey(q, ['cookies', 'cookie', 'milk'])).toEqual({ points: 690, hit: [0, 1] });
   });

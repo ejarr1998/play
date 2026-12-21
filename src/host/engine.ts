@@ -1,4 +1,5 @@
 import { get, onDisconnect, onValue, ref, set, update, type Unsubscribe } from 'firebase/database';
+import { closestTiming, RANKED_TIMING } from '../lib/timing';
 import { DEFAULT_PLAN, freshCount, questionsForRound, TIMERS, topicOf } from '../lib/bank';
 import { loadHistory, saveHistory, type PlayHistory } from '../lib/history';
 import { db, ensureUser, serverNow } from '../lib/firebase';
@@ -9,6 +10,7 @@ import {
   scoreClosest,
   speedPoints,
   scoreRanked,
+  matchSurvey,
   scoreSurvey,
   textMatches,
 } from '../lib/scoring';
@@ -87,6 +89,10 @@ export type Listener = () => void;
 
 /** How long a captain can be offline mid-game before a teammate takes over. */
 export const CAPTAIN_HANDOFF_MS = 15_000;
+/** Survey Says: how long after closing early the host can undo it (if no answer is flipped yet). */
+export const UNDO_MS = 20_000;
+/** When the host closes answers early, the reveal waits this long first (time to undo). */
+export const UNDO_HOLD_MS = 2500;
 
 export class HostEngine {
   readonly code: string;
@@ -248,7 +254,7 @@ export class HostEngine {
   }
 
   private async setState(patch: Partial<GameState>, extra: Record<string, unknown> = {}) {
-    if (patch.phase && patch.phase !== this.state.phase) patch = { ...patch, phaseAt: serverNow() };
+    if (patch.phase && patch.phase !== this.state.phase) patch = { phaseAt: serverNow(), ...patch };
     else if (patch.phase === 'question' && patch.question?.key !== this.state.question?.key) patch = { ...patch, phaseAt: serverNow() };
     this.state = { ...this.state, ...patch };
     const paths: Record<string, unknown> = { ...extra };
@@ -347,6 +353,42 @@ export class HostEngine {
    * closed tab) and stays gone for a while, hand the captain's role to a teammate who is online,
    * so the team isn't stuck. A captain who just reloads is back within seconds and keeps it.
    */
+  /** The last question the host closed early, for "Undo: reopen". */
+  private undo: { key: string; left: number; at: number; points: Partial<Record<TeamId, number>> } | null = null;
+
+  /** True while the host can still take back closing the current question early. */
+  canUndo() {
+    const u = this.undo;
+    const s = this.state;
+    if (!u || s.phase !== 'reveal' || s.question?.key !== u.key) return false;
+    // Only until the reveal starts giving the answer away, or reopening would let teams cheat.
+    const since = serverNow() - s.phaseAt;
+    switch (s.question.mechanic) {
+      case 'closest':
+        return since < closestTiming(Object.keys(s.reveal?.values ?? {}).length).answer - 400;
+      case 'ranked':
+        return since < RANKED_TIMING.slot[3]! - 200;
+      case 'survey':
+        return since < UNDO_MS && !(s.reveal?.board ?? []).some((b) => b.shown);
+      default:
+        return false;
+    }
+  }
+
+  /** Reopens a question the host closed by accident: scores go back and the clock gets its time back. */
+  async reopenQuestion() {
+    await this.exclusive(async () => {
+      if (!this.canUndo()) return;
+      const u = this.undo!;
+      this.undo = null;
+      const paths: Record<string, unknown> = {};
+      for (const [t, p] of Object.entries(u.points) as [TeamId, number][]) {
+        if (p) paths[`teams/${t}/score`] = (this.teams[t]?.score ?? 0) - p;
+      }
+      await this.setState({ phase: 'question', reveal: null, deadline: serverNow() + Math.max(u.left, 10_000) }, paths);
+    });
+  }
+
   private captainTimers: Partial<Record<TeamId, ReturnType<typeof setTimeout>>> = {};
   private watchCaptains() {
     for (const t of this.activeTeamIds()) {
@@ -565,7 +607,7 @@ export class HostEngine {
   }
 
   /** Time's up (or the host skipped): score and show the answer. */
-  async closeQuestion() {
+  async closeQuestion(hold = 0) {
     await this.exclusive(async () => {
       if (this.state.phase !== 'question') return;
       const q = this.current();
@@ -577,7 +619,8 @@ export class HostEngine {
       for (const [t, p] of Object.entries(reveal.points) as [TeamId, number][]) {
         if (p) paths[`teams/${t}/score`] = (this.teams[t]?.score ?? 0) + p;
       }
-      await this.setState({ phase: 'reveal', reveal, deadline: null, judging: null }, paths);
+      // hold: the reveal waits this long before it starts, so the host can undo an early close.
+      await this.setState({ phase: 'reveal', phaseAt: serverNow() + hold, reveal, deadline: null, judging: null }, paths);
     });
   }
 
@@ -628,6 +671,7 @@ export class HostEngine {
           reveal.points[t] = r.points;
           reveal.notes[t] = `${r.hit.length} of ${guesses.length || 3} on the board`;
           reveal.given[t] = guesses.join('|');
+          reveal.guesses = { ...reveal.guesses, [t]: guesses.map((text) => ({ text, slot: matchSurvey(q, text) })) };
         }
         reveal.board = board;
         break;
@@ -653,6 +697,41 @@ export class HostEngine {
     if (i < 0) return false;
     await this.write({ [`state/reveal/board/${i}/shown`]: true, [`state/reveal/board/${i}/shownAt`]: serverNow() });
     return true;
+  }
+
+  /**
+   * Survey Says host override: count a team's guess as a board answer the matcher missed (or
+   * take back an override). Points and the team's score move with it.
+   */
+  async creditSurvey(t: TeamId, guess: number, slot: number) {
+    await this.exclusive(async () => {
+      const rv = this.state.reveal;
+      const list = rv?.guesses?.[t];
+      if (this.state.phase !== 'reveal' || this.state.question?.mechanic !== 'survey' || !rv?.board || !list?.[guess]) return;
+      if (slot < 0 || slot >= rv.board.length) return;
+      const guesses = list.map((g) => ({ ...g }));
+      const g = guesses[guess]!;
+      if (g.slot === slot && g.host) {
+        g.slot = -1; // undo the override
+        delete g.host;
+      } else {
+        g.slot = slot;
+        g.host = true;
+      }
+      const before = new Set(list.map((x) => x.slot).filter((x) => x >= 0));
+      const after = new Set(guesses.map((x) => x.slot).filter((x) => x >= 0));
+      const value = (slots: Set<number>) => [...slots].reduce((n, i) => n + rv.board![i]!.points * POINTS.surveyMultiplier, 0) * this.multiplier();
+      const delta = value(after) - value(before);
+      const paths: Record<string, unknown> = { [`state/reveal/guesses/${t}`]: guesses };
+      rv.board.forEach((b, i) => {
+        const has = (b.teams ?? []).includes(t);
+        if (after.has(i) !== has) paths[`state/reveal/board/${i}/teams`] = after.has(i) ? [...(b.teams ?? []), t] : (b.teams ?? []).filter((x) => x !== t);
+      });
+      paths[`state/reveal/points/${t}`] = (rv.points[t] ?? 0) + delta;
+      paths[`state/reveal/notes/${t}`] = `${after.size} of ${list.length || 3} on the board`;
+      paths[`teams/${t}/score`] = (this.teams[t]?.score ?? 0) + delta;
+      await this.write(paths);
+    });
   }
 
   // ---------- Speed round ----------
@@ -787,7 +866,16 @@ export class HostEngine {
     const s = this.state;
     if (s.phase === 'question') {
       if (s.question?.mechanic === 'speed' && !s.judging) await this.exclusive(() => this.forceReveal());
-      else if (s.question?.mechanic !== 'speed') await this.closeQuestion();
+      else if (s.question?.mechanic !== 'speed') {
+        // Closed early by hand: remember enough to undo it.
+        const left = (s.deadline ?? 0) - serverNow();
+        const key = s.question?.key;
+        await this.closeQuestion(left > 1500 ? UNDO_HOLD_MS : 0);
+        if (key && left > 1500 && this.state.phase === 'reveal' && this.state.question?.key === key) {
+          this.undo = { key, left, at: serverNow(), points: { ...(this.state.reveal?.points ?? {}) } };
+          this.emit();
+        }
+      }
       return;
     }
     if (s.phase === 'reveal') {

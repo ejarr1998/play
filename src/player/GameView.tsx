@@ -69,7 +69,7 @@ export function GameView({ code, uid, room, team, hostButton }: { code: string; 
           <p style={{ margin: 0, fontSize: 17, lineHeight: 1.45, color: 'var(--muted)', maxWidth: 320 }}>{r ? MECHANIC_RULE[r.mechanic] : ''}</p>
           <p style={{ margin: 0, fontSize: 16, fontWeight: 600, maxWidth: 320 }}>
             {r?.mechanic === 'speed'
-              ? 'Anyone on your team can buzz. Your captain picks the answer.'
+              ? 'Anyone on your team can buzz, and anyone can pick the answer. First tap counts.'
               : ctx.captain
                 ? 'You are captain: your team sends ideas, you lock the answer.'
                 : `Send ideas to ${ctx.captainName}. They lock the answer.`}

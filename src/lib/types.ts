@@ -141,6 +141,8 @@ export interface Reveal {
   notes: Partial<Record<TeamId, string>>;
   /** What each team answered, as display text. */
   given: Partial<Record<TeamId, string>>;
+  /** Survey: each team's guesses and the board slot each landed on (-1 = missed). host = the host counted it by hand. */
+  guesses?: Partial<Record<TeamId, { text: string; slot: number; host?: boolean }[]>>;
 }
 
 export interface GameState {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { backOut, easeInOut, easeOut, lerp, seg, useCue, useServerNow, useTimeline } from '../../lib/anim';
 import { closestTiming, RANKED_TIMING, SPEED_REVEAL } from '../../lib/timing';
 import { sfx } from '../../lib/sfx';
@@ -334,6 +334,15 @@ function SurveyReveal({ engine }: { engine: HostEngine }) {
   }, [shownCount, board]);
 
   const allShown = shownCount === board.length;
+  const [pick, setPick] = useState<{ t: TeamId; gi: number } | null>(null);
+  useEffect(() => {
+    if (!pick) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPick(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pick]);
   const running = (tid: TeamId) => board.reduce((n, b) => n + (b.shown && (b.teams ?? []).includes(tid) ? b.points * 10 * mult : 0), 0);
 
   return (
@@ -377,20 +386,78 @@ function SurveyReveal({ engine }: { engine: HostEngine }) {
         {ids.map((tid) => {
           const team = engine.teams[tid]!;
           const pts = running(tid);
-          const guesses = (rv.given?.[tid] ?? '').split('|').filter(Boolean);
+          const list = rv.guesses?.[tid] ?? (rv.given?.[tid] ?? '').split('|').filter(Boolean).map((text) => ({ text, slot: -2, host: false }));
           return (
             <div key={tid} style={{ height: 96, borderRadius: 18, background: 'var(--panel)', padding: '0 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
                 <span style={{ fontWeight: 700, fontSize: 18, color: team.color }}>Team {team.name}</span>
-                <span style={{ fontSize: 13, color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {allShown ? (guesses.length ? guesses.join(' · ') : 'No answer') : `${guesses.length} guesses in`}
-                </span>
+                {!allShown ? (
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>{list.length} guesses in</span>
+                ) : list.length === 0 ? (
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>No answer</span>
+                ) : (
+                  <span style={{ display: 'flex', gap: 6, minWidth: 0 }}>
+                    {list.map((g, gi) => {
+                      const hit = g.slot >= 0;
+                      const canFix = g.slot !== -2;
+                      return (
+                        <button
+                          key={gi}
+                          disabled={!canFix}
+                          onClick={() => setPick({ t: tid, gi })}
+                          title={hit ? (g.host ? 'Counted by the host. Click to change' : 'On the board') : 'Missed. Click to count it as a board answer'}
+                          style={{
+                            maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 13, fontWeight: 600, padding: '3px 8px', borderRadius: 8,
+                            border: hit ? '1px solid var(--mint)' : '1px dashed var(--line)', background: hit ? 'rgba(142,221,176,.12)' : 'transparent',
+                            color: hit ? 'var(--mint)' : 'var(--muted)', opacity: 1,
+                          }}
+                        >
+                          {g.text}
+                          {g.host ? ' ✓' : ''}
+                        </button>
+                      );
+                    })}
+                  </span>
+                )}
               </div>
               <span className="display num" style={{ fontSize: 36, color: pts ? 'var(--mint)' : 'var(--dead)' }}>{pts ? `+${pts}` : '0'}</span>
             </div>
           );
         })}
       </div>
+      {pick && (() => {
+        const g = rv.guesses?.[pick.t]?.[pick.gi];
+        if (!g) return null;
+        return (
+          <div onClick={() => setPick(null)} style={{ position: 'absolute', inset: 0, zIndex: 150, display: 'grid', placeItems: 'center', background: 'rgba(4,8,12,.6)' }}>
+            <div className="frost pop" onClick={(e) => e.stopPropagation()} style={{ width: 720, borderRadius: 24, padding: 26, display: 'flex', flexDirection: 'column', gap: 14, background: 'rgba(8,16,20,.95)' }}>
+              <span className="display" style={{ fontSize: 26 }}>
+                Count Team {engine.teams[pick.t]?.name}'s “{g.text}” as:
+              </span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                {board.map((b, i) => {
+                  const on = g.slot === i;
+                  return (
+                    <button
+                      key={i}
+                      className="btn btn-ghost"
+                      onClick={() => {
+                        void engine.creditSurvey(pick.t, pick.gi, i);
+                        setPick(null);
+                      }}
+                      style={{ justifyContent: 'space-between', borderColor: on ? 'var(--mint)' : undefined, fontSize: 17 }}
+                    >
+                      <span>{i + 1}. {b.text}</span>
+                      <span className="num" style={{ color: 'var(--gold)' }}>{on && g.host ? 'Undo' : b.points}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span style={{ fontSize: 14, color: 'var(--muted)' }}>Scores update right away. Pick the same answer again to undo. Esc or click outside to cancel.</span>
+            </div>
+          </div>
+        );
+      })()}
     </>
   );
 }

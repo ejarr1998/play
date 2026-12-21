@@ -28,11 +28,12 @@ The host can change how many questions each round has in the lobby.
 
 | Key | Does |
 |---|---|
-| Space, Enter or → | Next (skip the timer, flip the next survey answer, next question, next round) |
+| Space, Enter or → | Next (skip the timer, flip the next survey answer, next question, next round). Ignored for 1.5 s after the screen changes, so a double press can't skip a question |
 | M | Mute |
 | F | Fullscreen |
 | C / W | Speed Round override: mark the picking team correct / wrong |
 | 1 to 4 | Final reveal: flip a team's right/wrong call (for a fair alternate answer) |
+| U | Undo closing answers early: reopens the question with its time back (for 20 seconds) |
 | R | Phone remote: shows a one-time QR to run the game from your phone |
 
 Move the mouse to show the control bar (End game, mute, fullscreen). If the TV's browser reloads or crashes, open `/host` again on the same laptop and it picks up where it was. Phones that lock or reload rejoin as the same player. If a captain's phone stays offline for 15 seconds mid-game, an online teammate becomes captain automatically and picks up the team's draft answer.

@@ -15,6 +15,14 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
   const remote = useRemoteHost(engine);
   const [pairing, setPairing] = useState(false);
   const { openPairing, closePairing } = remote;
+  // Re-render once a second while an undo is on offer, so it disappears when it expires.
+  const [, setTick] = useState(0);
+  const undoOpen = engine.canUndo();
+  useEffect(() => {
+    if (!undoOpen) return;
+    const h = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(h);
+  }, [undoOpen]);
   const openRemote = useCallback(() => {
     setPairing(true);
     void openPairing();
@@ -58,6 +66,7 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
       } else if (k === 'm') toggleMute();
       else if (k === 'f') fullscreen();
       else if (k === 'r') openRemote();
+      else if (k === 'u') void engine.reopenQuestion();
       else if (s.phase === 'question' && s.judging && (k === 'c' || k === 'w')) void engine.judge(k === 'c');
       else if (s.phase === 'finalReveal' && /^[1-4]$/.test(k)) {
         const t = TEAM_IDS[Number(k) - 1];
@@ -79,10 +88,19 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
   }, [poke]);
 
   const label = nextLabel(engine);
+  const canUndo = engine.canUndo();
   const show = visible || !audioOn || confirmEnd || pairing;
 
   return (
     <>
+      {canUndo && (
+        <div className="pop" style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 95, display: 'flex', alignItems: 'center', gap: 12, padding: '8px 8px 8px 16px', borderRadius: 14, background: 'rgba(8,16,20,.92)', border: '1px solid rgba(255,255,255,.18)', fontSize: 15 }}>
+          <span>Answers closed early.</span>
+          <button className="btn btn-ghost" style={{ minHeight: 36, height: 36, fontSize: 14, padding: '0 14px' }} onClick={() => void engine.reopenQuestion()}>
+            Undo: reopen (U)
+          </button>
+        </div>
+      )}
       {pairing && (
         <RemoteOverlay
           link={remote.link}

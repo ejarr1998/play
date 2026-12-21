@@ -28,9 +28,10 @@ export interface RemoteView {
   audioOn?: boolean;
   locked?: TeamId[];
   marks?: Partial<Record<TeamId, boolean>> | null;
+  undo?: boolean;
 }
 
-export type RemoteCmd = 'next' | 'mute' | 'unmute' | 'right' | 'wrong' | 'mark' | 'end' | 'teams' | 'shuffle';
+export type RemoteCmd = 'next' | 'mute' | 'unmute' | 'right' | 'wrong' | 'mark' | 'end' | 'teams' | 'shuffle' | 'credit' | 'undo';
 
 const newKey = () => {
   const b = crypto.getRandomValues(new Uint8Array(18));
@@ -116,6 +117,15 @@ export function useRemoteHost(engine: HostEngine) {
         case 'mark':
           if (s.phase === 'finalReveal' && TEAM_IDS.includes(c.arg as TeamId)) void engine.toggleFinalMark(c.arg as TeamId);
           break;
+        case 'credit': {
+          // arg: team index, guess index, board slot, one digit each
+          const m = /^([0-3])([0-2])([0-9])$/.exec(c.arg ?? '');
+          if (m) void engine.creditSurvey(TEAM_IDS[Number(m[1])]!, Number(m[2]), Number(m[3]));
+          break;
+        }
+        case 'undo':
+          void engine.reopenQuestion();
+          break;
         case 'end':
           if (s.phase !== 'lobby') void engine.playAgain();
           break;
@@ -141,6 +151,7 @@ export function useRemoteHost(engine: HostEngine) {
         audioOn: sfx.ready,
         locked: s.phase === 'question' || s.phase === 'final' ? ids.filter((t) => engine.answers[t]?.locked) : [],
         marks: s.phase === 'finalReveal' ? Object.fromEntries(ids.map((t) => [t, engine.finalMark(t)])) : null,
+        undo: engine.canUndo(),
       };
       const json = JSON.stringify(view);
       if (json === last) return;
@@ -150,9 +161,11 @@ export function useRemoteHost(engine: HostEngine) {
     publish();
     const a = engine.subscribe(publish);
     const b = sfx.subscribe(publish);
+    const h = setInterval(publish, 2000); // so the undo offer expires on the phone too
     return () => {
       a();
       b();
+      clearInterval(h);
     };
   }, [engine, r]);
 

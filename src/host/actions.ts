@@ -1,4 +1,8 @@
+import { serverNow } from '../lib/firebase';
 import type { HostEngine } from './engine';
+
+/** Next is ignored for this long after the screen changes. */
+export const NEXT_GUARD_MS = 1500;
 
 /** What Space / → does right now, in words for the control bar. */
 export function nextLabel(e: HostEngine) {
@@ -28,6 +32,8 @@ export function nextLabel(e: HostEngine) {
 /** Space / → on the TV, or Next on the phone remote. */
 export function advance(e: HostEngine) {
   const s = e.state;
+  // A double press (or a press right as the screen changes) must not skip a whole question.
+  if (serverNow() - (s.phaseAt ?? 0) < NEXT_GUARD_MS) return;
   if (s.phase === 'lobby') void e.start();
   else if (s.phase === 'finalReveal') void e.confirmFinal();
   else void e.next();

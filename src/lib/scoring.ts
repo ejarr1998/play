@@ -106,14 +106,62 @@ export function textMatches(guess: string, target: string): boolean {
   return levenshtein(g, t) <= allowed;
 }
 
-/** Index of the board answer a guess hits, or -1. */
+/** Words that carry no meaning in a survey guess ("kiss SOMEBODY", "THEIR age"). */
+const FILLER = new Set(
+  ('their his her my your our someone somebody anyone people person they them you me him she he it its ' +
+    'and or but to at in on with for from by about into is are was be being been get getting got gets ' +
+    'too very really just so that this one when like do doing does go going have having has').split(' '),
+);
+
+/** The meaningful words of a phrase, normalized (plurals and articles already gone). */
+export function keyWords(s: string): string[] {
+  return normalize(s)
+    .split(' ')
+    .filter((w) => w.length >= 3 && !FILLER.has(w));
+}
+
+const wordHit = (w: string, guess: string[], fuzzy: boolean) =>
+  guess.some((g) => g === w || (fuzzy && w.length >= 7 && levenshtein(g, w) <= 1));
+
+/**
+ * Index of the board answer a guess hits, or -1.
+ *
+ * 1. The whole guess matches an answer or synonym exactly, then with typos forgiven. Exact
+ *    wins first, so "weight" never lands on "height" and "father's day" never lands on
+ *    "mother's day" when both are on the board.
+ * 2. Otherwise, word by word: an answer counts if every key word of one of its phrasings is in
+ *    the guess. "Kiss somebody" hits "Kiss", "family fight" hits "fight", "feeling sick" hits
+ *    "Sick", "their age" hits "Age". Whole words only, exact words before typo-forgiven ones,
+ *    and the most specific phrasing wins (then the more popular answer).
+ */
 export function matchSurvey(q: Pick<SurveyQuestion, 'answers'>, guess: string): number {
-  // Exact matches win before typo-tolerant ones, so "weight" never lands on "height"
-  // and "father's day" never lands on "mother's day" when both are on the board.
   const g = normalize(guess);
-  const exact = q.answers.findIndex((a) => [a.text, ...(a.accept ?? [])].some((t) => normalize(t) === g));
+  if (!g) return -1;
+  const terms = (a: SurveyQuestion['answers'][number]) => [a.text, ...(a.accept ?? [])];
+  const exact = q.answers.findIndex((a) => terms(a).some((t) => normalize(t) === g));
   if (exact >= 0) return exact;
-  return q.answers.findIndex((a) => [a.text, ...(a.accept ?? [])].some((t) => textMatches(guess, t)));
+  const typo = q.answers.findIndex((a) => terms(a).some((t) => textMatches(guess, t)));
+  if (typo >= 0) return typo;
+
+  const gw = keyWords(guess);
+  if (!gw.length) return -1;
+  for (const fuzzy of [false, true]) {
+    let best = -1;
+    let bestLen = 0;
+    q.answers.forEach((a, i) => {
+      for (const t of terms(a)) {
+        const tw = keyWords(t);
+        if (!tw.length || !tw.every((w) => wordHit(w, gw, fuzzy))) continue;
+        const len = tw.join('').length;
+        if (len > bestLen) {
+          best = i;
+          bestLen = len;
+        }
+      }
+    });
+    if (best >= 0) return best;
+  }
+  return -1;
 }
 
 export function scoreSurvey(q: Pick<SurveyQuestion, 'answers'>, guesses: string[] | undefined) {

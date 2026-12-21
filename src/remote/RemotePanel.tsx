@@ -3,7 +3,7 @@ import { push, ref, serverTimestamp, set } from 'firebase/database';
 import { MECHANIC_LABEL } from '../lib/bank';
 import { db } from '../lib/firebase';
 import { standings, useCountdown, useRoomValue, type RoomData } from '../lib/room';
-import type { TeamId } from '../lib/types';
+import { TEAM_IDS, type TeamId } from '../lib/types';
 import type { RemoteCmd, RemoteView } from '../host/remoteHost';
 
 /** Pairs this phone with the TV using the key from the TV's QR link. */
@@ -26,6 +26,7 @@ export function RemotePanel({ code, uid, room }: { code: string; uid: string; ro
   const [cool, setCool] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [error, setError] = useState(false);
+  const [pick, setPick] = useState<{ t: TeamId; gi: number } | null>(null);
   const coolTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (coolTimer.current) clearTimeout(coolTimer.current);
@@ -126,6 +127,59 @@ export function RemotePanel({ code, uid, room }: { code: string; uid: string; ro
         </div>
       )}
 
+      {s.phase === 'reveal' && s.question?.mechanic === 'survey' && s.reveal?.board?.every((b) => b.shown) && s.reveal.guesses && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span style={{ fontSize: 15, color: 'var(--muted)' }}>A fair answer the board missed? Tap it to count it.</span>
+          {ids.map(({ team: t }) =>
+            (s.reveal!.guesses![t] ?? []).length ? (
+              <div key={t} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                <span style={{ fontSize: 14, fontWeight: 700, color: team(t)?.color, minWidth: 70 }}>{team(t)?.name}</span>
+                {s.reveal!.guesses![t]!.map((g, gi) => {
+                  const hit = g.slot >= 0;
+                  const on = pick?.t === t && pick.gi === gi;
+                  return (
+                    <button
+                      key={gi}
+                      onClick={() => setPick(on ? null : { t, gi })}
+                      style={{
+                        fontSize: 14, fontWeight: 600, padding: '8px 10px', borderRadius: 10, minHeight: 40,
+                        border: on ? '2px solid var(--gold)' : hit ? '1px solid var(--mint)' : '1px dashed var(--line)',
+                        background: hit ? 'rgba(142,221,176,.12)' : 'transparent', color: hit ? 'var(--mint)' : 'var(--text)',
+                      }}
+                    >
+                      {g.text}
+                      {g.host ? ' ✓' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null,
+          )}
+          {pick && s.reveal.guesses[pick.t]?.[pick.gi] && (
+            <div style={{ display: 'grid', gap: 6, padding: 10, borderRadius: 14, background: 'var(--panel)' }}>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>Count “{s.reveal.guesses[pick.t]![pick.gi]!.text}” as:</span>
+              {s.reveal.board!.map((b, i) => {
+                const g = s.reveal!.guesses![pick.t]![pick.gi]!;
+                return (
+                  <button
+                    key={i}
+                    className="btn btn-ghost"
+                    style={{ justifyContent: 'space-between', minHeight: 44, borderColor: g.slot === i ? 'var(--mint)' : undefined }}
+                    onClick={() => {
+                      send('credit', `${TEAM_IDS.indexOf(pick.t)}${pick.gi}${i}`);
+                      setPick(null);
+                    }}
+                  >
+                    <span>{i + 1}. {b.text}</span>
+                    <span style={{ color: 'var(--gold)' }}>{g.slot === i && g.host ? 'Undo' : b.points}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {s.phase === 'lobby' && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <span className="eyebrow" style={{ marginRight: 2 }}>Teams</span>
@@ -156,6 +210,11 @@ export function RemotePanel({ code, uid, room }: { code: string; uid: string; ro
       >
         {view?.next ? `${view.next} →` : s.phase === 'lobby' ? 'Need players on 2 teams' : s.judging ? 'Waiting for their pick…' : 'Nothing to do yet'}
       </button>
+      {view?.undo && (
+        <button className="btn btn-ghost" style={{ borderColor: 'var(--gold)', color: 'var(--gold)' }} onClick={() => send('undo')}>
+          Undo: reopen the question
+        </button>
+      )}
       {error && <span style={{ fontSize: 14, color: 'var(--red)', textAlign: 'center' }}>That didn't reach the TV. Check your connection, or reconnect the remote from the TV.</span>}
 
       {view && !view.audioOn && (
