@@ -1,5 +1,7 @@
 # Operation Play
 
+[![Test and deploy](https://github.com/ejarr1998/play/actions/workflows/deploy.yml/badge.svg)](https://github.com/ejarr1998/play/actions/workflows/deploy.yml)
+
 Christmas party trivia for 6 to 12 people. The TV runs the show; everyone plays on their phone.
 
 - **TV:** open `/host` on a laptop plugged into the TV. Sound comes from the TV.
