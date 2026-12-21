@@ -142,22 +142,18 @@ export function buzzOrder(buzzes: Partial<Record<TeamId, Buzz>>): { team: TeamId
     .sort((a, b) => a.t - b.t || a.buzz.at - b.buzz.at);
 }
 
+/**
+ * Points on the line in the Speed Round: 1000 when the first word appears, draining to 100
+ * a few seconds after the last word. Rounded to tens so the TV number ticks cleanly.
+ */
+export function speedPoints(typedMs: number, totalTypingMs: number, tailMs = 4000) {
+  const f = Math.min(1, Math.max(0, typedMs / Math.max(1, totalTypingMs + tailMs)));
+  return Math.round((1000 - 900 * f) / 10) * 10;
+}
+
 // ---------- Final Wager ----------
 
 /** Most a team may wager: its score, or 500 if it has less than that. */
 export function maxWager(score: number) {
   return Math.max(score, 500);
-}
-
-// ---------- Category control ----------
-
-/** The last-place team picks. Ties go to the team that picked least recently. */
-export function lastPlace(scores: Partial<Record<TeamId, number>>, pickedBefore: TeamId[]): TeamId | null {
-  const entries = Object.entries(scores) as [TeamId, number][];
-  if (!entries.length) return null;
-  const min = Math.min(...entries.map(([, s]) => s));
-  const tied = entries.filter(([, s]) => s === min).map(([t]) => t);
-  const lastPick = (t: TeamId) => pickedBefore.lastIndexOf(t);
-  tied.sort((a, b) => lastPick(a) - lastPick(b) || a.localeCompare(b));
-  return tied[0];
 }

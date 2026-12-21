@@ -1,12 +1,12 @@
 import { get, onDisconnect, onValue, ref, set, update, type Unsubscribe } from 'firebase/database';
-import { offerOptions, questionsFor, TIMERS } from '../lib/bank';
+import { DEFAULT_PLAN, questionsForRound, remaining, TIMERS } from '../lib/bank';
 import { db, ensureUser, serverNow } from '../lib/firebase';
 import {
   buzzOrder,
-  lastPlace,
   maxWager,
   POINTS,
   scoreClosest,
+  speedPoints,
   scoreRanked,
   scoreSurvey,
   textMatches,
@@ -32,13 +32,11 @@ export interface HostPrivate {
   used: Record<string, true>;
   roundQs: string[];
   qIdx: number;
-  pickHistory: TeamId[];
-  mechanics: Mechanic[];
   finalId: string | null;
   /** Ranked: secret correct order of public item ids for the live question. */
   rankedCorrect: string[] | null;
-  /** Speed round: ms left on the clock when judging paused it. */
-  pausedMs: number | null;
+  /** Speed round: the right choice for the live question. */
+  speedAnswer: string | null;
   /** Final: host's right/wrong call per team, before confirming. */
   finalMarks: Partial<Record<TeamId, boolean>>;
 }
@@ -46,22 +44,37 @@ export interface HostPrivate {
 export const INITIAL_STATE: GameState = {
   phase: 'lobby',
   round: 0,
-  rounds: 8,
+  plan: DEFAULT_PLAN,
   deadline: null,
-  controlTeam: null,
-  options: null,
-  pickedKey: null,
   question: null,
   reveal: null,
   lockedOut: null,
   judging: null,
+  judgePts: null,
+  typing: null,
+  wrongPicks: null,
   finalCategory: null,
 };
 
-const PICK_SECONDS = 20;
 const WAGER_SECONDS = 40;
 /** After the first buzz, wait this long so near-simultaneous buzzes on slow phones are ordered fairly. */
 const BUZZ_SETTLE_MS = 350;
+
+export const SPEED = {
+  msPerWord: 320,
+  leadInMs: 1500,
+  /** After the last word, how long teams still have to buzz. */
+  graceMs: 5000,
+  /** Captain's time to pick from the 4 choices. */
+  choiceMs: 5000,
+  /** Network slack on top of choiceMs before the host calls time. */
+  choiceGraceMs: 600,
+  resumeMs: 1200,
+};
+
+export function typingMs(q: Pick<PublicQuestion, 'words' | 'msPerWord'>) {
+  return (q.words ?? 0) * (q.msPerWord ?? SPEED.msPerWord);
+}
 
 const BLOCKED_CODES = /^(ANUS|ARSE|CUNT|DAMN|DICK|DYKE|FAGS|FUCK|FUKK|HELL|JIZZ|KUNT|NAZI|PISS|PORN|PUSY|SHAT|SHIT|SLUT|TITS|TWAT|WANK|WHOR)$/;
 
@@ -77,7 +90,6 @@ export class HostEngine {
   /** Live data the host reads for the current question. */
   answers: Partial<Record<TeamId, TeamAnswer>> = {};
   buzzes: Partial<Record<TeamId, Buzz>> = {};
-  picks: Record<string, string> = {};
 
   private subs: Unsubscribe[] = [];
   private qSubs: Unsubscribe[] = [];
@@ -94,7 +106,7 @@ export class HostEngine {
   // ---------- Lifecycle ----------
 
   /** Claims a fresh room code and sets up an empty lobby. */
-  static async create(pool: Question[], rounds = 8): Promise<HostEngine> {
+  static async create(pool: Question[]): Promise<HostEngine> {
     const user = await ensureUser();
     for (let attempt = 0; attempt < 20; attempt++) {
       const code = roomCode();
@@ -105,7 +117,7 @@ export class HostEngine {
         continue; // taken by a live room
       }
       const e = new HostEngine(code, pool);
-      e.state = { ...INITIAL_STATE, rounds };
+      e.state = { ...INITIAL_STATE };
       e.priv = emptyPrivate();
       e.priv.finalId = shuffle(pool.filter((q) => q.mechanic === 'final'))[0]?.id ?? null;
       await update(ref(db, `rooms/${code}`), {
@@ -117,7 +129,7 @@ export class HostEngine {
         answers: null,
         buzzes: null,
         wagers: null,
-        picks: null,
+        choices: null,
       });
       await e.setTeamCount(2);
       e.attach();
@@ -169,11 +181,6 @@ export class HostEngine {
         this.autoAssignNewPlayers();
         this.emit();
       }),
-      onValue(r('picks'), (s) => {
-        this.picks = s.val() ?? {};
-        const mine = this.picks[String(this.state.round)];
-        if (this.state.phase === 'pick' && mine) void this.choose(mine);
-      }),
       onValue(r('state'), (s) => {
         if (s.exists()) this.state = { ...INITIAL_STATE, ...s.val() };
         this.emit();
@@ -194,6 +201,8 @@ export class HostEngine {
         this.answers = s.val() ?? {};
         this.emit();
         void this.maybeCloseEarly();
+        const j = this.state.judging;
+        if (j && this.answers[j]?.locked) void this.resolveJudging(String(this.answers[j]!.value));
       }),
       onValue(r(`buzzes/${key}`), (s) => {
         this.buzzes = s.val() ?? {};
@@ -333,56 +342,47 @@ export class HostEngine {
     return ids.length >= 2 && ids.every((t) => this.teams[t]!.captain);
   }
 
-  async start(rounds = this.state.rounds) {
+  /** Host edits a round's question count in the lobby (0 skips the round). */
+  async setRoundCount(i: number, count: number) {
+    if (this.state.phase !== 'lobby' || !this.state.plan[i]) return;
+    const plan = this.state.plan.map((r, j) => (j === i ? { ...r, count: Math.max(0, Math.min(20, Math.round(count))) } : r));
+    await this.setState({ plan });
+  }
+
+  /** Questions in the bank per mechanic, so the lobby can warn when a count is too high. */
+  available(mechanic: Mechanic) {
+    return remaining(this.pool, new Set(Object.keys(this.priv.used)), mechanic);
+  }
+
+  async start() {
     await this.exclusive(async () => {
       if (this.state.phase !== 'lobby' || !this.canStart()) return;
       const paths: Record<string, unknown> = {};
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
       await this.write(paths);
-      this.state.rounds = rounds;
-      await this.beginPick();
+      await this.beginRound(1);
     });
   }
 
-  private async beginPick() {
-    const round = this.state.round + 1;
-    if (round > this.state.rounds) return this.beginWager();
+  /** Title card for round `n`, then its first question. Skips empty rounds. */
+  private async beginRound(n: number): Promise<void> {
+    const plan = this.state.plan;
+    let i = n;
+    while (i <= plan.length && plan[i - 1].count <= 0) i++;
+    if (i > plan.length) return this.beginWager();
+    const r = plan[i - 1];
     const used = new Set(Object.keys(this.priv.used));
-    const options = offerOptions(this.pool, used, this.priv.mechanics);
-    if (!options.length) return this.beginWager();
-    const control = lastPlace(this.scores(), this.priv.pickHistory);
-    await this.setState({
-      phase: 'pick',
-      round,
-      controlTeam: control,
-      options,
-      pickedKey: null,
-      question: null,
-      reveal: null,
-      deadline: serverNow() + PICK_SECONDS * 1000,
-    });
+    const qs = questionsForRound(this.pool, used, r.mechanic, r.count);
+    if (!qs.length) return this.beginRound(i + 1);
+    this.priv.roundQs = qs.map((q) => q.id);
+    this.priv.qIdx = 0;
+    qs.forEach((q) => (this.priv.used[q.id] = true));
+    await this.savePrivate();
+    await this.setState({ phase: 'intro', round: i, question: null, reveal: null, deadline: null, lockedOut: null, judging: null });
   }
 
-  /** Host override or captain pick. `key` is a RoundOption key. */
-  async choose(key: string) {
-    await this.exclusive(async () => {
-      if (this.state.phase !== 'pick') return;
-      const option = this.state.options?.find((o) => o.key === key);
-      if (!option) return;
-      const used = new Set(Object.keys(this.priv.used));
-      const qs = questionsFor(this.pool, used, option);
-      if (!qs.length) return;
-      this.priv.roundQs = qs.map((q) => q.id);
-      this.priv.qIdx = 0;
-      this.priv.mechanics.push(option.mechanic);
-      if (this.state.controlTeam) this.priv.pickHistory.push(this.state.controlTeam);
-      qs.forEach((q) => (this.priv.used[q.id] = true));
-      await this.savePrivate();
-      await this.setState({ pickedKey: key, deadline: null });
-      // A beat on the TV to show what was picked, then the first question.
-      await sleep(1600);
-      await this.openQuestion();
-    });
+  private multiplier() {
+    return this.state.plan[this.state.round - 1]?.multiplier ?? 1;
   }
 
   private current(): Question | null {
@@ -422,26 +422,38 @@ export class HostEngine {
       pub.slots = q.answers.length;
       pub.guesses = 3;
     }
+    let typing: GameState['typing'] = null;
+    let deadline = serverNow() + TIMERS[q.mechanic] * 1000;
+    if (q.mechanic === 'speed') {
+      pub.words = q.prompt.split(/\s+/).length;
+      pub.msPerWord = SPEED.msPerWord;
+      typing = { elapsed: 0, since: serverNow() + SPEED.leadInMs };
+      deadline = typing.since! + typingMs(pub) + SPEED.graceMs;
+    }
+    this.priv.speedAnswer = q.mechanic === 'speed' ? q.answer : null;
     await this.savePrivate();
     this.watchQuestion(key);
     await this.setState({
       phase: 'question',
       question: pub,
       reveal: null,
-      options: null,
       lockedOut: null,
       judging: null,
-      deadline: serverNow() + TIMERS[q.mechanic] * 1000,
-    });
+      judgePts: null,
+      wrongPicks: null,
+      typing,
+      deadline,
+    }, { choices: null });
   }
 
   private async onTick() {
     const s = this.state;
     if (s.deadline == null || serverNow() < s.deadline) return;
-    if (s.phase === 'pick' && s.options?.length) {
-      // Nobody picked in time: the host's random pick.
-      await this.choose(shuffle(s.options)[0].key);
-    } else if (s.phase === 'question' && !s.judging) {
+    if (s.phase === 'question' && s.judging) {
+      await this.resolveJudging(null); // the 5 seconds ran out: counts as wrong
+    } else if (s.phase === 'question' && s.question?.mechanic === 'speed') {
+      await this.exclusive(() => this.forceReveal());
+    } else if (s.phase === 'question') {
       await this.closeQuestion();
     } else if (s.phase === 'wager') {
       await this.openFinal();
@@ -468,6 +480,8 @@ export class HostEngine {
       const q = this.current();
       if (!q) return;
       const reveal = this.buildReveal(q);
+      const mult = this.multiplier();
+      if (mult !== 1) for (const t of Object.keys(reveal.points) as TeamId[]) reveal.points[t] = (reveal.points[t] ?? 0) * mult;
       const paths: Record<string, unknown> = {};
       for (const [t, p] of Object.entries(reveal.points) as [TeamId, number][]) {
         if (p) paths[`teams/${t}/score`] = (this.teams[t]?.score ?? 0) + p;
@@ -547,6 +561,18 @@ export class HostEngine {
   }
 
   // ---------- Speed round ----------
+  //
+  // The question types out word by word on the TV while the points on offer drain. The first
+  // team to buzz freezes it; their captain gets 4 choices on their phone and 5 seconds. Right:
+  // they bank the points shown at the moment they buzzed. Wrong (or out of time): that team is
+  // locked out and typing resumes for everyone else. No host judging.
+
+  /** Typing time (ms) elapsed at server time `at`. */
+  private typedAt(at: number) {
+    const ty = this.state.typing;
+    if (!ty) return 0;
+    return ty.elapsed + (ty.since == null ? 0 : Math.max(0, at - ty.since));
+  }
 
   private onBuzzes() {
     const s = this.state;
@@ -555,62 +581,108 @@ export class HostEngine {
     if (this.settleTimer) return;
     this.settleTimer = setTimeout(() => {
       this.settleTimer = null;
-      void this.judgeNext();
+      void this.exclusive(async () => {
+        await this.judgeNext();
+      });
     }, BUZZ_SETTLE_MS);
   }
 
-  private async judgeNext() {
+  /** Hands the question to the earliest buzz that isn't locked out. Returns false if none. */
+  private async judgeNext(lockedOut = this.state.lockedOut): Promise<boolean> {
     const s = this.state;
-    if (s.phase !== 'question' || s.judging) return;
-    const next = buzzOrder(this.buzzes).find(({ team }) => !s.lockedOut?.[team]);
-    if (!next) return;
-    // Pause the clock while the team answers; extend the deadline so others can still queue a buzz.
-    this.priv.pausedMs = Math.max(3000, (s.deadline ?? serverNow()) - serverNow());
-    await this.savePrivate();
-    await this.setState({ judging: next.team, deadline: serverNow() + 60_000 });
+    if (s.phase !== 'question' || !s.question) return false;
+    const next = buzzOrder(this.buzzes).find(({ team }) => !lockedOut?.[team]);
+    if (!next) return false;
+    const q = this.current();
+    if (!q || q.mechanic !== 'speed') return false;
+    const now = serverNow();
+    // Points are what was on the line when they pressed, not when the host noticed.
+    const pts = speedPoints(this.typedAt(Math.min(next.t, now)), typingMs(s.question));
+    const choices = shuffle([q.answer, ...q.choices.slice(0, 3)]);
+    await this.setState(
+      {
+        lockedOut: lockedOut ?? null,
+        judging: next.team,
+        judgePts: pts,
+        typing: { elapsed: this.typedAt(now), since: null },
+        deadline: now + SPEED.choiceMs + SPEED.choiceGraceMs,
+      },
+      { [`choices/${s.question.key}/${next.team}`]: choices },
+    );
+    return true;
   }
 
-  /** Host's call on the team being judged. */
-  async judge(correct: boolean) {
+  /** The judged team's pick arrived (or `null`: time ran out). */
+  private async resolveJudging(pick: string | null) {
     await this.exclusive(async () => {
       const s = this.state;
       const team = s.judging;
-      if (s.phase !== 'question' || !team) return;
-      const q = this.current();
-      if (!q) return;
-      if (correct) {
-        const reveal = this.buildReveal(q);
-        reveal.points[team] = POINTS.speedCorrect;
-        reveal.notes[team] = `${this.buzzes[team]?.name ?? 'Team'} got it`;
-        await this.setState(
-          { phase: 'reveal', reveal, judging: null, deadline: null },
-          { [`teams/${team}/score`]: (this.teams[team]?.score ?? 0) + POINTS.speedCorrect },
-        );
-        return;
-      }
-      const lockedOut = { ...(s.lockedOut ?? {}), [team]: true as const };
-      const remaining = buzzOrder(this.buzzes).find(({ team: t }) => !lockedOut[t]);
-      const allOut = this.activeTeamIds().every((t) => lockedOut[t]);
-      if (allOut) {
-        await this.setState({ lockedOut, judging: null, deadline: null });
-        await this.forceReveal();
-        return;
-      }
-      await this.setState({
-        lockedOut,
-        judging: remaining ? remaining.team : null,
-        deadline: remaining ? serverNow() + 60_000 : serverNow() + (this.priv.pausedMs ?? 10_000),
-      });
+      if (s.phase !== 'question' || !team || !s.question) return;
+      const correct = pick != null && pick === this.priv.speedAnswer;
+      await this.settleSpeed(team, correct, pick);
     });
+  }
+
+  /** Host override if something goes wrong at the party. */
+  async judge(correct: boolean) {
+    await this.exclusive(async () => {
+      const team = this.state.judging;
+      if (this.state.phase === 'question' && team) await this.settleSpeed(team, correct, null);
+    });
+  }
+
+  private async settleSpeed(team: TeamId, correct: boolean, pick: string | null) {
+    const s = this.state;
+    const q = this.current();
+    if (!q || !s.question) return;
+    if (correct) {
+      const pts = (s.judgePts ?? POINTS.speedCorrect) * this.multiplier();
+      const reveal = this.buildReveal(q);
+      reveal.points[team] = pts;
+      reveal.notes[team] = `${this.buzzes[team]?.name ?? 'Team'} buzzed on word ${this.wordAt(team)}`;
+      for (const t of this.activeTeamIds()) if (s.lockedOut?.[t]) reveal.notes[t] = 'Wrong · locked out';
+      await this.setState(
+        { phase: 'reveal', reveal, judging: null, deadline: null, typing: { elapsed: typingMs(s.question), since: null } },
+        { [`teams/${team}/score`]: (this.teams[team]?.score ?? 0) + pts },
+      );
+      return;
+    }
+    const lockedOut = { ...(s.lockedOut ?? {}), [team]: true as const };
+    const wrong = { ...(s.wrongPicks ?? {}), [team]: pick ?? 'Out of time' };
+    await this.setState({ wrongPicks: wrong });
+    if (this.activeTeamIds().every((t) => lockedOut[t])) {
+      await this.setState({ lockedOut, judging: null });
+      await this.forceReveal();
+      return;
+    }
+    await this.setState({ lockedOut, judging: null, judgePts: null });
+    if (await this.judgeNext(lockedOut)) return;
+    // Nobody else in the queue: resume typing for everyone still in.
+    const now = serverNow();
+    const left = Math.max(0, typingMs(s.question) - (s.typing?.elapsed ?? 0));
+    await this.setState({
+      typing: { elapsed: s.typing?.elapsed ?? 0, since: now + SPEED.resumeMs },
+      deadline: now + SPEED.resumeMs + left + SPEED.graceMs,
+    });
+  }
+
+  private wordAt(team: TeamId) {
+    const b = buzzOrder(this.buzzes).find((x) => x.team === team);
+    const per = this.state.question?.msPerWord ?? SPEED.msPerWord;
+    return b ? Math.max(1, Math.ceil(this.typedAt(b.t) / per)) : '?';
   }
 
   /** Speed round: nobody got it. */
   private async forceReveal() {
     const q = this.current();
-    if (!q) return;
+    const s = this.state;
+    if (!q || !s.question) return;
     const reveal = this.buildReveal(q);
-    for (const t of this.activeTeamIds()) reveal.notes[t] = this.state.lockedOut?.[t] ? 'Wrong' : '';
-    await this.setState({ phase: 'reveal', reveal, judging: null, deadline: null });
+    for (const t of this.activeTeamIds()) reveal.notes[t] = s.lockedOut?.[t] ? `Picked ${s.wrongPicks?.[t] ?? 'wrong'}` : 'No buzz';
+    await this.setState({
+      phase: 'reveal', reveal, judging: null, deadline: null,
+      typing: { elapsed: typingMs(s.question), since: null },
+    });
   }
 
   // ---------- Advancing ----------
@@ -619,12 +691,8 @@ export class HostEngine {
   async next() {
     const s = this.state;
     if (s.phase === 'question') {
-      if (s.question?.mechanic === 'speed' && !s.judging) {
-        await this.exclusive(async () => {
-          await this.setState({ deadline: null });
-          await this.forceReveal();
-        });
-      } else if (s.question?.mechanic !== 'speed') await this.closeQuestion();
+      if (s.question?.mechanic === 'speed' && !s.judging) await this.exclusive(() => this.forceReveal());
+      else if (s.question?.mechanic !== 'speed') await this.closeQuestion();
       return;
     }
     if (s.phase === 'reveal') {
@@ -637,7 +705,8 @@ export class HostEngine {
       });
       return;
     }
-    if (s.phase === 'standings') return this.exclusive(() => this.beginPick());
+    if (s.phase === 'intro') return this.exclusive(() => this.openQuestion());
+    if (s.phase === 'standings') return this.exclusive(() => this.beginRound(s.round + 1));
     if (s.phase === 'wager') return this.openFinal();
     if (s.phase === 'final') return this.closeFinal();
   }
@@ -659,8 +728,6 @@ export class HostEngine {
       finalCategory: q.category,
       question: null,
       reveal: null,
-      options: null,
-      controlTeam: null,
       deadline: serverNow() + WAGER_SECONDS * 1000,
     });
   }
@@ -732,9 +799,9 @@ export class HostEngine {
     await this.exclusive(async () => {
       this.priv = emptyPrivate();
       this.priv.finalId = shuffle(this.pool.filter((q) => q.mechanic === 'final'))[0]?.id ?? null;
-      const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, picks: null };
+      const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null };
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
-      await this.setState({ ...INITIAL_STATE, rounds: this.state.rounds }, paths);
+      await this.setState({ ...INITIAL_STATE, plan: this.state.plan }, paths);
     });
   }
 }
@@ -744,11 +811,9 @@ function emptyPrivate(): HostPrivate {
     used: {},
     roundQs: [],
     qIdx: 0,
-    pickHistory: [],
-    mechanics: [],
     finalId: null,
     rankedCorrect: null,
-    pausedMs: null,
+    speedAnswer: null,
     finalMarks: {},
   };
 }
@@ -757,8 +822,4 @@ export function formatNumber(n: number, format?: 'number' | 'year' | 'currency')
   if (format === 'year') return String(n);
   if (format === 'currency') return '$' + n.toLocaleString('en-US');
   return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
-}
-
-function sleep(ms: number) {
-  return new Promise((r) => setTimeout(r, ms));
 }

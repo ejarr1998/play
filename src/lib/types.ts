@@ -27,8 +27,8 @@ export interface ClosestQuestion extends QuestionBase {
 export interface SpeedQuestion extends QuestionBase {
   mechanic: 'speed';
   answer: string;
-  /** Extra spellings the host should accept. Only shown to the host. */
-  accept?: string[];
+  /** Three wrong answers. The buzzing captain picks from these plus the answer. Keep them plausible and short. */
+  choices: string[];
 }
 
 export interface RankedQuestion extends QuestionBase {
@@ -83,7 +83,7 @@ export interface Player {
 
 export type Phase =
   | 'lobby'
-  | 'pick' // control team picks a category
+  | 'intro' // round title card
   | 'question' // answering is open
   | 'reveal' // answers shown, points awarded
   | 'standings'
@@ -92,11 +92,13 @@ export type Phase =
   | 'finalReveal'
   | 'over';
 
-/** One option a team can pick: a category played with one mechanic. */
-export interface RoundOption {
-  key: string;
-  category: string;
-  mechanic: Exclude<Mechanic, 'final'>;
+export type RoundMechanic = Exclude<Mechanic, 'final'>;
+
+/** One round of the night: a mechanic, how many questions, and a points multiplier. */
+export interface RoundPlan {
+  mechanic: RoundMechanic;
+  count: number;
+  multiplier: number;
 }
 
 /** What every phone and the TV can see about the current question. No answers. */
@@ -115,6 +117,9 @@ export interface PublicQuestion {
   /** Survey: number of slots on the board. */
   slots?: number;
   guesses?: number;
+  /** Speed: the TV types the prompt out at this pace. */
+  words?: number;
+  msPerWord?: number;
 }
 
 export interface Reveal {
@@ -135,19 +140,22 @@ export interface Reveal {
 
 export interface GameState {
   phase: Phase;
-  round: number; // 1-based
-  rounds: number;
+  round: number; // 1-based index into plan
+  plan: RoundPlan[];
   /** Server time (ms) when the current timer ends. */
   deadline: number | null;
-  controlTeam: TeamId | null;
-  options: RoundOption[] | null;
-  pickedKey: string | null;
   question: PublicQuestion | null;
   reveal: Reveal | null;
   /** Speed round: teams who answered wrong on this question. */
   lockedOut: Partial<Record<TeamId, true>> | null;
-  /** Speed round: team whose buzz is being judged. */
+  /** Speed round: team whose captain is picking from the 4 choices. */
   judging: TeamId | null;
+  /** Speed round: points the judged team wins if right (what was on the line when they buzzed). */
+  judgePts: number | null;
+  /** Speed round: typing progress. elapsed ms typed before `since`; `since` is server time typing resumed, null while frozen. */
+  typing: { elapsed: number; since: number | null } | null;
+  /** Speed round: what locked-out teams picked. */
+  wrongPicks: Partial<Record<TeamId, string>> | null;
   finalCategory: string | null;
 }
 

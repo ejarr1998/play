@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { balanceTeams } from '../src/lib/teams';
-import { buzzOrder, lastPlace, matchSurvey, scoreClosest, scoreRanked, scoreSurvey, textMatches } from '../src/lib/scoring';
+import { buzzOrder, matchSurvey, speedPoints, scoreClosest, scoreRanked, scoreSurvey, textMatches } from '../src/lib/scoring';
 import type { Buzz } from '../src/lib/types';
 
 describe('closest wins', () => {
@@ -62,7 +62,12 @@ describe('teams', () => {
     expect(sizes.length).toBe(4);
     expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
   });
-  it('gives control to last place, rotating ties', () => {
-    expect(lastPlace({ t0: 100, t1: 50, t2: 50 }, ['t1'])).toBe('t2');
+});
+
+describe('speed points', () => {
+  it('drain from 1000 to 100 in tens', () => {
+    expect(speedPoints(0, 6000)).toBe(1000);
+    expect(speedPoints(10_000, 6000)).toBe(100);
+    expect(speedPoints(5000, 6000) % 10).toBe(0);
   });
 });

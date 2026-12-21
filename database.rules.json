@@ -48,13 +48,6 @@
             }
           }
         },
-        "picks": {
-          ".read": "auth != null",
-          "$round": {
-            ".write": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid || (root.child('rooms/'+$code+'/state/phase').val() === 'pick' && root.child('rooms/'+$code+'/teams/'+root.child('rooms/'+$code+'/state/controlTeam').val()+'/captain').val() === auth.uid && root.child('rooms/'+$code+'/state/round').val() + '' === $round)",
-            ".validate": "newData.isString() && newData.val().length < 200"
-          }
-        },
         "suggestions": {
           "$q": {
             "$t": {
@@ -71,7 +64,7 @@
             ".read": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid",
             "$t": {
               ".read": "root.child('rooms/'+$code+'/teams/'+$t+'/members/'+auth.uid).exists()",
-              ".write": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid || (root.child('rooms/'+$code+'/teams/'+$t+'/captain').val() === auth.uid && root.child('rooms/'+$code+'/state/question/key').val() === $q && (root.child('rooms/'+$code+'/state/phase').val() === 'question' || root.child('rooms/'+$code+'/state/phase').val() === 'final') && root.child('rooms/'+$code+'/state/deadline').val() + 3000 > now && data.child('locked').val() !== true)",
+              ".write": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid || (root.child('rooms/'+$code+'/teams/'+$t+'/captain').val() === auth.uid && root.child('rooms/'+$code+'/state/question/key').val() === $q && (root.child('rooms/'+$code+'/state/phase').val() === 'question' || root.child('rooms/'+$code+'/state/phase').val() === 'final') && root.child('rooms/'+$code+'/state/deadline').val() + 3000 > now && data.child('locked').val() !== true && (root.child('rooms/'+$code+'/state/question/mechanic').val() !== 'speed' || root.child('rooms/'+$code+'/state/judging').val() === $t))",
               ".validate": "newData.hasChildren(['value','by','locked','at']) && newData.child('locked').isBoolean() && (newData.child('by').val() === auth.uid || root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid)"
             }
           }
@@ -91,6 +84,14 @@
             ".read": "root.child('rooms/'+$code+'/teams/'+$t+'/members/'+auth.uid).exists()",
             ".write": "root.child('rooms/'+$code+'/teams/'+$t+'/captain').val() === auth.uid && root.child('rooms/'+$code+'/state/phase').val() === 'wager' && root.child('rooms/'+$code+'/state/deadline').val() + 3000 > now",
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && (newData.val() <= 500 || newData.val() <= root.child('rooms/'+$code+'/teams/'+$t+'/score').val())"
+          }
+        },
+        "choices": {
+          "$q": {
+            "$t": {
+              ".read": "root.child('rooms/'+$code+'/teams/'+$t+'/members/'+auth.uid).exists() || root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid",
+              ".write": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid"
+            }
           }
         }
       }

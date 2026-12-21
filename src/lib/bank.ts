@@ -1,13 +1,13 @@
 import { shuffle } from './teams';
-import type { Mechanic, Question, QuestionBank, RoundOption } from './types';
+import type { Mechanic, Question, QuestionBank, RoundMechanic, RoundPlan } from './types';
 
-/** Questions played per round, by mechanic. */
-export const PER_ROUND: Record<Exclude<Mechanic, 'final'>, number> = {
-  closest: 3,
-  speed: 5,
-  ranked: 3,
-  survey: 2,
-};
+/** The night's running order. The host can change counts in the lobby. */
+export const DEFAULT_PLAN: RoundPlan[] = [
+  { mechanic: 'closest', count: 5, multiplier: 1 },
+  { mechanic: 'ranked', count: 4, multiplier: 1 },
+  { mechanic: 'speed', count: 8, multiplier: 1 },
+  { mechanic: 'survey', count: 4, multiplier: 2 },
+];
 
 /** Seconds to answer, by mechanic. */
 export const TIMERS: Record<Mechanic, number> = {
@@ -38,6 +38,10 @@ export function validateQuestion(q: Question): string[] {
       if (typeof q.answer !== 'number' || !Number.isFinite(q.answer)) errs.push('answer must be a number');
       break;
     case 'speed':
+      if (!q.answer?.trim()) errs.push('missing answer');
+      if (!Array.isArray(q.choices) || q.choices.length !== 3) errs.push('speed needs exactly 3 wrong choices');
+      else if (new Set([q.answer, ...q.choices].map((c) => c.trim().toLowerCase())).size !== 4) errs.push('choices must differ from each other and the answer');
+      break;
     case 'final':
       if (!q.answer?.trim()) errs.push('missing answer');
       break;
@@ -70,46 +74,32 @@ export async function loadBank(url = '/questions.json'): Promise<Question[]> {
   });
 }
 
-const optionKey = (category: string, mechanic: string) => `${mechanic}:${category}`;
-
-/** Every category+mechanic pairing that still has a full round of unused questions. */
-export function availableOptions(pool: Question[], used: Set<string>): RoundOption[] {
-  const counts = new Map<string, RoundOption & { n: number }>();
-  for (const q of pool) {
-    if (q.mechanic === 'final' || used.has(q.id)) continue;
-    const key = optionKey(q.category, q.mechanic);
-    const o = counts.get(key) ?? { key, category: q.category, mechanic: q.mechanic, n: 0 };
-    o.n++;
-    counts.set(key, o);
-  }
-  return [...counts.values()].filter((o) => o.n >= PER_ROUND[o.mechanic]).map(({ key, category, mechanic }) => ({ key, category, mechanic }));
+/** How many unused questions of a mechanic are left. */
+export function remaining(pool: Question[], used: Set<string>, mechanic: Mechanic) {
+  return pool.filter((q) => q.mechanic === mechanic && !used.has(q.id)).length;
 }
 
 /**
- * Pick up to `n` options for a team to choose from. Prefers variety: distinct mechanics
- * first, and mechanics played less so far.
+ * Picks `count` unused questions for a round. Mixes categories (no category twice in a row
+ * when avoidable) and builds from easier to harder.
  */
-export function offerOptions(
+export function questionsForRound(
   pool: Question[],
   used: Set<string>,
-  playedMechanics: Mechanic[],
-  n = 3,
+  mechanic: RoundMechanic,
+  count: number,
   rnd: () => number = Math.random,
-): RoundOption[] {
-  const all = shuffle(availableOptions(pool, used), rnd);
-  const plays = (m: Mechanic) => playedMechanics.filter((x) => x === m).length;
-  all.sort((a, b) => plays(a.mechanic) - plays(b.mechanic));
-  const out: RoundOption[] = [];
-  for (const o of all) if (out.length < n && !out.some((x) => x.mechanic === o.mechanic)) out.push(o);
-  for (const o of all) if (out.length < n && !out.includes(o)) out.push(o);
+): Question[] {
+  const picked = shuffle(pool.filter((q) => q.mechanic === mechanic && !used.has(q.id)), rnd)
+    .slice(0, count)
+    .sort((a, b) => a.difficulty - b.difficulty);
+  // Spread categories: greedily take the next question whose category differs from the last.
+  const out: Question[] = [];
+  const left = picked.slice();
+  while (left.length) {
+    const last = out[out.length - 1]?.category;
+    const i = left.findIndex((q) => q.category !== last);
+    out.push(left.splice(i < 0 ? 0 : i, 1)[0]);
+  }
   return out;
-}
-
-/** The questions for a picked option, easiest first so rounds build. */
-export function questionsFor(pool: Question[], used: Set<string>, option: RoundOption, rnd: () => number = Math.random): Question[] {
-  const fits = shuffle(
-    pool.filter((q) => !used.has(q.id) && q.category === option.category && q.mechanic === option.mechanic),
-    rnd,
-  ).slice(0, PER_ROUND[option.mechanic]);
-  return fits.sort((a, b) => a.difficulty - b.difficulty);
 }

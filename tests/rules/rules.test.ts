@@ -74,6 +74,10 @@ describe('team channels', () => {
   });
   it('suggestions only for the live question', () =>
     denied(set(ref(mate.db, `rooms/${R}/suggestions/q0/t0/${mate.uid}`), { value: 'x', name: 'M', at: serverTimestamp() })));
+  it('speed: only the team being judged may answer', async () => {
+    await denied(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 'Norway', by: cap.uid, locked: true, at: 1 }));
+    await ok(set(ref(host.db, `rooms/${R}/state/judging`), 't0'));
+  });
   it('only the captain answers, and a locked answer stays locked', async () => {
     await denied(set(ref(mate.db, `rooms/${R}/answers/q1/t0`), { value: 1, by: mate.uid, locked: false, at: 1 }));
     await ok(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 1850, by: cap.uid, locked: false, at: 1 }));
@@ -110,10 +114,10 @@ describe('wagers and picks', () => {
     await denied(set(ref(mate.db, `rooms/${R}/wagers/t0`), 10));
     await denied(get(ref(rival.db, `rooms/${R}/wagers/t0`)));
   });
-  it('only the controlling captain picks, for this round', async () => {
-    await ok(update(ref(host.db, `rooms/${R}/state`), { phase: 'pick', controlTeam: 't1', round: 2 }));
-    await denied(set(ref(cap.db, `rooms/${R}/picks/2`), 'closest:Movies'));
-    await denied(set(ref(rival.db, `rooms/${R}/picks/3`), 'closest:Movies'));
-    await ok(set(ref(rival.db, `rooms/${R}/picks/2`), 'closest:Movies'));
+  it('speed choices are only visible to the judged team', async () => {
+    await ok(set(ref(host.db, `rooms/${R}/choices/q1/t0`), ['Norway', 'Sweden', 'Denmark', 'Finland']));
+    await ok(get(ref(mate.db, `rooms/${R}/choices/q1/t0`)));
+    await denied(get(ref(rival.db, `rooms/${R}/choices/q1/t0`)));
+    await denied(set(ref(cap.db, `rooms/${R}/choices/q1/t0`), ['x']));
   });
 });
