@@ -117,6 +117,8 @@ function CaptainView({ ctx, q, answer, suggestions }: { ctx: Ctx; q: PublicQuest
     setBusy(false);
   };
 
+  const surveyMissing = q.mechanic === 'survey' && Array.isArray(value) ? value.filter((x) => !x.trim()).length : 0;
+
   const ideas = Object.entries(suggestions)
     .filter(([u]) => u !== ctx.uid)
     .sort((a, b) => b[1].at - a[1].at);
@@ -171,9 +173,27 @@ function CaptainView({ ctx, q, answer, suggestions }: { ctx: Ctx; q: PublicQuest
 
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <ValueInput q={q} value={value} text={text} setText={setText} onChange={update} color={ctx.team.color} label="Team answer" />
-        <button className="btn btn-primary" style={{ height: 60, fontSize: 18, background: ctx.team.color, borderColor: ctx.team.color }} disabled={!isComplete(q, value) || busy} onClick={lock}>
-          Lock team answer
-        </button>
+        {surveyMissing > 0 ? (
+          <>
+            {/* Survey: locking ends the team's turn, so don't let one guess lock by accident. */}
+            <button className="btn btn-primary" style={{ height: 60, fontSize: 18, background: ctx.team.color, borderColor: ctx.team.color }} disabled>
+              {surveyMissing === 3 ? 'Enter 3 guesses' : `Add ${surveyMissing} more guess${surveyMissing > 1 ? 'es' : ''}`}
+            </button>
+            {surveyMissing < 3 && (
+              <button
+                onClick={lock}
+                disabled={busy}
+                style={{ alignSelf: 'center', border: 0, background: 'none', padding: '6px 10px', fontSize: 14, color: 'var(--muted)', textDecoration: 'underline' }}
+              >
+                Out of ideas? Lock with just {3 - surveyMissing}
+              </button>
+            )}
+          </>
+        ) : (
+          <button className="btn btn-primary" style={{ height: 60, fontSize: 18, background: ctx.team.color, borderColor: ctx.team.color }} disabled={!isComplete(q, value) || busy} onClick={lock}>
+            Lock team answer
+          </button>
+        )}
         {!isComplete(q, value) ? null : <span style={{ textAlign: 'center', fontSize: 13, color: 'var(--faint)' }}>Not locked when time's up? Your current answer still counts.</span>}
       </div>
     </>
@@ -280,6 +300,15 @@ function ValueInput({
             autoComplete="off"
             enterKeyHint={i < vals.length - 1 ? 'next' : 'done'}
             placeholder={mate ? 'An answer people would give' : `Guess ${i + 1}`}
+            onKeyDown={(e) => {
+              // "Next" on the phone keyboard moves to the next guess instead of doing nothing.
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              const inputs = Array.from((e.currentTarget.parentElement ?? document).querySelectorAll('input'));
+              const nxt = inputs[inputs.indexOf(e.currentTarget) + 1];
+              if (nxt) nxt.focus();
+              else e.currentTarget.blur();
+            }}
             onChange={(e) => {
               const n = vals.slice();
               n[i] = e.target.value;
