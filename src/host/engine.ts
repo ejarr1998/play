@@ -85,6 +85,9 @@ const BLOCKED_CODES = /^(ANUS|ARSE|CUNT|DAMN|DICK|DYKE|FAGS|FUCK|FUKK|HELL|JIZZ|
 
 export type Listener = () => void;
 
+/** How long a captain can be offline mid-game before a teammate takes over. */
+export const CAPTAIN_HANDOFF_MS = 15_000;
+
 export class HostEngine {
   readonly code: string;
   readonly pool: Question[];
@@ -173,6 +176,7 @@ export class HostEngine {
     this.qSubs.forEach((u) => u());
     if (this.tick) clearInterval(this.tick);
     if (this.settleTimer) clearTimeout(this.settleTimer);
+    Object.values(this.captainTimers).forEach((h) => clearTimeout(h));
     this.listeners.clear();
   }
 
@@ -185,11 +189,13 @@ export class HostEngine {
     this.subs.push(
       onValue(r('teams'), (s) => {
         this.teams = s.val() ?? {};
+        this.watchCaptains();
         this.emit();
       }),
       onValue(r('players'), (s) => {
         this.players = s.val() ?? {};
         this.autoAssignNewPlayers();
+        this.watchCaptains();
         this.emit();
       }),
       onValue(r('wagers'), (s) => {
@@ -203,6 +209,7 @@ export class HostEngine {
       }),
       onValue(r('state'), (s) => {
         if (s.exists()) this.state = { ...INITIAL_STATE, ...s.val() };
+        this.watchCaptains();
         this.emit();
       }),
     );
@@ -335,6 +342,35 @@ export class HostEngine {
   }
 
   /** Late joiners go to the smallest team, so the host never has to place them. */
+  /**
+   * Mid-game, a team can only answer through its captain. If the captain's phone drops (battery,
+   * closed tab) and stays gone for a while, hand the captain's role to a teammate who is online,
+   * so the team isn't stuck. A captain who just reloads is back within seconds and keeps it.
+   */
+  private captainTimers: Partial<Record<TeamId, ReturnType<typeof setTimeout>>> = {};
+  private watchCaptains() {
+    for (const t of this.activeTeamIds()) {
+      const cap = this.teams[t]!.captain;
+      const gone = !!cap && this.state.phase !== 'lobby' && this.state.phase !== 'over' && (!this.players[cap] || this.players[cap]!.online === false);
+      if (!gone) {
+        clearTimeout(this.captainTimers[t]);
+        delete this.captainTimers[t];
+        continue;
+      }
+      if (this.captainTimers[t]) continue;
+      this.captainTimers[t] = setTimeout(() => {
+        delete this.captainTimers[t];
+        const team = this.teams[t];
+        const now = team?.captain;
+        if (!team || !now || this.state.phase === 'lobby' || (this.players[now] && this.players[now]!.online !== false)) return;
+        const next = Object.keys(team.members ?? {})
+          .filter((u) => u !== now && this.players[u] && this.players[u]!.online !== false)
+          .sort((a, b) => this.players[a]!.joinedAt - this.players[b]!.joinedAt)[0];
+        if (next) void this.write({ [`teams/${t}/captain`]: next });
+      }, CAPTAIN_HANDOFF_MS);
+    }
+  }
+
   private autoAssignNewPlayers() {
     const ids = this.activeTeamIds();
     if (!ids.length) return;

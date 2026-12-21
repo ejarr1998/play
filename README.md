@@ -35,7 +35,7 @@ The host can change how many questions each round has in the lobby.
 | 1 to 4 | Final reveal: flip a team's right/wrong call (for a fair alternate answer) |
 | R | Phone remote: shows a one-time QR to run the game from your phone |
 
-Move the mouse to show the control bar (End game, mute, fullscreen). If the TV's browser reloads or crashes, open `/host` again on the same laptop and it picks up where it was. Phones that lock or reload rejoin as the same player.
+Move the mouse to show the control bar (End game, mute, fullscreen). If the TV's browser reloads or crashes, open `/host` again on the same laptop and it picks up where it was. Phones that lock or reload rejoin as the same player. If a captain's phone stays offline for 15 seconds mid-game, an online teammate becomes captain automatically and picks up the team's draft answer.
 
 ### Phone remote
 
