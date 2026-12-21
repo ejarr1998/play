@@ -93,7 +93,7 @@ const errors = [];
           const guess = [Math.round(q.answer * 0.98), q.answer + 50, Math.round(q.answer * 0.9)][k];
           if (mate) { await mate.fill('#num', String(guess)); await mate.getByRole('button', { name: /^Send/ }).click(); await sleep(500); }
           if (k === 0) await shot('closest-question', ['TV', R[t].captain, ...(R[t].mates[0] ? [R[t].mates[0]] : [])]);
-          if (mate) await cap.getByRole('button', { name: new RegExp(String(guess).slice(0, 2)) }).first().click();
+          if (mate) await cap.getByRole('button', { name: new RegExp(guess.toLocaleString('en-US')) }).first().click();
           else await cap.fill('#num', String(guess));
           await sleep(300);
         } else if (q.mechanic === 'ranked') {

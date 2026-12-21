@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { MECHANIC_LABEL, TIMERS } from '../lib/bank';
-import { members, standings, useCountdown, type RoomData } from '../lib/room';
+import { standings, useCountdown, type RoomData } from '../lib/room';
 import type { Team, TeamId } from '../lib/types';
 import { MECHANIC_RULE } from '../lib/mechanics';
-import { rename } from './api';
 import { useFullscreen } from '../lib/fullscreen';
 import { Answering } from './Answering';
+import { LobbyScene } from './LobbyScene';
 import { SpeedPhone } from './SpeedPhone';
 import { RevealPhone } from './RevealPhone';
 import { WagerPhone } from './WagerPhone';
@@ -41,11 +41,11 @@ export function GameView({ code, uid, room, team }: { code: string; uid: string;
     captainName: (t.captain && room.players[t.captain]?.name) || 'your captain',
   };
 
+  // The lobby is a full-screen illustrated scene, outside the usual frame.
+  if (s.phase === 'lobby') return <LobbyScene ctx={ctx} fullscreenButton={<FullscreenButton light />} />;
+
   let body: ReactNode;
   switch (s.phase) {
-    case 'lobby':
-      body = <LobbyPhone ctx={ctx} />;
-      break;
     case 'intro': {
       const r = s.plan[s.round - 1];
       body = (
@@ -134,7 +134,7 @@ function TeamBar({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function FullscreenButton() {
+function FullscreenButton({ light }: { light?: boolean }) {
   const fs = useFullscreen();
   if (!fs.supported) return null;
   return (
@@ -142,7 +142,7 @@ function FullscreenButton() {
       onClick={fs.toggle}
       aria-label={fs.active ? 'Exit full screen' : 'Full screen'}
       title={fs.active ? 'Exit full screen' : 'Full screen'}
-      style={{ width: 36, height: 36, marginRight: -8, border: 0, background: 'transparent', color: 'var(--muted)', display: 'grid', placeItems: 'center' }}
+      style={{ width: 44, height: 44, marginRight: -10, border: 0, background: 'transparent', color: light ? 'rgba(247,243,234,.85)' : 'var(--muted)', display: 'grid', placeItems: 'center' }}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {fs.active ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
@@ -161,55 +161,6 @@ function Deadline({ deadline, total, color }: { deadline: number | null; total: 
         <div style={{ width: `${f * 100}%`, height: '100%', background: left < 5000 ? 'var(--red)' : color, borderRadius: 2, transition: 'width 100ms linear' }} />
       </div>
       <span className="num" style={{ fontSize: 14, fontWeight: 700, width: 30, textAlign: 'right', color: left < 5000 ? 'var(--red)' : 'var(--text)' }}>{Math.ceil(left / 1000)}</span>
-    </div>
-  );
-}
-
-function LobbyPhone({ ctx }: { ctx: Ctx }) {
-  const list = members(ctx.team, ctx.room.players);
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(ctx.myName);
-  return (
-    <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 18, padding: '18px 20px 28px' }}>
-      <div style={{ borderRadius: 24, padding: 24, background: `color-mix(in srgb, ${ctx.team.color} 16%, var(--panel))`, border: `2px solid ${ctx.team.color}`, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span className="eyebrow">You're on</span>
-        <span className="display" style={{ fontSize: 40, lineHeight: 1, color: ctx.team.color }}>Team {ctx.team.name}</span>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {list.map((p) => (
-          <div key={p.uid} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 14, background: 'var(--panel)', fontWeight: 500, opacity: p.online === false ? 0.5 : 1 }}>
-            <span style={{ flexGrow: 1 }}>{p.name}{p.uid === ctx.uid ? ' (you)' : ''}</span>
-            {p.captain && <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: 'var(--bg)', background: ctx.team.color, borderRadius: 6, padding: '3px 7px' }}>CAPTAIN</span>}
-          </div>
-        ))}
-      </div>
-      <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45, color: 'var(--muted)' }}>
-        {ctx.captain
-          ? "You're captain. Your teammates send you ideas and you lock in the team's answer."
-          : `${ctx.captainName} is captain. You send ideas, they lock in the answer.`}{' '}
-        Keep this screen open; it stays awake by itself.
-      </p>
-      <div style={{ marginTop: 'auto' }}>
-        {editing ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void rename(ctx.code, name);
-              setEditing(false);
-            }}
-            style={{ display: 'flex', gap: 8 }}
-          >
-            <label htmlFor="rename" className="sr-only">Your name</label>
-            <input id="rename" className="field" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoFocus />
-            <button className="btn btn-primary" type="submit">Save</button>
-          </form>
-        ) : (
-          <button className="btn btn-ghost" style={{ width: '100%' }} onClick={() => setEditing(true)}>
-            Change my name
-          </button>
-        )}
-      </div>
-      <p style={{ margin: 0, textAlign: 'center', fontSize: 14, color: 'var(--faint)' }}>Waiting for the host to start…</p>
     </div>
   );
 }

@@ -68,3 +68,30 @@ button:disabled { cursor: default; opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* Illustrated scenes (lib/scenery) */
+@keyframes sc-fall { from { transform: translate(0, -30px); } to { transform: translate(34px, 110vh); } }
+@keyframes sc-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes sc-puff { from { transform: translate(0, 0) scale(0.6); opacity: 0.7; } to { transform: translate(18px, -70px) scale(2); opacity: 0; } }
+@keyframes sc-train { from { transform: translateX(-420px); } to { transform: translateX(440px); } }
+@keyframes sc-aurora { 0%, 100% { opacity: 0.85; transform: translateX(0); } 50% { opacity: 0.4; transform: translateX(14px); } }
+@keyframes sc-flicker { 0%, 100% { opacity: 1; } 45% { opacity: 0.82; } 55% { opacity: 0.95; } }
+@keyframes sc-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes sc-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: 0.35; } }
+.sc-flake { position: absolute; top: 0; border-radius: 50%; background: #fff; animation: sc-fall linear infinite; will-change: transform; }
+.sc-twinkle { animation: sc-twinkle 2.4s ease-in-out infinite; }
+.sc-flicker { animation: sc-flicker 3s ease-in-out infinite; }
+.sc-puff { transform-box: fill-box; transform-origin: center; animation: sc-puff 4s ease-out infinite; }
+.sc-train { animation: sc-train 16s linear infinite; }
+.sc-aurora { transform-box: fill-box; animation: sc-aurora 7s ease-in-out infinite; }
+.sc-sway { transform-origin: 50% 0; animation: sc-sway 4s ease-in-out infinite; }
+.sc-pulse { animation: sc-pulse 1.4s ease-in-out infinite; }
+.sc-layer { position: absolute; inset: -24px; transition: transform 0.35s ease-out; }
+.sc-layer svg { width: 100%; height: 100%; display: block; }
+.frost { background: rgba(6, 12, 16, 0.72); border: 1px solid rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* The TV stage is a fixed 1280x720 box scaled to the screen, so its snow falls a fixed distance. */
+@keyframes sc-fall-tv { from { transform: translate(0, -30px); } to { transform: translate(40px, 760px); } }
+.sc-flake.tv { animation-name: sc-fall-tv; }
+.roster-row .roster-act { opacity: 0; transition: opacity 0.15s; }
+.roster-row:hover .roster-act, .roster-row .roster-act:focus-within { opacity: 1; }
+@media (hover: none) { .roster-row .roster-act { opacity: 1; } }
