@@ -4,7 +4,7 @@ import { closestTiming, RANKED_TIMING, SPEED_REVEAL } from '../../lib/timing';
 import { sfx } from '../../lib/sfx';
 import type { Team, TeamId } from '../../lib/types';
 import { formatNumber, type HostEngine } from '../engine';
-import { CheckIcon, Confetti, Flash, MechanicTag, TvHeader } from '../ui';
+import { CheckIcon, clampLines, Confetti, fitSize, Flash, MechanicTag, TvHeader } from '../ui';
 
 export function RevealScreen({ engine }: { engine: HostEngine }) {
   const q = engine.state.question!;
@@ -130,7 +130,7 @@ function ClosestReveal({ engine }: { engine: HostEngine }) {
 
   return (
     <>
-      <h1 className="display" style={{ position: 'absolute', left: 56, top: 92, width: 1040, margin: 0, fontSize: q.prompt.length > 90 ? 36 : 42, lineHeight: 1.12 }}>
+      <h1 className="display" style={{ position: 'absolute', left: 56, top: 92, width: 1040, margin: 0, fontSize: fitSize(q.prompt, 1040, 2, 42), lineHeight: 1.12, ...clampLines(2) }}>
         {q.prompt}
       </h1>
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: `radial-gradient(900px 420px at ${ax}px ${LINE}px, rgba(240,185,65,${0.16 * seg(t, T.flyEnd, T.answer)}), transparent 70%)` }} />
@@ -226,7 +226,7 @@ function RankedReveal({ engine }: { engine: HostEngine }) {
 
   return (
     <>
-      <h1 className="display" style={{ position: 'absolute', left: 56, top: 90, width: 1100, margin: 0, fontSize: 38, lineHeight: 1.1 }}>
+      <h1 className="display" style={{ position: 'absolute', left: 56, top: 86, width: 1100, margin: 0, fontSize: fitSize(`${q.prompt} · ${q.orderLabel}`, 1100, 2, 32), lineHeight: 1.1, ...clampLines(2) }}>
         {q.prompt} <span style={{ color: 'var(--ice)' }}>· {q.orderLabel}</span>
       </h1>
       <span className="eyebrow" style={{ position: 'absolute', left: 56, top: 168 }}>Correct order</span>
@@ -338,8 +338,9 @@ function SurveyReveal({ engine }: { engine: HostEngine }) {
 
   return (
     <>
-      <h1 className="display" style={{ position: 'absolute', left: 56, top: 90, width: 1100, margin: 0, fontSize: 40, lineHeight: 1.1 }}>{q.prompt}</h1>
-      <div style={{ position: 'absolute', left: 56, right: 56, top: 168, height: 390, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`, gridAutoFlow: 'column', gap: 12 }}>
+      <div style={{ position: 'absolute', left: 56, right: 56, top: 90, height: 476, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <h1 className="display" style={{ width: 1100, margin: 0, flexShrink: 0, fontSize: fitSize(q.prompt, 1100, 2, 40), lineHeight: 1.1, ...clampLines(2) }}>{q.prompt}</h1>
+      <div style={{ flexGrow: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`, gridAutoFlow: 'column', gap: 12 }}>
         {board.map((b, i) => {
           const p = b.shown ? seg(now, b.shownAt ?? 0, (b.shownAt ?? 0) + 450) : 0;
           const flipped = p >= 0.5;
@@ -370,6 +371,7 @@ function SurveyReveal({ engine }: { engine: HostEngine }) {
             </div>
           );
         })}
+      </div>
       </div>
       <div style={{ position: 'absolute', left: 56, right: 56, top: 582, display: 'grid', gridTemplateColumns: `repeat(${ids.length}, minmax(0, 1fr))`, gap: 14 }}>
         {ids.map((tid) => {
@@ -410,7 +412,7 @@ function SpeedReveal({ engine }: { engine: HostEngine }) {
   const p = seg(t, SPEED_REVEAL.slam, SPEED_REVEAL.slam + 450);
   return (
     <>
-      <p className="display" style={{ position: 'absolute', left: 56, top: 96, width: 1100, margin: 0, fontSize: 34, lineHeight: 1.15, color: 'var(--muted)' }}>{q.prompt}</p>
+      <p className="display" style={{ position: 'absolute', left: 56, top: 96, width: 1100, margin: 0, fontSize: fitSize(q.prompt, 1100, 3, 34), lineHeight: 1.15, color: 'var(--muted)', ...clampLines(3) }}>{q.prompt}</p>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 270, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, opacity: p > 0 ? 1 : 0, transform: `translateY(${lerp(-40, 0, backOut(p))}px)` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 20, background: 'var(--panel)', border: `2px solid ${winner ? 'var(--mint)' : 'var(--line)'}`, borderRadius: 24, padding: '20px 34px' }}>
           {winner && <CheckIcon size={44} />}

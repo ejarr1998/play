@@ -9,13 +9,13 @@ export const DEFAULT_PLAN: RoundPlan[] = [
   { mechanic: 'survey', count: 4, multiplier: 2 },
 ];
 
-/** Seconds to answer, by mechanic. */
+/** Seconds to answer, by mechanic. (Speed is paced by its typing instead.) */
 export const TIMERS: Record<Mechanic, number> = {
-  closest: 30,
+  closest: 36,
   speed: 20,
-  ranked: 40,
-  survey: 45,
-  final: 45,
+  ranked: 48,
+  survey: 54,
+  final: 54,
 };
 
 export const MECHANIC_LABEL: Record<Mechanic, string> = {

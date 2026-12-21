@@ -8,7 +8,7 @@ import { sfx } from '../../lib/sfx';
 import type { TeamId } from '../../lib/types';
 import type { HostEngine } from '../engine';
 import { SPEED } from '../engine';
-import { LockIcon, MechanicTag, TimerRing, TvHeader } from '../ui';
+import { LockIcon, MechanicTag, promptSize, TimerRing, TvHeader } from '../ui';
 
 export function QuestionScreen({ engine }: { engine: HostEngine }) {
   const q = engine.state.question!;
@@ -52,39 +52,43 @@ function TimedBody({ engine }: { engine: HostEngine }) {
       <div style={{ position: 'absolute', right: 56, top: 92 }}>
         <TimerRing left={left} total={total} size={84} />
       </div>
-      <h1 className="display enter" style={{ position: 'absolute', left: 56, top: 96, width: 1000, margin: 0, fontSize: q.prompt.length > 90 ? 42 : 50, lineHeight: 1.12 }}>
-        {q.prompt}
-      </h1>
+      {/* Question and answer area share the space above the team cards: a long question pushes
+          the content down instead of running into it. */}
+      <div style={{ position: 'absolute', left: 56, right: 56, top: 96, bottom: 180, display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <h1 className="display enter" style={{ width: 1000, margin: 0, flexShrink: 0, fontSize: promptSize(q.prompt, 50), lineHeight: 1.12 }}>
+          {q.prompt}
+        </h1>
 
-      {q.mechanic === 'closest' && (
-        <div style={{ position: 'absolute', left: 56, right: 56, top: 330, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <span className="display" style={{ fontSize: 120, lineHeight: 1, color: 'var(--panel-2)' }}>?{q.unit ? ` ${q.unit}` : ''}</span>
-          <span style={{ fontSize: 20, color: 'var(--muted)' }}>Closest without going over wins</span>
-        </div>
-      )}
+        {q.mechanic === 'closest' && (
+          <div style={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+            <span className="display" style={{ fontSize: 120, lineHeight: 1, color: 'var(--panel-2)' }}>?{q.unit ? ` ${q.unit}` : ''}</span>
+            <span style={{ fontSize: 20, color: 'var(--muted)' }}>Closest without going over wins</span>
+          </div>
+        )}
 
-      {q.mechanic === 'ranked' && (
-        <div style={{ position: 'absolute', left: 56, right: 56, top: 280, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <span className="eyebrow" style={{ color: 'var(--ice)', fontSize: 15 }}>Order: {q.orderLabel}</span>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
-            {q.items?.map((it, i) => (
-              <div key={it.id} className="enter" style={{ animationDelay: `${200 + i * 120}ms`, height: 120, background: 'var(--panel)', border: '2px solid var(--line)', borderRadius: 18, display: 'grid', placeItems: 'center', padding: 16, textAlign: 'center', fontSize: 22, fontWeight: 700 }}>
-                {it.label}
+        {q.mechanic === 'ranked' && (
+          <div style={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14 }}>
+            <span className="eyebrow" style={{ color: 'var(--ice)', fontSize: 15 }}>Order: {q.orderLabel}</span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
+              {q.items?.map((it, i) => (
+                <div key={it.id} className="enter" style={{ animationDelay: `${200 + i * 120}ms`, height: 120, background: 'var(--panel)', border: '2px solid var(--line)', borderRadius: 18, display: 'grid', placeItems: 'center', padding: 16, textAlign: 'center', fontSize: it.label.length > 28 ? 18 : 22, fontWeight: 700 }}>
+                  {it.label}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {q.mechanic === 'survey' && (
+          <div style={{ flexGrow: 1, minHeight: 0, maxHeight: 320, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gridTemplateRows: `repeat(${Math.ceil((q.slots ?? 6) / 2)}, minmax(0, 1fr))`, gridAutoFlow: 'column', gap: 12 }}>
+            {Array.from({ length: q.slots ?? 6 }, (_, i) => (
+              <div key={i} className="enter" style={{ animationDelay: `${i * 80}ms`, borderRadius: 16, background: '#101E19', border: '2px solid var(--panel-2)', display: 'flex', alignItems: 'center', padding: '0 22px' }}>
+                <span className="display" style={{ fontSize: 28, color: 'var(--faint)' }}>{i + 1}</span>
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {q.mechanic === 'survey' && (
-        <div style={{ position: 'absolute', left: 56, right: 56, top: 260, height: 300, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gridTemplateRows: `repeat(${Math.ceil((q.slots ?? 6) / 2)}, minmax(0, 1fr))`, gridAutoFlow: 'column', gap: 12 }}>
-          {Array.from({ length: q.slots ?? 6 }, (_, i) => (
-            <div key={i} className="enter" style={{ animationDelay: `${i * 80}ms`, borderRadius: 16, background: '#101E19', border: '2px solid var(--panel-2)', display: 'flex', alignItems: 'center', padding: '0 22px' }}>
-              <span className="display" style={{ fontSize: 28, color: 'var(--faint)' }}>{i + 1}</span>
-            </div>
-          ))}
-        </div>
-      )}
+        )}
+      </div>
 
       <TeamStatus engine={engine} />
     </>
@@ -242,3 +246,4 @@ function SpeedBody({ engine }: { engine: HostEngine }) {
     </>
   );
 }
+

@@ -117,3 +117,21 @@ export function Flash({ t, at, color = '#FFF6DD', strength = 0.35, dur = 400 }: 
   if (t < at || t > at + dur) return null;
   return <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: color, opacity: strength * (1 - (t - at) / dur), pointerEvents: 'none', zIndex: 80 }} />;
 }
+
+/** Shrinks long questions so they stay at most about three lines on the TV. */
+export function promptSize(prompt: string, base: number) {
+  const n = prompt.length;
+  return n > 140 ? Math.round(base * 0.72) : n > 100 ? Math.round(base * 0.82) : n > 70 ? Math.round(base * 0.9) : base;
+}
+
+/**
+ * Font size that keeps `text` within `lines` lines at `width` px (bold display face averages about
+ * 0.55em per character), between `min` and `max`. Pair with `clampLines` as a hard stop.
+ */
+export function fitSize(text: string, width: number, lines: number, max: number, min = 22) {
+  return Math.max(min, Math.min(max, Math.floor((width * lines) / (0.55 * Math.max(1, text.length)))));
+}
+
+export function clampLines(lines: number) {
+  return { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' } as const;
+}
