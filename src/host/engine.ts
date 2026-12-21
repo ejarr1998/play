@@ -1,0 +1,764 @@
+import { get, onDisconnect, onValue, ref, set, update, type Unsubscribe } from 'firebase/database';
+import { offerOptions, questionsFor, TIMERS } from '../lib/bank';
+import { db, ensureUser, serverNow } from '../lib/firebase';
+import {
+  buzzOrder,
+  lastPlace,
+  maxWager,
+  POINTS,
+  scoreClosest,
+  scoreRanked,
+  scoreSurvey,
+  textMatches,
+} from '../lib/scoring';
+import { balanceTeams, roomCode, shuffle } from '../lib/teams';
+import {
+  TEAM_IDS,
+  TEAM_STYLE,
+  type Buzz,
+  type GameState,
+  type Mechanic,
+  type Player,
+  type PublicQuestion,
+  type Question,
+  type Reveal,
+  type Team,
+  type TeamAnswer,
+  type TeamId,
+} from '../lib/types';
+
+/** Private to the host (rules: host-only). Lets a reloaded host tab pick up where it was. */
+export interface HostPrivate {
+  used: Record<string, true>;
+  roundQs: string[];
+  qIdx: number;
+  pickHistory: TeamId[];
+  mechanics: Mechanic[];
+  finalId: string | null;
+  /** Ranked: secret correct order of public item ids for the live question. */
+  rankedCorrect: string[] | null;
+  /** Speed round: ms left on the clock when judging paused it. */
+  pausedMs: number | null;
+  /** Final: host's right/wrong call per team, before confirming. */
+  finalMarks: Partial<Record<TeamId, boolean>>;
+}
+
+export const INITIAL_STATE: GameState = {
+  phase: 'lobby',
+  round: 0,
+  rounds: 8,
+  deadline: null,
+  controlTeam: null,
+  options: null,
+  pickedKey: null,
+  question: null,
+  reveal: null,
+  lockedOut: null,
+  judging: null,
+  finalCategory: null,
+};
+
+const PICK_SECONDS = 20;
+const WAGER_SECONDS = 40;
+/** After the first buzz, wait this long so near-simultaneous buzzes on slow phones are ordered fairly. */
+const BUZZ_SETTLE_MS = 350;
+
+const BLOCKED_CODES = /^(ANUS|ARSE|CUNT|DAMN|DICK|DYKE|FAGS|FUCK|FUKK|HELL|JIZZ|KUNT|NAZI|PISS|PORN|PUSY|SHAT|SHIT|SLUT|TITS|TWAT|WANK|WHOR)$/;
+
+export type Listener = () => void;
+
+export class HostEngine {
+  readonly code: string;
+  readonly pool: Question[];
+  state: GameState = { ...INITIAL_STATE };
+  teams: Partial<Record<TeamId, Team>> = {};
+  players: Record<string, Player> = {};
+  priv: HostPrivate = emptyPrivate();
+  /** Live data the host reads for the current question. */
+  answers: Partial<Record<TeamId, TeamAnswer>> = {};
+  buzzes: Partial<Record<TeamId, Buzz>> = {};
+  picks: Record<string, string> = {};
+
+  private subs: Unsubscribe[] = [];
+  private qSubs: Unsubscribe[] = [];
+  private listeners = new Set<Listener>();
+  private tick: ReturnType<typeof setInterval> | null = null;
+  private settleTimer: ReturnType<typeof setTimeout> | null = null;
+  private busy = false;
+
+  private constructor(code: string, pool: Question[]) {
+    this.code = code;
+    this.pool = pool;
+  }
+
+  // ---------- Lifecycle ----------
+
+  /** Claims a fresh room code and sets up an empty lobby. */
+  static async create(pool: Question[], rounds = 8): Promise<HostEngine> {
+    const user = await ensureUser();
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const code = roomCode();
+      if (BLOCKED_CODES.test(code)) continue;
+      try {
+        await set(ref(db, `rooms/${code}/meta`), { hostUid: user.uid, createdAt: serverNow() });
+      } catch {
+        continue; // taken by a live room
+      }
+      const e = new HostEngine(code, pool);
+      e.state = { ...INITIAL_STATE, rounds };
+      e.priv = emptyPrivate();
+      e.priv.finalId = shuffle(pool.filter((q) => q.mechanic === 'final'))[0]?.id ?? null;
+      await update(ref(db, `rooms/${code}`), {
+        state: e.state,
+        teams: null,
+        players: null,
+        host: e.priv,
+        suggestions: null,
+        answers: null,
+        buzzes: null,
+        wagers: null,
+        picks: null,
+      });
+      await e.setTeamCount(2);
+      e.attach();
+      return e;
+    }
+    throw new Error('Could not find a free room code. Try again.');
+  }
+
+  /** Reconnects to a room this browser is hosting (after a reload). */
+  static async resume(code: string, pool: Question[]): Promise<HostEngine | null> {
+    const user = await ensureUser();
+    const meta = await get(ref(db, `rooms/${code}/meta`));
+    if (meta.val()?.hostUid !== user.uid) return null;
+    const e = new HostEngine(code, pool);
+    const [st, pv] = await Promise.all([get(ref(db, `rooms/${code}/state`)), get(ref(db, `rooms/${code}/host`))]);
+    e.state = { ...INITIAL_STATE, ...(st.val() ?? {}) };
+    e.priv = { ...emptyPrivate(), ...(pv.val() ?? {}) };
+    e.attach();
+    if (e.state.question) e.watchQuestion(e.state.question.key);
+    return e;
+  }
+
+  subscribe(fn: Listener) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  dispose() {
+    this.subs.forEach((u) => u());
+    this.qSubs.forEach((u) => u());
+    if (this.tick) clearInterval(this.tick);
+    if (this.settleTimer) clearTimeout(this.settleTimer);
+    this.listeners.clear();
+  }
+
+  private emit() {
+    this.listeners.forEach((fn) => fn());
+  }
+
+  private attach() {
+    const r = (p: string) => ref(db, `rooms/${this.code}/${p}`);
+    this.subs.push(
+      onValue(r('teams'), (s) => {
+        this.teams = s.val() ?? {};
+        this.emit();
+      }),
+      onValue(r('players'), (s) => {
+        this.players = s.val() ?? {};
+        this.autoAssignNewPlayers();
+        this.emit();
+      }),
+      onValue(r('picks'), (s) => {
+        this.picks = s.val() ?? {};
+        const mine = this.picks[String(this.state.round)];
+        if (this.state.phase === 'pick' && mine) void this.choose(mine);
+      }),
+      onValue(r('state'), (s) => {
+        if (s.exists()) this.state = { ...INITIAL_STATE, ...s.val() };
+        this.emit();
+      }),
+    );
+    // If the host tab closes, nothing breaks: the room waits for it to come back.
+    onDisconnect(r('state/hostOnline')).set(false);
+    this.tick = setInterval(() => void this.onTick(), 250);
+  }
+
+  private watchQuestion(key: string) {
+    this.qSubs.forEach((u) => u());
+    this.answers = {};
+    this.buzzes = {};
+    const r = (p: string) => ref(db, `rooms/${this.code}/${p}`);
+    this.qSubs = [
+      onValue(r(`answers/${key}`), (s) => {
+        this.answers = s.val() ?? {};
+        this.emit();
+        void this.maybeCloseEarly();
+      }),
+      onValue(r(`buzzes/${key}`), (s) => {
+        this.buzzes = s.val() ?? {};
+        this.onBuzzes();
+        this.emit();
+      }),
+    ];
+  }
+
+  // ---------- Writes ----------
+
+  private async write(paths: Record<string, unknown>) {
+    const full: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(paths)) full[`rooms/${this.code}/${k}`] = v === undefined ? null : v;
+    await update(ref(db), full);
+  }
+
+  private async setState(patch: Partial<GameState>, extra: Record<string, unknown> = {}) {
+    this.state = { ...this.state, ...patch };
+    const paths: Record<string, unknown> = { ...extra };
+    for (const [k, v] of Object.entries(patch)) paths[`state/${k}`] = v;
+    this.emit();
+    await this.write(paths);
+  }
+
+  private async savePrivate() {
+    await set(ref(db, `rooms/${this.code}/host`), this.priv);
+  }
+
+  /** Runs one state transition at a time so double key presses can't skip steps. */
+  private async exclusive(fn: () => Promise<void>) {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      await fn();
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  // ---------- Lobby & teams ----------
+
+  activeTeamIds(): TeamId[] {
+    return TEAM_IDS.filter((t) => this.teams[t]);
+  }
+
+  teamOf(uid: string): TeamId | null {
+    return this.activeTeamIds().find((t) => this.teams[t]?.members?.[uid]) ?? null;
+  }
+
+  async setTeamCount(n: number) {
+    const uids = Object.keys(this.players);
+    const dealt = balanceTeams(uids, n);
+    const teams: Partial<Record<TeamId, Team>> = {};
+    for (const [t, members] of Object.entries(dealt) as [TeamId, string[]][]) {
+      teams[t] = {
+        name: TEAM_STYLE[t].name,
+        color: TEAM_STYLE[t].color,
+        captain: members[0] ?? null,
+        score: 0,
+        members: Object.fromEntries(members.map((u) => [u, true])),
+      };
+    }
+    this.teams = teams;
+    this.emit();
+    await set(ref(db, `rooms/${this.code}/teams`), teams);
+  }
+
+  shuffleTeams() {
+    return this.setTeamCount(this.activeTeamIds().length || 2);
+  }
+
+  async movePlayer(uid: string, to: TeamId) {
+    const from = this.teamOf(uid);
+    if (from === to || !this.teams[to]) return;
+    const paths: Record<string, unknown> = { [`teams/${to}/members/${uid}`]: true };
+    if (!this.teams[to]!.captain) paths[`teams/${to}/captain`] = uid;
+    if (from) {
+      paths[`teams/${from}/members/${uid}`] = null;
+      if (this.teams[from]!.captain === uid) {
+        const next = Object.keys(this.teams[from]!.members ?? {}).find((u) => u !== uid) ?? null;
+        paths[`teams/${from}/captain`] = next;
+      }
+    }
+    await this.write(paths);
+  }
+
+  async setCaptain(uid: string) {
+    const t = this.teamOf(uid);
+    if (t) await this.write({ [`teams/${t}/captain`]: uid });
+  }
+
+  async kick(uid: string) {
+    const t = this.teamOf(uid);
+    const paths: Record<string, unknown> = { [`players/${uid}`]: null };
+    if (t) {
+      paths[`teams/${t}/members/${uid}`] = null;
+      if (this.teams[t]!.captain === uid) {
+        paths[`teams/${t}/captain`] = Object.keys(this.teams[t]!.members ?? {}).find((u) => u !== uid) ?? null;
+      }
+    }
+    await this.write(paths);
+  }
+
+  async renameTeam(t: TeamId, name: string) {
+    const clean = name.trim().slice(0, 20);
+    if (clean) await this.write({ [`teams/${t}/name`]: clean });
+  }
+
+  /** Late joiners go to the smallest team, so the host never has to place them. */
+  private autoAssignNewPlayers() {
+    const ids = this.activeTeamIds();
+    if (!ids.length) return;
+    const unplaced = Object.keys(this.players).filter((u) => !this.teamOf(u));
+    if (!unplaced.length) return;
+    const paths: Record<string, unknown> = {};
+    const sizes = Object.fromEntries(ids.map((t) => [t, Object.keys(this.teams[t]!.members ?? {}).length])) as Record<TeamId, number>;
+    for (const uid of unplaced) {
+      const t = ids.reduce((a, b) => (sizes[b] < sizes[a] ? b : a));
+      sizes[t]++;
+      paths[`teams/${t}/members/${uid}`] = true;
+      if (!this.teams[t]!.captain && !Object.keys(paths).some((p) => p === `teams/${t}/captain`)) paths[`teams/${t}/captain`] = uid;
+      // Optimistic, so a burst of joins doesn't stack everyone on one team.
+      this.teams[t] = { ...this.teams[t]!, members: { ...(this.teams[t]!.members ?? {}), [uid]: true } };
+    }
+    void this.write(paths);
+  }
+
+  // ---------- Game flow ----------
+
+  scores(): Partial<Record<TeamId, number>> {
+    return Object.fromEntries(this.activeTeamIds().map((t) => [t, this.teams[t]!.score ?? 0]));
+  }
+
+  canStart() {
+    const ids = this.activeTeamIds();
+    return ids.length >= 2 && ids.every((t) => this.teams[t]!.captain);
+  }
+
+  async start(rounds = this.state.rounds) {
+    await this.exclusive(async () => {
+      if (this.state.phase !== 'lobby' || !this.canStart()) return;
+      const paths: Record<string, unknown> = {};
+      for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
+      await this.write(paths);
+      this.state.rounds = rounds;
+      await this.beginPick();
+    });
+  }
+
+  private async beginPick() {
+    const round = this.state.round + 1;
+    if (round > this.state.rounds) return this.beginWager();
+    const used = new Set(Object.keys(this.priv.used));
+    const options = offerOptions(this.pool, used, this.priv.mechanics);
+    if (!options.length) return this.beginWager();
+    const control = lastPlace(this.scores(), this.priv.pickHistory);
+    await this.setState({
+      phase: 'pick',
+      round,
+      controlTeam: control,
+      options,
+      pickedKey: null,
+      question: null,
+      reveal: null,
+      deadline: serverNow() + PICK_SECONDS * 1000,
+    });
+  }
+
+  /** Host override or captain pick. `key` is a RoundOption key. */
+  async choose(key: string) {
+    await this.exclusive(async () => {
+      if (this.state.phase !== 'pick') return;
+      const option = this.state.options?.find((o) => o.key === key);
+      if (!option) return;
+      const used = new Set(Object.keys(this.priv.used));
+      const qs = questionsFor(this.pool, used, option);
+      if (!qs.length) return;
+      this.priv.roundQs = qs.map((q) => q.id);
+      this.priv.qIdx = 0;
+      this.priv.mechanics.push(option.mechanic);
+      if (this.state.controlTeam) this.priv.pickHistory.push(this.state.controlTeam);
+      qs.forEach((q) => (this.priv.used[q.id] = true));
+      await this.savePrivate();
+      await this.setState({ pickedKey: key, deadline: null });
+      // A beat on the TV to show what was picked, then the first question.
+      await sleep(1600);
+      await this.openQuestion();
+    });
+  }
+
+  private current(): Question | null {
+    const id = this.state.phase === 'final' || this.state.phase === 'finalReveal' || this.state.phase === 'wager'
+      ? this.priv.finalId
+      : this.priv.roundQs[this.priv.qIdx];
+    return this.pool.find((q) => q.id === id) ?? null;
+  }
+
+  private async openQuestion() {
+    const q = this.current();
+    if (!q) return this.endRound();
+    const key = `r${this.state.round}q${this.priv.qIdx + 1}`;
+    const pub: PublicQuestion = {
+      key,
+      mechanic: q.mechanic,
+      category: q.category,
+      prompt: q.prompt,
+      number: this.priv.qIdx + 1,
+      of: this.priv.roundQs.length,
+    };
+    this.priv.rankedCorrect = null;
+    if (q.mechanic === 'closest') {
+      if (q.unit) pub.unit = q.unit;
+      if (q.format) pub.format = q.format;
+    }
+    if (q.mechanic === 'ranked') {
+      const items = q.items.map((it, i) => ({ id: `i${i}`, label: it.label }));
+      let shuffled = shuffle(items);
+      // Never show the items already in the right order.
+      while (shuffled.every((it, i) => it.id === `i${i}`)) shuffled = shuffle(items);
+      pub.items = shuffled;
+      pub.orderLabel = q.orderLabel;
+      this.priv.rankedCorrect = items.map((it) => it.id);
+    }
+    if (q.mechanic === 'survey') {
+      pub.slots = q.answers.length;
+      pub.guesses = 3;
+    }
+    await this.savePrivate();
+    this.watchQuestion(key);
+    await this.setState({
+      phase: 'question',
+      question: pub,
+      reveal: null,
+      options: null,
+      lockedOut: null,
+      judging: null,
+      deadline: serverNow() + TIMERS[q.mechanic] * 1000,
+    });
+  }
+
+  private async onTick() {
+    const s = this.state;
+    if (s.deadline == null || serverNow() < s.deadline) return;
+    if (s.phase === 'pick' && s.options?.length) {
+      // Nobody picked in time: the host's random pick.
+      await this.choose(shuffle(s.options)[0].key);
+    } else if (s.phase === 'question' && !s.judging) {
+      await this.closeQuestion();
+    } else if (s.phase === 'wager') {
+      await this.openFinal();
+    } else if (s.phase === 'final') {
+      await this.closeFinal();
+    }
+  }
+
+  /** Ends the timer early once every team has locked. */
+  private async maybeCloseEarly() {
+    const s = this.state;
+    if (s.phase !== 'question' && s.phase !== 'final') return;
+    if (s.question?.mechanic === 'speed') return;
+    const ids = this.activeTeamIds();
+    if (ids.length && ids.every((t) => this.answers[t]?.locked)) {
+      await this.setState({ deadline: serverNow() + 800 });
+    }
+  }
+
+  /** Time's up (or the host skipped): score and show the answer. */
+  async closeQuestion() {
+    await this.exclusive(async () => {
+      if (this.state.phase !== 'question') return;
+      const q = this.current();
+      if (!q) return;
+      const reveal = this.buildReveal(q);
+      const paths: Record<string, unknown> = {};
+      for (const [t, p] of Object.entries(reveal.points) as [TeamId, number][]) {
+        if (p) paths[`teams/${t}/score`] = (this.teams[t]?.score ?? 0) + p;
+      }
+      await this.setState({ phase: 'reveal', reveal, deadline: null, judging: null }, paths);
+    });
+  }
+
+  private given(t: TeamId) {
+    return this.answers[t]?.value;
+  }
+
+  private buildReveal(q: Question): Reveal {
+    const ids = this.activeTeamIds();
+    const reveal: Reveal = { points: {}, notes: {}, given: {}, fact: q.fact ?? '' };
+    switch (q.mechanic) {
+      case 'closest': {
+        const guesses: Partial<Record<TeamId, number>> = {};
+        for (const t of ids) {
+          const v = Number(this.given(t));
+          guesses[t] = this.given(t) === undefined || this.given(t) === '' || Number.isNaN(v) ? NaN : v;
+          reveal.given[t] = Number.isNaN(guesses[t]!) ? '—' : formatNumber(guesses[t]!, q.format);
+        }
+        const r = scoreClosest(q.answer, guesses);
+        reveal.points = r.points;
+        reveal.notes = r.notes;
+        reveal.answer = formatNumber(q.answer, q.format) + (q.unit ? ` ${q.unit}` : '');
+        break;
+      }
+      case 'ranked': {
+        const correct = this.priv.rankedCorrect ?? q.items.map((_, i) => `i${i}`);
+        reveal.order = q.items.map((it) => ({ label: it.label, detail: it.detail ?? '' }));
+        for (const t of ids) {
+          const chosen = this.given(t);
+          const r = scoreRanked(correct, Array.isArray(chosen) ? chosen : undefined);
+          reveal.points[t] = r.points;
+          reveal.notes[t] = Array.isArray(chosen) ? `${r.hits} of ${correct.length} in place` : 'No answer';
+          reveal.given[t] = Array.isArray(chosen)
+            ? chosen.map((id) => q.items[Number(id.slice(1))]?.label ?? '?').join('|')
+            : '';
+        }
+        break;
+      }
+      case 'survey': {
+        const board = q.answers.map((a) => ({ text: a.text, points: a.points, shown: false, teams: [] as TeamId[] }));
+        for (const t of ids) {
+          const g = this.given(t);
+          const guesses = Array.isArray(g) ? g.filter(Boolean).slice(0, 3) : [];
+          const r = scoreSurvey(q, guesses);
+          r.hit.forEach((i) => board[i].teams.push(t));
+          reveal.points[t] = r.points;
+          reveal.notes[t] = `${r.hit.length} of ${guesses.length || 3} on the board`;
+          reveal.given[t] = guesses.join('|');
+        }
+        reveal.board = board;
+        break;
+      }
+      case 'speed': {
+        reveal.answer = q.answer;
+        for (const t of ids) reveal.points[t] = 0;
+        break;
+      }
+      default:
+        break;
+    }
+    return reveal;
+  }
+
+  /** Survey: flip the next hidden answer on the board. Returns false when all are shown. */
+  async revealNextSlot(): Promise<boolean> {
+    const board = this.state.reveal?.board;
+    if (this.state.phase !== 'reveal' || !board) return false;
+    const i = board.findIndex((b) => !b.shown);
+    if (i < 0) return false;
+    await this.write({ [`state/reveal/board/${i}/shown`]: true });
+    return true;
+  }
+
+  // ---------- Speed round ----------
+
+  private onBuzzes() {
+    const s = this.state;
+    if (s.phase !== 'question' || s.question?.mechanic !== 'speed' || s.judging) return;
+    if (!buzzOrder(this.buzzes).some(({ team }) => !s.lockedOut?.[team])) return;
+    if (this.settleTimer) return;
+    this.settleTimer = setTimeout(() => {
+      this.settleTimer = null;
+      void this.judgeNext();
+    }, BUZZ_SETTLE_MS);
+  }
+
+  private async judgeNext() {
+    const s = this.state;
+    if (s.phase !== 'question' || s.judging) return;
+    const next = buzzOrder(this.buzzes).find(({ team }) => !s.lockedOut?.[team]);
+    if (!next) return;
+    // Pause the clock while the team answers; extend the deadline so others can still queue a buzz.
+    this.priv.pausedMs = Math.max(3000, (s.deadline ?? serverNow()) - serverNow());
+    await this.savePrivate();
+    await this.setState({ judging: next.team, deadline: serverNow() + 60_000 });
+  }
+
+  /** Host's call on the team being judged. */
+  async judge(correct: boolean) {
+    await this.exclusive(async () => {
+      const s = this.state;
+      const team = s.judging;
+      if (s.phase !== 'question' || !team) return;
+      const q = this.current();
+      if (!q) return;
+      if (correct) {
+        const reveal = this.buildReveal(q);
+        reveal.points[team] = POINTS.speedCorrect;
+        reveal.notes[team] = `${this.buzzes[team]?.name ?? 'Team'} got it`;
+        await this.setState(
+          { phase: 'reveal', reveal, judging: null, deadline: null },
+          { [`teams/${team}/score`]: (this.teams[team]?.score ?? 0) + POINTS.speedCorrect },
+        );
+        return;
+      }
+      const lockedOut = { ...(s.lockedOut ?? {}), [team]: true as const };
+      const remaining = buzzOrder(this.buzzes).find(({ team: t }) => !lockedOut[t]);
+      const allOut = this.activeTeamIds().every((t) => lockedOut[t]);
+      if (allOut) {
+        await this.setState({ lockedOut, judging: null, deadline: null });
+        await this.forceReveal();
+        return;
+      }
+      await this.setState({
+        lockedOut,
+        judging: remaining ? remaining.team : null,
+        deadline: remaining ? serverNow() + 60_000 : serverNow() + (this.priv.pausedMs ?? 10_000),
+      });
+    });
+  }
+
+  /** Speed round: nobody got it. */
+  private async forceReveal() {
+    const q = this.current();
+    if (!q) return;
+    const reveal = this.buildReveal(q);
+    for (const t of this.activeTeamIds()) reveal.notes[t] = this.state.lockedOut?.[t] ? 'Wrong' : '';
+    await this.setState({ phase: 'reveal', reveal, judging: null, deadline: null });
+  }
+
+  // ---------- Advancing ----------
+
+  /** The host's "next" button: does the obvious next thing for the current phase. */
+  async next() {
+    const s = this.state;
+    if (s.phase === 'question') {
+      if (s.question?.mechanic === 'speed' && !s.judging) {
+        await this.exclusive(async () => {
+          await this.setState({ deadline: null });
+          await this.forceReveal();
+        });
+      } else if (s.question?.mechanic !== 'speed') await this.closeQuestion();
+      return;
+    }
+    if (s.phase === 'reveal') {
+      if (await this.revealNextSlot()) return;
+      await this.exclusive(async () => {
+        this.priv.qIdx++;
+        await this.savePrivate();
+        if (this.priv.qIdx < this.priv.roundQs.length) await this.openQuestion();
+        else await this.endRound();
+      });
+      return;
+    }
+    if (s.phase === 'standings') return this.exclusive(() => this.beginPick());
+    if (s.phase === 'wager') return this.openFinal();
+    if (s.phase === 'final') return this.closeFinal();
+  }
+
+  private async endRound() {
+    await this.setState({ phase: 'standings', question: null, reveal: null, deadline: null });
+  }
+
+  // ---------- Final wager ----------
+
+  private async beginWager() {
+    const q = this.pool.find((x) => x.id === this.priv.finalId);
+    if (!q) {
+      await this.setState({ phase: 'over', deadline: null });
+      return;
+    }
+    await this.setState({
+      phase: 'wager',
+      finalCategory: q.category,
+      question: null,
+      reveal: null,
+      options: null,
+      controlTeam: null,
+      deadline: serverNow() + WAGER_SECONDS * 1000,
+    });
+  }
+
+  private async openFinal() {
+    await this.exclusive(async () => {
+      if (this.state.phase !== 'wager') return;
+      const q = this.pool.find((x) => x.id === this.priv.finalId);
+      if (!q) return;
+      const key = 'final';
+      this.watchQuestion(key);
+      await this.setState({
+        phase: 'final',
+        question: { key, mechanic: 'final', category: q.category, prompt: q.prompt, number: 1, of: 1 },
+        deadline: serverNow() + TIMERS.final * 1000,
+      });
+    });
+  }
+
+  private async closeFinal() {
+    await this.exclusive(async () => {
+      if (this.state.phase !== 'final') return;
+      const q = this.pool.find((x) => x.id === this.priv.finalId);
+      if (!q || q.mechanic !== 'final') return;
+      const wagers = (await get(ref(db, `rooms/${this.code}/wagers`))).val() ?? {};
+      const reveal: Reveal = { answer: q.answer, fact: q.fact ?? '', points: {}, notes: {}, given: {} };
+      const marks: Partial<Record<TeamId, boolean>> = {};
+      for (const t of this.activeTeamIds()) {
+        const g = String(this.given(t) ?? '').trim();
+        const w = Math.min(Number(wagers[t] ?? 0) || 0, maxWager(this.teams[t]?.score ?? 0));
+        reveal.given[t] = g || '—';
+        marks[t] = !!g && [q.answer, ...(q.accept ?? [])].some((a) => textMatches(g, a));
+        reveal.points[t] = marks[t] ? w : -w;
+        reveal.notes[t] = `Wagered ${w.toLocaleString('en-US')}`;
+      }
+      this.priv.finalMarks = marks;
+      await this.savePrivate();
+      await this.setState({ phase: 'finalReveal', reveal, deadline: null });
+    });
+  }
+
+  /** Host flips the auto-marking for a team's final answer (e.g. a fair synonym). */
+  async toggleFinalMark(t: TeamId) {
+    if (this.state.phase !== 'finalReveal' || !this.state.reveal) return;
+    const now = !this.priv.finalMarks[t];
+    this.priv.finalMarks[t] = now;
+    const pts = Math.abs(this.state.reveal.points[t] ?? 0);
+    await this.savePrivate();
+    await this.write({ [`state/reveal/points/${t}`]: now ? pts : -pts });
+  }
+
+  finalMark(t: TeamId) {
+    return !!this.priv.finalMarks[t];
+  }
+
+  async confirmFinal() {
+    await this.exclusive(async () => {
+      if (this.state.phase !== 'finalReveal' || !this.state.reveal) return;
+      const paths: Record<string, unknown> = {};
+      for (const t of this.activeTeamIds()) {
+        paths[`teams/${t}/score`] = (this.teams[t]?.score ?? 0) + (this.state.reveal.points[t] ?? 0);
+      }
+      await this.setState({ phase: 'over' }, paths);
+    });
+  }
+
+  /** Back to the lobby with the same players and teams, scores reset. */
+  async playAgain() {
+    await this.exclusive(async () => {
+      this.priv = emptyPrivate();
+      this.priv.finalId = shuffle(this.pool.filter((q) => q.mechanic === 'final'))[0]?.id ?? null;
+      const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, picks: null };
+      for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
+      await this.setState({ ...INITIAL_STATE, rounds: this.state.rounds }, paths);
+    });
+  }
+}
+
+function emptyPrivate(): HostPrivate {
+  return {
+    used: {},
+    roundQs: [],
+    qIdx: 0,
+    pickHistory: [],
+    mechanics: [],
+    finalId: null,
+    rankedCorrect: null,
+    pausedMs: null,
+    finalMarks: {},
+  };
+}
+
+export function formatNumber(n: number, format?: 'number' | 'year' | 'currency') {
+  if (format === 'year') return String(n);
+  if (format === 'currency') return '$' + n.toLocaleString('en-US');
+  return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}

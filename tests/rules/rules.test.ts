@@ -1,0 +1,119 @@
+// Runs against the Firebase emulators: npm run test:rules
+import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
+import { connectAuthEmulator, getAuth, signInAnonymously } from 'firebase/auth';
+import { connectDatabaseEmulator, get, getDatabase, ref, serverTimestamp, set, update, type Database } from 'firebase/database';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const NS = 'play-f6b40-default-rtdb';
+const apps: FirebaseApp[] = [];
+
+async function client(name: string): Promise<{ db: Database; uid: string }> {
+  const app = initializeApp({ apiKey: 'fake', projectId: 'play-f6b40', databaseURL: `http://127.0.0.1:9000?ns=${NS}` }, name);
+  apps.push(app);
+  const auth = getAuth(app);
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  const db = getDatabase(app);
+  connectDatabaseEmulator(db, '127.0.0.1', 9000);
+  const { user } = await signInAnonymously(auth);
+  return { db, uid: user.uid };
+}
+
+const ok = (p: Promise<unknown>) => expect(p).resolves.not.toThrow();
+const denied = (p: Promise<unknown>) => expect(p).rejects.toThrow(/permission/i);
+
+let host: Awaited<ReturnType<typeof client>>;
+let cap: Awaited<ReturnType<typeof client>>; // captain of t0
+let mate: Awaited<ReturnType<typeof client>>; // t0 teammate
+let rival: Awaited<ReturnType<typeof client>>; // captain of t1
+const R = 'TEST';
+
+beforeAll(async () => {
+  [host, cap, mate, rival] = await Promise.all([client('host'), client('cap'), client('mate'), client('rival')]);
+  await set(ref(host.db, `rooms/${R}/meta`), { hostUid: host.uid, createdAt: Date.now() });
+  await update(ref(host.db, `rooms/${R}`), {
+    teams: {
+      t0: { name: 'A', color: '#fff', captain: cap.uid, score: 100, members: { [cap.uid]: true, [mate.uid]: true } },
+      t1: { name: 'B', color: '#000', captain: rival.uid, score: 0, members: { [rival.uid]: true } },
+    },
+    state: { phase: 'question', round: 1, rounds: 8, deadline: Date.now() + 60_000, question: { key: 'q1', mechanic: 'speed' } },
+  });
+});
+
+afterAll(async () => {
+  await Promise.all(apps.map((a) => deleteApp(a)));
+});
+
+describe('rooms', () => {
+  it('cannot be taken over while live', () => denied(set(ref(cap.db, `rooms/${R}/meta`), { hostUid: cap.uid, createdAt: Date.now() })));
+  it('rejects bad codes', () => denied(set(ref(cap.db, `rooms/abc1/meta`), { hostUid: cap.uid, createdAt: Date.now() })));
+  it('only the host writes state and teams', async () => {
+    await denied(set(ref(cap.db, `rooms/${R}/state/phase`), 'over'));
+    await denied(set(ref(cap.db, `rooms/${R}/teams/t0/score`), 99999));
+  });
+  it('keeps host notes private', async () => {
+    await ok(set(ref(host.db, `rooms/${R}/host/secret`), 'answer'));
+    await denied(get(ref(cap.db, `rooms/${R}/host`)));
+  });
+});
+
+describe('players', () => {
+  it('join only themselves, only rooms that exist', async () => {
+    await ok(set(ref(mate.db, `rooms/${R}/players/${mate.uid}`), { name: 'Mate', joinedAt: 1, online: true }));
+    await denied(set(ref(mate.db, `rooms/${R}/players/${cap.uid}`), { name: 'Hijack', joinedAt: 1 }));
+    await denied(set(ref(mate.db, `rooms/ZZZZ/players/${mate.uid}`), { name: 'Mate', joinedAt: 1 }));
+    await denied(set(ref(mate.db, `rooms/${R}/players/${mate.uid}`), { name: 'x'.repeat(40), joinedAt: 1 }));
+  });
+});
+
+describe('team channels', () => {
+  it('teammates suggest; rivals cannot read or write them', async () => {
+    await ok(set(ref(mate.db, `rooms/${R}/suggestions/q1/t0/${mate.uid}`), { value: 'Norway', name: 'Mate', at: serverTimestamp() }));
+    await ok(get(ref(cap.db, `rooms/${R}/suggestions/q1/t0`)));
+    await denied(get(ref(rival.db, `rooms/${R}/suggestions/q1/t0`)));
+    await denied(set(ref(rival.db, `rooms/${R}/suggestions/q1/t0/${rival.uid}`), { value: 'x', name: 'R', at: serverTimestamp() }));
+  });
+  it('suggestions only for the live question', () =>
+    denied(set(ref(mate.db, `rooms/${R}/suggestions/q0/t0/${mate.uid}`), { value: 'x', name: 'M', at: serverTimestamp() })));
+  it('only the captain answers, and a locked answer stays locked', async () => {
+    await denied(set(ref(mate.db, `rooms/${R}/answers/q1/t0`), { value: 1, by: mate.uid, locked: false, at: 1 }));
+    await ok(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 1850, by: cap.uid, locked: false, at: 1 }));
+    await ok(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 1851, by: cap.uid, locked: true, at: 2 }));
+    await denied(set(ref(cap.db, `rooms/${R}/answers/q1/t0`), { value: 1900, by: cap.uid, locked: true, at: 3 }));
+    await denied(get(ref(rival.db, `rooms/${R}/answers/q1/t0`)));
+    await ok(get(ref(host.db, `rooms/${R}/answers/q1`)));
+  });
+});
+
+describe('buzzer', () => {
+  it('one buzz per team, stamped by the server', async () => {
+    await denied(set(ref(mate.db, `rooms/${R}/buzzes/q1/t0`), { uid: mate.uid, name: 'M', at: 1, pressedAt: 1 }));
+    await denied(set(ref(mate.db, `rooms/${R}/buzzes/q1/t1`), { uid: mate.uid, name: 'M', at: serverTimestamp(), pressedAt: 1 }));
+    await ok(set(ref(mate.db, `rooms/${R}/buzzes/q1/t0`), { uid: mate.uid, name: 'M', at: serverTimestamp(), pressedAt: Date.now() }));
+    await denied(set(ref(cap.db, `rooms/${R}/buzzes/q1/t0`), { uid: cap.uid, name: 'C', at: serverTimestamp(), pressedAt: Date.now() }));
+  });
+  it('locked-out teams cannot buzz', async () => {
+    await ok(set(ref(host.db, `rooms/${R}/state/lockedOut`), { t1: true }));
+    await denied(set(ref(rival.db, `rooms/${R}/buzzes/q1/t1`), { uid: rival.uid, name: 'R', at: serverTimestamp(), pressedAt: Date.now() }));
+  });
+  it('closes after the deadline', async () => {
+    await ok(set(ref(host.db, `rooms/${R}/state/deadline`), Date.now() - 10_000));
+    await ok(set(ref(host.db, `rooms/${R}/state/lockedOut`), null));
+    await denied(set(ref(rival.db, `rooms/${R}/buzzes/q1/t1`), { uid: rival.uid, name: 'R', at: serverTimestamp(), pressedAt: Date.now() }));
+  });
+});
+
+describe('wagers and picks', () => {
+  it('captain wagers within limits during the wager phase', async () => {
+    await ok(update(ref(host.db, `rooms/${R}/state`), { phase: 'wager', deadline: Date.now() + 60_000 }));
+    await ok(set(ref(cap.db, `rooms/${R}/wagers/t0`), 500));
+    await denied(set(ref(cap.db, `rooms/${R}/wagers/t0`), 501));
+    await denied(set(ref(mate.db, `rooms/${R}/wagers/t0`), 10));
+    await denied(get(ref(rival.db, `rooms/${R}/wagers/t0`)));
+  });
+  it('only the controlling captain picks, for this round', async () => {
+    await ok(update(ref(host.db, `rooms/${R}/state`), { phase: 'pick', controlTeam: 't1', round: 2 }));
+    await denied(set(ref(cap.db, `rooms/${R}/picks/2`), 'closest:Movies'));
+    await denied(set(ref(rival.db, `rooms/${R}/picks/3`), 'closest:Movies'));
+    await ok(set(ref(rival.db, `rooms/${R}/picks/2`), 'closest:Movies'));
+  });
+});

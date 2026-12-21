@@ -1,0 +1,190 @@
+// ---------- Question bank (public/questions.json) ----------
+
+export type Mechanic = 'closest' | 'speed' | 'ranked' | 'survey' | 'final';
+
+interface QuestionBase {
+  id: string;
+  mechanic: Mechanic;
+  category: string;
+  /** 1 = easy, 2 = medium, 3 = hard */
+  difficulty: 1 | 2 | 3;
+  prompt: string;
+  /** Shown on the TV after the reveal. Keep it short. */
+  fact?: string;
+  /** Where the answer was checked. Not shown to players. */
+  source?: string;
+}
+
+export interface ClosestQuestion extends QuestionBase {
+  mechanic: 'closest';
+  answer: number;
+  /** Label after the number on the reveal, e.g. "years", "mph". */
+  unit?: string;
+  /** Formats the number on screen. "year" prints without separators. */
+  format?: 'number' | 'year' | 'currency';
+}
+
+export interface SpeedQuestion extends QuestionBase {
+  mechanic: 'speed';
+  answer: string;
+  /** Extra spellings the host should accept. Only shown to the host. */
+  accept?: string[];
+}
+
+export interface RankedQuestion extends QuestionBase {
+  mechanic: 'ranked';
+  /** e.g. "highest first", "oldest first" */
+  orderLabel: string;
+  /** Exactly 4 items in the CORRECT order. The game shuffles them. */
+  items: { label: string; detail?: string }[];
+}
+
+export interface SurveyQuestion extends QuestionBase {
+  mechanic: 'survey';
+  /** Best first. 4 to 8 answers; points are the share of people who said it. */
+  answers: { text: string; points: number; accept?: string[] }[];
+}
+
+export interface FinalQuestion extends QuestionBase {
+  mechanic: 'final';
+  answer: string;
+  accept?: string[];
+}
+
+export type Question =
+  | ClosestQuestion
+  | SpeedQuestion
+  | RankedQuestion
+  | SurveyQuestion
+  | FinalQuestion;
+
+export interface QuestionBank {
+  version: 1;
+  questions: Question[];
+}
+
+// ---------- Live game (Realtime Database) ----------
+
+export type TeamId = 't0' | 't1' | 't2' | 't3';
+
+export interface Team {
+  name: string;
+  color: string;
+  captain: string | null;
+  score: number;
+  members: Record<string, true>;
+}
+
+export interface Player {
+  name: string;
+  joinedAt: number;
+  online: boolean;
+}
+
+export type Phase =
+  | 'lobby'
+  | 'pick' // control team picks a category
+  | 'question' // answering is open
+  | 'reveal' // answers shown, points awarded
+  | 'standings'
+  | 'wager' // final category shown, captains wager
+  | 'final' // final question open
+  | 'finalReveal'
+  | 'over';
+
+/** One option a team can pick: a category played with one mechanic. */
+export interface RoundOption {
+  key: string;
+  category: string;
+  mechanic: Exclude<Mechanic, 'final'>;
+}
+
+/** What every phone and the TV can see about the current question. No answers. */
+export interface PublicQuestion {
+  key: string; // unique per question in this game, used as the answers path
+  mechanic: Mechanic;
+  category: string;
+  prompt: string;
+  number: number; // 1-based within the round
+  of: number;
+  /** Ranked: items in shuffled order. ids index the correct order secretly held by the host. */
+  items?: { id: string; label: string }[];
+  orderLabel?: string;
+  unit?: string;
+  format?: ClosestQuestion['format'];
+  /** Survey: number of slots on the board. */
+  slots?: number;
+  guesses?: number;
+}
+
+export interface Reveal {
+  /** Closest / speed / final: the answer as text. */
+  answer?: string;
+  fact?: string;
+  /** Ranked: correct order of item labels with details. */
+  order?: { label: string; detail?: string }[];
+  /** Survey: board slots, revealed progressively. */
+  board?: { text: string; points: number; shown: boolean; teams: TeamId[] }[];
+  /** Points each team won on this question. */
+  points: Partial<Record<TeamId, number>>;
+  /** Per-team notes for the TV, e.g. "7 under", "bust", "3 of 4". */
+  notes: Partial<Record<TeamId, string>>;
+  /** What each team answered, as display text. */
+  given: Partial<Record<TeamId, string>>;
+}
+
+export interface GameState {
+  phase: Phase;
+  round: number; // 1-based
+  rounds: number;
+  /** Server time (ms) when the current timer ends. */
+  deadline: number | null;
+  controlTeam: TeamId | null;
+  options: RoundOption[] | null;
+  pickedKey: string | null;
+  question: PublicQuestion | null;
+  reveal: Reveal | null;
+  /** Speed round: teams who answered wrong on this question. */
+  lockedOut: Partial<Record<TeamId, true>> | null;
+  /** Speed round: team whose buzz is being judged. */
+  judging: TeamId | null;
+  finalCategory: string | null;
+}
+
+/** A captain's team answer. Value shape depends on the mechanic. */
+export interface TeamAnswer {
+  value: AnswerValue;
+  by: string;
+  locked: boolean;
+  at: number;
+}
+
+/**
+ * closest: number; ranked: item ids in chosen order; survey: up to N strings;
+ * final: string.
+ */
+export type AnswerValue = number | string | string[];
+
+export interface Suggestion {
+  value: AnswerValue;
+  name: string;
+  at: number;
+}
+
+export interface Buzz {
+  uid: string;
+  name: string;
+  /** Server receipt time (ServerValue.TIMESTAMP). */
+  at: number;
+  /** Press time on the phone, corrected to server time with its clock offset. */
+  pressedAt: number;
+}
+
+export const TEAM_IDS: TeamId[] = ['t0', 't1', 't2', 't3'];
+
+export const TEAM_STYLE: Record<TeamId, { name: string; color: string }> = {
+  t0: { name: 'Tinsel', color: '#F0B941' },
+  t1: { name: 'Krampus', color: '#E5566A' },
+  t2: { name: 'Frost', color: '#7CC4F0' },
+  t3: { name: 'Sprout', color: '#8EDDB0' },
+};
