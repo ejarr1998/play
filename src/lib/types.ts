@@ -13,6 +13,8 @@ interface QuestionBase {
   fact?: string;
   /** Where the answer was checked. Not shown to players. */
   source?: string;
+  /** "estimate" marks survey shares that are not from a real poll. */
+  verified?: 'source' | 'estimate';
 }
 
 export interface ClosestQuestion extends QuestionBase {

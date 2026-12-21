@@ -1,0 +1,574 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "cl-001",
+      "mechanic": "closest",
+      "category": "Christmas Music",
+      "difficulty": 2,
+      "prompt": "In what year was \"Jingle Bells\" first published?",
+      "answer": 1857,
+      "format": "year",
+      "fact": "It was first published as \"One Horse Open Sleigh\".",
+      "source": "https://en.wikipedia.org/wiki/Jingle_Bells"
+    },
+    {
+      "id": "cl-002",
+      "mechanic": "closest",
+      "category": "Traditions",
+      "difficulty": 2,
+      "prompt": "In what year was the first commercial Christmas card produced, by Henry Cole in London?",
+      "answer": 1843,
+      "format": "year",
+      "source": "https://en.wikipedia.org/wiki/Christmas_card"
+    },
+    {
+      "id": "cl-003",
+      "mechanic": "closest",
+      "category": "Christmas Music",
+      "difficulty": 2,
+      "prompt": "How many gifts in total are given across all verses of \"The Twelve Days of Christmas\"?",
+      "answer": 364,
+      "unit": "gifts",
+      "fact": "One for every day of the year, minus one."
+    },
+    {
+      "id": "cl-004",
+      "mechanic": "closest",
+      "category": "Christmas Movies",
+      "difficulty": 1,
+      "prompt": "In what year was \"Home Alone\" released?",
+      "answer": 1990,
+      "format": "year"
+    },
+    {
+      "id": "cl-005",
+      "mechanic": "closest",
+      "category": "Christmas Movies",
+      "difficulty": 2,
+      "prompt": "In what year was the original \"Miracle on 34th Street\" released?",
+      "answer": 1947,
+      "format": "year"
+    },
+    {
+      "id": "cl-006",
+      "mechanic": "closest",
+      "category": "Winter Science",
+      "difficulty": 1,
+      "prompt": "How many sides does a typical snowflake have?",
+      "answer": 6,
+      "unit": "sides"
+    },
+    {
+      "id": "rk-001",
+      "mechanic": "ranked",
+      "category": "Christmas Movies",
+      "difficulty": 1,
+      "prompt": "Put these films in release order",
+      "orderLabel": "oldest first",
+      "items": [
+        {
+          "label": "It's a Wonderful Life",
+          "detail": "1946"
+        },
+        {
+          "label": "A Charlie Brown Christmas",
+          "detail": "1965"
+        },
+        {
+          "label": "Home Alone",
+          "detail": "1990"
+        },
+        {
+          "label": "Elf",
+          "detail": "2003"
+        }
+      ]
+    },
+    {
+      "id": "rk-002",
+      "mechanic": "ranked",
+      "category": "Christmas Music",
+      "difficulty": 2,
+      "prompt": "Put these songs in the order they came out",
+      "orderLabel": "oldest first",
+      "items": [
+        {
+          "label": "Jingle Bells",
+          "detail": "1857"
+        },
+        {
+          "label": "White Christmas",
+          "detail": "1942"
+        },
+        {
+          "label": "Rudolph the Red-Nosed Reindeer",
+          "detail": "1949"
+        },
+        {
+          "label": "All I Want for Christmas Is You",
+          "detail": "1994"
+        }
+      ]
+    },
+    {
+      "id": "rk-003",
+      "mechanic": "ranked",
+      "category": "Christmas Music",
+      "difficulty": 2,
+      "prompt": "Order these gifts by the day they arrive in \"The Twelve Days of Christmas\"",
+      "orderLabel": "earliest day first",
+      "items": [
+        {
+          "label": "Three French hens",
+          "detail": "Day 3"
+        },
+        {
+          "label": "Five gold rings",
+          "detail": "Day 5"
+        },
+        {
+          "label": "Seven swans a-swimming",
+          "detail": "Day 7"
+        },
+        {
+          "label": "Ten lords a-leaping",
+          "detail": "Day 10"
+        }
+      ]
+    },
+    {
+      "id": "rk-004",
+      "mechanic": "ranked",
+      "category": "Traditions",
+      "difficulty": 3,
+      "prompt": "Order these reindeer as they're named in \"’Twas the Night Before Christmas\"",
+      "orderLabel": "first named first",
+      "items": [
+        {
+          "label": "Vixen",
+          "detail": "4th"
+        },
+        {
+          "label": "Comet",
+          "detail": "5th"
+        },
+        {
+          "label": "Cupid",
+          "detail": "6th"
+        },
+        {
+          "label": "Blitzen",
+          "detail": "8th"
+        }
+      ]
+    },
+    {
+      "id": "rk-005",
+      "mechanic": "ranked",
+      "category": "Traditions",
+      "difficulty": 2,
+      "prompt": "Order these days through the calendar year",
+      "orderLabel": "earliest first",
+      "items": [
+        {
+          "label": "Epiphany",
+          "detail": "January 6"
+        },
+        {
+          "label": "St. Nicholas Day",
+          "detail": "December 6"
+        },
+        {
+          "label": "Christmas Eve",
+          "detail": "December 24"
+        },
+        {
+          "label": "Boxing Day",
+          "detail": "December 26"
+        }
+      ]
+    },
+    {
+      "id": "sp-001",
+      "mechanic": "speed",
+      "category": "Around the World",
+      "difficulty": 2,
+      "prompt": "Every year since 1947, which country has sent London the giant Christmas tree that stands in Trafalgar Square?",
+      "answer": "Norway",
+      "choices": [
+        "Sweden",
+        "Denmark",
+        "Finland"
+      ],
+      "fact": "A thank-you for Britain's support during World War II."
+    },
+    {
+      "id": "sp-002",
+      "mechanic": "speed",
+      "category": "Christmas Movies",
+      "difficulty": 1,
+      "prompt": "In \"Home Alone\", which city is the McCallister family flying to when they leave Kevin behind?",
+      "answer": "Paris",
+      "choices": [
+        "London",
+        "Rome",
+        "Madrid"
+      ]
+    },
+    {
+      "id": "sp-003",
+      "mechanic": "speed",
+      "category": "Christmas Movies",
+      "difficulty": 1,
+      "prompt": "What is the name of the Grinch's dog?",
+      "answer": "Max",
+      "choices": [
+        "Rex",
+        "Buddy",
+        "Scout"
+      ]
+    },
+    {
+      "id": "sp-004",
+      "mechanic": "speed",
+      "category": "Traditions",
+      "difficulty": 2,
+      "prompt": "Which of Santa's reindeer has a name that comes from the German word for lightning?",
+      "answer": "Blitzen",
+      "choices": [
+        "Donner",
+        "Comet",
+        "Dasher"
+      ]
+    },
+    {
+      "id": "sp-005",
+      "mechanic": "speed",
+      "category": "Traditions",
+      "difficulty": 1,
+      "prompt": "Under which plant are people traditionally supposed to kiss at Christmas?",
+      "answer": "Mistletoe",
+      "choices": [
+        "Holly",
+        "Ivy",
+        "Poinsettia"
+      ]
+    },
+    {
+      "id": "sp-006",
+      "mechanic": "speed",
+      "category": "Christmas Music",
+      "difficulty": 2,
+      "prompt": "Which composer wrote the music for the ballet \"The Nutcracker\"?",
+      "answer": "Tchaikovsky",
+      "choices": [
+        "Mozart",
+        "Rachmaninoff",
+        "Stravinsky"
+      ]
+    },
+    {
+      "id": "sp-007",
+      "mechanic": "speed",
+      "category": "Around the World",
+      "difficulty": 2,
+      "prompt": "The poinsettia, now a Christmas favorite, is native to which country?",
+      "answer": "Mexico",
+      "choices": [
+        "Brazil",
+        "Spain",
+        "Peru"
+      ]
+    },
+    {
+      "id": "sp-008",
+      "mechanic": "speed",
+      "category": "Christmas Movies",
+      "difficulty": 2,
+      "prompt": "In \"Elf\", what does Buddy pour over his spaghetti at breakfast?",
+      "answer": "Maple syrup",
+      "choices": [
+        "Ketchup",
+        "Hot fudge",
+        "Eggnog"
+      ]
+    },
+    {
+      "id": "sp-009",
+      "mechanic": "speed",
+      "category": "Winter Science",
+      "difficulty": 2,
+      "prompt": "What color are the berries of European mistletoe?",
+      "answer": "White",
+      "choices": [
+        "Red",
+        "Green",
+        "Purple"
+      ]
+    },
+    {
+      "id": "sv-001",
+      "mechanic": "survey",
+      "category": "Traditions",
+      "difficulty": 1,
+      "prompt": "Name something people leave out for Santa",
+      "source": "PLACEHOLDER: shares are estimates, not a real poll",
+      "answers": [
+        {
+          "text": "Cookies",
+          "points": 41,
+          "accept": [
+            "biscuits"
+          ]
+        },
+        {
+          "text": "Milk",
+          "points": 28
+        },
+        {
+          "text": "Carrots",
+          "points": 12,
+          "accept": [
+            "carrot for reindeer",
+            "reindeer food"
+          ]
+        },
+        {
+          "text": "A letter",
+          "points": 7,
+          "accept": [
+            "note",
+            "letter to santa"
+          ]
+        },
+        {
+          "text": "Hot chocolate",
+          "points": 5,
+          "accept": [
+            "cocoa"
+          ]
+        },
+        {
+          "text": "Beer",
+          "points": 3,
+          "accept": [
+            "whisky",
+            "sherry",
+            "a drink"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sv-002",
+      "mechanic": "survey",
+      "category": "Holiday Food & Drink",
+      "difficulty": 1,
+      "prompt": "Name a food you'd find at Christmas dinner",
+      "source": "PLACEHOLDER: shares are estimates, not a real poll",
+      "answers": [
+        {
+          "text": "Turkey",
+          "points": 38
+        },
+        {
+          "text": "Ham",
+          "points": 22
+        },
+        {
+          "text": "Mashed potatoes",
+          "points": 13,
+          "accept": [
+            "potatoes"
+          ]
+        },
+        {
+          "text": "Stuffing",
+          "points": 10,
+          "accept": [
+            "dressing"
+          ]
+        },
+        {
+          "text": "Pie",
+          "points": 7,
+          "accept": [
+            "pumpkin pie",
+            "apple pie"
+          ]
+        },
+        {
+          "text": "Cranberry sauce",
+          "points": 5,
+          "accept": [
+            "cranberries"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sv-003",
+      "mechanic": "survey",
+      "category": "Traditions",
+      "difficulty": 1,
+      "prompt": "Name something you put on a Christmas tree",
+      "source": "PLACEHOLDER: shares are estimates, not a real poll",
+      "answers": [
+        {
+          "text": "Lights",
+          "points": 35,
+          "accept": [
+            "fairy lights",
+            "string lights"
+          ]
+        },
+        {
+          "text": "Ornaments",
+          "points": 30,
+          "accept": [
+            "baubles",
+            "balls"
+          ]
+        },
+        {
+          "text": "Star",
+          "points": 15,
+          "accept": [
+            "angel",
+            "tree topper"
+          ]
+        },
+        {
+          "text": "Tinsel",
+          "points": 10,
+          "accept": [
+            "garland"
+          ]
+        },
+        {
+          "text": "Candy canes",
+          "points": 5
+        },
+        {
+          "text": "Popcorn",
+          "points": 3,
+          "accept": [
+            "popcorn string"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sv-004",
+      "mechanic": "survey",
+      "category": "Traditions",
+      "difficulty": 2,
+      "prompt": "Name a gift that's easy to buy at the last minute",
+      "source": "PLACEHOLDER: shares are estimates, not a real poll",
+      "answers": [
+        {
+          "text": "Gift card",
+          "points": 40,
+          "accept": [
+            "gift cards",
+            "voucher"
+          ]
+        },
+        {
+          "text": "Socks",
+          "points": 16
+        },
+        {
+          "text": "Candle",
+          "points": 12,
+          "accept": [
+            "candles"
+          ]
+        },
+        {
+          "text": "Chocolate",
+          "points": 11,
+          "accept": [
+            "candy",
+            "sweets"
+          ]
+        },
+        {
+          "text": "Wine",
+          "points": 9,
+          "accept": [
+            "bottle of wine",
+            "alcohol"
+          ]
+        },
+        {
+          "text": "A book",
+          "points": 6,
+          "accept": [
+            "books"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sv-005",
+      "mechanic": "survey",
+      "category": "Holiday Food & Drink",
+      "difficulty": 2,
+      "prompt": "Name a drink people have at Christmas",
+      "source": "PLACEHOLDER: shares are estimates, not a real poll",
+      "answers": [
+        {
+          "text": "Eggnog",
+          "points": 34
+        },
+        {
+          "text": "Hot chocolate",
+          "points": 24,
+          "accept": [
+            "cocoa"
+          ]
+        },
+        {
+          "text": "Wine",
+          "points": 14,
+          "accept": [
+            "mulled wine"
+          ]
+        },
+        {
+          "text": "Cider",
+          "points": 10,
+          "accept": [
+            "apple cider"
+          ]
+        },
+        {
+          "text": "Champagne",
+          "points": 8,
+          "accept": [
+            "prosecco"
+          ]
+        },
+        {
+          "text": "Coffee",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "fn-001",
+      "mechanic": "final",
+      "category": "Christmas Music",
+      "difficulty": 2,
+      "prompt": "According to Guinness World Records, what is the best-selling single of all time?",
+      "answer": "White Christmas",
+      "accept": [
+        "white christmas bing crosby"
+      ],
+      "fact": "Bing Crosby's recording, with an estimated 50 million copies sold.",
+      "source": "https://www.guinnessworldrecords.com/world-records/best-selling-single"
+    }
+  ]
+}
