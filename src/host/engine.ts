@@ -1,8 +1,9 @@
 import { get, onDisconnect, onValue, ref, set, update, type Unsubscribe } from 'firebase/database';
 import { closestTiming, RANKED_TIMING } from '../lib/timing';
-import { DEFAULT_PLAN, freshCount, questionsForRound, TIMERS, topicOf } from '../lib/bank';
+import { DEFAULT_FINALE, DEFAULT_PLAN, freshCount, questionsForRound, TIMERS, topicOf } from '../lib/bank';
 import { loadHistory, saveHistory, type PlayHistory } from '../lib/history';
 import { db, ensureUser, serverNow } from '../lib/firebase';
+import { ClimbRound } from './climb';
 import {
   buzzOrder,
   maxWager,
@@ -19,6 +20,7 @@ import {
   TEAM_IDS,
   TEAM_STYLE,
   type Buzz,
+  type Finale,
   type GameState,
   type Mechanic,
   type Player,
@@ -44,6 +46,8 @@ export interface HostPrivate {
   speedAnswer: string | null;
   /** Final: host's right/wrong call per team, before confirming. */
   finalMarks: Partial<Record<TeamId, boolean>>;
+  /** Playtest: teams played by robots. */
+  bots?: TeamId[];
 }
 
 export const INITIAL_STATE: GameState = {
@@ -61,7 +65,15 @@ export const INITIAL_STATE: GameState = {
   typing: null,
   wrongPicks: null,
   finalCategory: null,
+  finale: DEFAULT_FINALE,
+  climb: null,
 };
+
+export interface HostOptions {
+  finale?: Finale;
+  /** Straight to Push Your Luck, with robots on any team nobody joined. */
+  playtest?: boolean;
+}
 
 const WAGER_SECONDS = 40;
 /** After the first buzz, wait this long so near-simultaneous buzzes on slow phones are ordered fairly. */
@@ -106,7 +118,12 @@ export class HostEngine {
   /** Live data the host reads for the current question. */
   answers: Partial<Record<TeamId, TeamAnswer>> = {};
   buzzes: Partial<Record<TeamId, Buzz>> = {};
+  /** When this TV first saw each team's answer locked. */
+  lockedAt: Partial<Record<TeamId, number>> = {};
   wagers: Partial<Record<TeamId, number>> = {};
+
+  readonly climb = new ClimbRound(this);
+  playtest = false;
 
   private subs: Unsubscribe[] = [];
   private qSubs: Unsubscribe[] = [];
@@ -123,7 +140,7 @@ export class HostEngine {
   // ---------- Lifecycle ----------
 
   /** Claims a fresh room code and sets up an empty lobby. */
-  static async create(pool: Question[]): Promise<HostEngine> {
+  static async create(pool: Question[], opts: HostOptions = {}): Promise<HostEngine> {
     const user = await ensureUser();
     for (let attempt = 0; attempt < 20; attempt++) {
       const code = roomCode();
@@ -134,7 +151,8 @@ export class HostEngine {
         continue; // taken by a live room
       }
       const e = new HostEngine(code, pool);
-      e.state = { ...INITIAL_STATE };
+      e.state = { ...INITIAL_STATE, finale: opts.finale ?? DEFAULT_FINALE };
+      e.playtest = !!opts.playtest;
       e.priv = emptyPrivate();
       await update(ref(db, `rooms/${code}`), {
         state: e.state,
@@ -151,7 +169,7 @@ export class HostEngine {
         wagers: null,
         choices: null,
       });
-      await e.setTeamCount(2);
+      await e.setTeamCount(e.playtest ? 4 : 2);
       e.attach();
       return e;
     }
@@ -159,16 +177,18 @@ export class HostEngine {
   }
 
   /** Reconnects to a room this browser is hosting (after a reload). */
-  static async resume(code: string, pool: Question[]): Promise<HostEngine | null> {
+  static async resume(code: string, pool: Question[], opts: HostOptions = {}): Promise<HostEngine | null> {
     const user = await ensureUser();
     const meta = await get(ref(db, `rooms/${code}/meta`));
     if (meta.val()?.hostUid !== user.uid) return null;
     const e = new HostEngine(code, pool);
     const [st, pv] = await Promise.all([get(ref(db, `rooms/${code}/state`)), get(ref(db, `rooms/${code}/host`))]);
+    e.playtest = !!opts.playtest;
     e.state = { ...INITIAL_STATE, ...(st.val() ?? {}) };
     e.priv = { ...emptyPrivate(), ...(pv.val() ?? {}) };
     e.attach();
     if (e.state.question) e.watchQuestion(e.state.question.key);
+    e.climb.resume();
     return e;
   }
 
@@ -180,6 +200,7 @@ export class HostEngine {
   dispose() {
     this.subs.forEach((u) => u());
     this.qSubs.forEach((u) => u());
+    this.climb.stop();
     if (this.tick) clearInterval(this.tick);
     if (this.settleTimer) clearTimeout(this.settleTimer);
     Object.values(this.captainTimers).forEach((h) => clearTimeout(h));
@@ -224,14 +245,16 @@ export class HostEngine {
     this.tick = setInterval(() => void this.onTick(), 250);
   }
 
-  private watchQuestion(key: string) {
+  watchQuestion(key: string) {
     this.qSubs.forEach((u) => u());
     this.answers = {};
     this.buzzes = {};
+    this.lockedAt = {};
     const r = (p: string) => ref(db, `rooms/${this.code}/${p}`);
     this.qSubs = [
       onValue(r(`answers/${key}`), (s) => {
         this.answers = s.val() ?? {};
+        for (const t of TEAM_IDS) if (this.answers[t]?.locked) this.lockedAt[t] ??= serverNow();
         this.emit();
         void this.maybeCloseEarly();
         const j = this.state.judging;
@@ -247,13 +270,13 @@ export class HostEngine {
 
   // ---------- Writes ----------
 
-  private async write(paths: Record<string, unknown>) {
+  async write(paths: Record<string, unknown>) {
     const full: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(paths)) full[`rooms/${this.code}/${k}`] = v === undefined ? null : v;
     await update(ref(db), full);
   }
 
-  private async setState(patch: Partial<GameState>, extra: Record<string, unknown> = {}) {
+  async setState(patch: Partial<GameState>, extra: Record<string, unknown> = {}) {
     if (patch.phase && patch.phase !== this.state.phase) patch = { phaseAt: serverNow(), ...patch };
     else if (patch.phase === 'question' && patch.question?.key !== this.state.question?.key) patch = { ...patch, phaseAt: serverNow() };
     this.state = { ...this.state, ...patch };
@@ -263,12 +286,12 @@ export class HostEngine {
     await this.write(paths);
   }
 
-  private async savePrivate() {
+  async savePrivate() {
     await set(ref(db, `rooms/${this.code}/host`), this.priv);
   }
 
   /** Runs one state transition at a time so double key presses can't skip steps. */
-  private async exclusive(fn: () => Promise<void>) {
+  async exclusive(fn: () => Promise<void>) {
     if (this.busy) return;
     this.busy = true;
     try {
@@ -439,6 +462,7 @@ export class HostEngine {
 
   canStart() {
     const ids = this.activeTeamIds();
+    if (this.playtest) return ids.length >= 2;
     return ids.length >= 2 && ids.every((t) => this.teams[t]!.captain);
   }
 
@@ -461,10 +485,10 @@ export class HostEngine {
     this.emit();
   }
 
-  private lastPlayed = (id: string) => this.history.seen[id] ?? 0;
+  lastPlayed = (id: string) => this.history.seen[id] ?? 0;
 
   /** Records a question as played the moment it's shown, so an abandoned game only burns what people saw. */
-  private markPlayed(id: string) {
+  markPlayed(id: string) {
     this.history = loadHistory(); // another tab may have played since
     this.history.seen[id] = Math.max(this.priv.game, 1);
     this.history.games = Math.max(this.history.games, this.priv.game);
@@ -482,6 +506,7 @@ export class HostEngine {
   }
 
   async start() {
+    if (this.playtest) return this.climb.startPlaytest();
     await this.exclusive(async () => {
       if (this.state.phase !== 'lobby' || !this.canStart()) return;
       const paths: Record<string, unknown> = {};
@@ -502,7 +527,7 @@ export class HostEngine {
     const plan = this.state.plan;
     let i = n;
     while (i <= plan.length && plan[i - 1].count <= 0) i++;
-    if (i > plan.length) return this.beginWager();
+    if (i > plan.length) return this.state.finale === 'climb' ? this.climb.begin() : this.beginWager();
     const r = plan[i - 1];
     const qs = questionsForRound(this.pool, r.mechanic, r.count, this.pickOptions());
     if (!qs.length) return this.beginRound(i + 1);
@@ -582,7 +607,9 @@ export class HostEngine {
   private async onTick() {
     const s = this.state;
     if (s.deadline == null || serverNow() < s.deadline) return;
-    if (s.phase === 'question' && s.judging) {
+    if (this.climb.active()) {
+      await this.climb.timeUp();
+    } else if (s.phase === 'question' && s.judging) {
       await this.resolveJudging(null); // the 5 seconds ran out: counts as wrong
     } else if (s.phase === 'question' && s.question?.mechanic === 'speed') {
       await this.exclusive(() => this.forceReveal());
@@ -600,8 +627,9 @@ export class HostEngine {
     const s = this.state;
     if (s.phase !== 'question' && s.phase !== 'final') return;
     if (s.question?.mechanic === 'speed') return;
-    const ids = this.activeTeamIds();
+    const ids = s.question?.stage === 'tie' ? (s.climb?.tie?.teams ?? []) : this.activeTeamIds();
     if (ids.length && ids.every((t) => this.answers[t]?.locked)) {
+      if (s.question?.stage && (s.deadline ?? 0) - serverNow() < 800) return;
       await this.setState({ deadline: serverNow() + 800 });
     }
   }
@@ -864,6 +892,7 @@ export class HostEngine {
   /** The host's "next" button: does the obvious next thing for the current phase. */
   async next() {
     const s = this.state;
+    if (this.climb.active()) return this.climb.next();
     if (s.phase === 'question') {
       if (s.question?.mechanic === 'speed' && !s.judging) await this.exclusive(() => this.forceReveal());
       else if (s.question?.mechanic !== 'speed') {
@@ -981,10 +1010,13 @@ export class HostEngine {
   /** Back to the lobby with the same players and teams, scores reset. */
   async playAgain() {
     await this.exclusive(async () => {
+      this.climb.stop();
+      const bots = this.priv.bots ?? [];
       this.priv = emptyPrivate();
       const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null };
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
-      await this.setState({ ...INITIAL_STATE, plan: this.state.plan }, paths);
+      for (const t of bots) Object.assign(paths, this.climb.removeBot(t));
+      await this.setState({ ...INITIAL_STATE, plan: this.state.plan, finale: this.state.finale }, paths);
     });
   }
 }

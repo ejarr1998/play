@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { MECHANIC_LABEL } from '../../lib/bank';
+import { finaleLabel, MECHANIC_LABEL } from '../../lib/bank';
 import { members } from '../../lib/room';
 import { sfx } from '../../lib/sfx';
 import type { TeamId } from '../../lib/types';
 import type { HostEngine } from '../engine';
 import { TvScene } from '../TvScene';
+import { PlaytestPanel } from './PlaytestPanel';
 import { MECHANIC_COLOR, Qr } from '../ui';
 
 export function Lobby({ engine }: { engine: HostEngine }) {
@@ -97,7 +98,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
               >
                 <TeamTitle engine={engine} t={t} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', minHeight: 0 }}>
-                  {n === 0 && <span style={{ fontSize: 14, color: 'rgba(247,243,234,.55)', padding: '6px 4px' }}>Waiting for players…</span>}
+                  {n === 0 && <span style={{ fontSize: 14, color: 'rgba(247,243,234,.55)', padding: '6px 4px' }}>{engine.playtest ? 'Robots play this team' : 'Waiting for players…'}</span>}
                   {list.map((p) => (
                     <div
                       key={p.uid}
@@ -137,6 +138,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
       </div>
 
       {/* Host settings */}
+      {engine.playtest ? <PlaytestPanel engine={engine} right={RIGHT} width={RIGHT_W} /> : (
       <div className="frost enter" style={{ position: 'absolute', right: RIGHT, bottom: 84, width: RIGHT_W, borderRadius: 20, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, animationDelay: '200ms' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.5, color: 'rgba(247,243,234,.7)', marginRight: 4 }}>TEAMS</span>
@@ -184,7 +186,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
             );
           })}
           <span style={{ fontSize: 13, color: 'rgba(247,243,234,.75)', marginLeft: 6, lineHeight: 1.35, whiteSpace: 'nowrap' }}>
-            + Final Wager
+            + {finaleLabel(engine.state.finale)}
             <br />
             {totalQs} questions · {minutes} min
           </span>
@@ -201,6 +203,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

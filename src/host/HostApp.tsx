@@ -17,13 +17,16 @@ import { RevealScreen } from './screens/RevealScreen';
 import { Standings } from './screens/Standings';
 import { Wager } from './screens/Wager';
 import { FinalQuestion, FinalReveal } from './screens/Final';
+import { ClimbScreen } from './screens/Climb';
 import { GameOver } from './screens/GameOver';
 
 const HOST_ROOM = 'play:hostRoom';
+const PLAYTEST_ROOM = 'play:climbRoom';
 
 /** Questions marked "cut" on the review page are left out of the game. */
 async function loadPlayablePool(): Promise<Question[]> {
-  const [bank] = await Promise.all([loadBank(), ensureUser()]);
+  const [main, climb] = await Promise.all([loadBank(), loadBank('/climb.json'), ensureUser()]);
+  const bank = [...main, ...climb];
   try {
     const review = (await get(ref(db, 'review'))).val() as Record<string, string> | null;
     if (review) return bank.filter((q) => review[q.id] !== 'cut');
@@ -33,7 +36,9 @@ async function loadPlayablePool(): Promise<Question[]> {
   return bank;
 }
 
-export default function HostApp() {
+/** `playtest` (the /climb page) goes straight to Push Your Luck, with robots on empty teams. */
+export default function HostApp({ playtest = false }: { playtest?: boolean }) {
+  const roomKey = playtest ? PLAYTEST_ROOM : HOST_ROOM;
   const [engine, setEngine] = useState<HostEngine | null>(null);
   const [pool, setPool] = useState<Question[] | null>(null);
   const [error, setError] = useState('');
@@ -48,9 +53,9 @@ export default function HostApp() {
         const p = await loadPlayablePool();
         if (!live) return;
         setPool(p);
-        const code = localStorage.getItem(HOST_ROOM);
+        const code = localStorage.getItem(roomKey);
         if (code) {
-          const e = await HostEngine.resume(code, p);
+          const e = await HostEngine.resume(code, p, { playtest });
           if (e && live && e.state.phase !== 'over') setEngine(e);
           else e?.dispose();
         }
@@ -63,7 +68,7 @@ export default function HostApp() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [playtest, roomKey]);
 
   useEffect(() => {
     if (!engine) return;
@@ -85,18 +90,18 @@ export default function HostApp() {
     unlockAudio();
     try {
       engine?.dispose();
-      const e = await HostEngine.create(pool);
-      localStorage.setItem(HOST_ROOM, e.code);
+      const e = await HostEngine.create(pool, { playtest, finale: playtest || new URLSearchParams(location.search).get('final') === 'climb' ? 'climb' : undefined });
+      localStorage.setItem(roomKey, e.code);
       setEngine(e);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  }, [pool, engine, unlockAudio]);
+  }, [pool, engine, unlockAudio, playtest, roomKey]);
 
   if (!engine) {
     return (
       <Stage>
-        <Splash ready={!!pool && !resuming} error={error} onStart={newGame} count={pool?.length ?? 0} />
+        <Splash ready={!!pool && !resuming} error={error} playtest={playtest} onStart={newGame} count={pool?.length ?? 0} />
       </Stage>
     );
   }
@@ -111,7 +116,7 @@ export default function HostApp() {
       screen = <Intro engine={engine} />;
       break;
     case 'question':
-      screen = <QuestionScreen engine={engine} />;
+      screen = s.climb ? <ClimbScreen engine={engine} /> : <QuestionScreen engine={engine} />;
       break;
     case 'reveal':
       screen = <RevealScreen engine={engine} />;
@@ -128,6 +133,12 @@ export default function HostApp() {
     case 'finalReveal':
       screen = <FinalReveal engine={engine} />;
       break;
+    case 'climbIntro':
+    case 'climbChoices':
+    case 'climbReveal':
+    case 'tieReveal':
+      screen = <ClimbScreen engine={engine} />;
+      break;
     case 'over':
       screen = <GameOver engine={engine} onNewGame={newGame} />;
       break;
@@ -141,7 +152,7 @@ export default function HostApp() {
     <Stage>
       {s.phase !== 'lobby' && (
         <>
-          <TvScene palette={sky} moon={false} />
+          <TvScene palette={sky} moon={false} treeX={engine.climb.active() ? 985 : undefined} />
           <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 40%, rgba(4,8,14,.5), rgba(4,8,14,.78))' }} />
         </>
       )}
@@ -153,12 +164,12 @@ export default function HostApp() {
   );
 }
 
-function Splash({ ready, error, onStart, count }: { ready: boolean; error: string; onStart: () => void; count: number }) {
+function Splash({ playtest, ready, error, onStart, count }: { playtest: boolean; ready: boolean; error: string; onStart: () => void; count: number }) {
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-      <span className="eyebrow">Christmas Trivia · 2026</span>
+      <span className="eyebrow">{playtest ? 'Playtest · the final round only' : 'Christmas Trivia · 2026'}</span>
       <h1 className="display" style={{ margin: 0, fontSize: 120, lineHeight: 1, color: 'var(--gold)' }}>
-        Operation Play
+        {playtest ? 'Push Your Luck' : 'Operation Play'}
       </h1>
       {error ? (
         <p style={{ color: 'var(--red)', fontSize: 20, maxWidth: 760, textAlign: 'center' }}>{error}</p>

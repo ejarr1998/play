@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { easeInOut, seg, useCue, useTimeline } from '../../lib/anim';
-import { MECHANIC_LABEL } from '../../lib/bank';
+import { finaleLabel, MECHANIC_LABEL } from '../../lib/bank';
 import { members } from '../../lib/room';
 import { sfx } from '../../lib/sfx';
 import type { TeamId } from '../../lib/types';
@@ -107,7 +107,7 @@ export function Standings({ engine }: { engine: HostEngine }) {
     <div style={{ position: 'absolute', inset: 0 }}>
       <div style={{ position: 'absolute', left: 56, top: 40, right: 56, display: 'flex', justifyContent: 'space-between' }}>
         <span className="eyebrow" style={{ fontSize: 15 }}>After round {s.round} of {s.plan.length}</span>
-        <span style={{ fontSize: 15, color: 'var(--muted)' }}>Next: {last ? 'Final Wager' : next ? MECHANIC_LABEL[next.mechanic] : ''}</span>
+        <span style={{ fontSize: 15, color: 'var(--muted)' }}>Next: {last ? finaleLabel(s.finale) : next ? MECHANIC_LABEL[next.mechanic] : ''}</span>
       </div>
       <h1 className="display" style={{ position: 'absolute', left: 56, top: 82, margin: 0, fontSize: 56, lineHeight: 1 }}>Standings</h1>
       <StandingsRace engine={engine} from={from} to={to} t={t} />

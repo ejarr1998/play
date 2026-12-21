@@ -138,6 +138,20 @@ describe('wagers and picks', () => {
   });
 });
 
+describe('push your luck uses the same rules as every other round', () => {
+  it('captain chooses in secret, teammates vote, and a locked choice stays', async () => {
+    await ok(update(ref(host.db, `rooms/${R}/state`), { phase: 'question', deadline: Date.now() + 60_000, judging: null, question: { key: 'climb2pick', mechanic: 'climb', stage: 'choose' } }));
+    const a = (d: typeof cap, t = 't0') => ref(d.db, `rooms/${R}/answers/climb2pick/${t}`);
+    await denied(set(a(mate), { value: 'climb', by: mate.uid, locked: true, at: 1 }));
+    await ok(set(ref(mate.db, `rooms/${R}/suggestions/climb2pick/t0/${mate.uid}`), { value: 'climb', name: 'Mate', at: serverTimestamp() }));
+    await ok(set(a(cap), { value: 'bank', by: cap.uid, locked: true, at: 1 }));
+    await denied(set(a(cap), { value: 'climb', by: cap.uid, locked: true, at: 2 }));
+    await denied(get(a(rival)));
+    await denied(get(ref(rival.db, `rooms/${R}/suggestions/climb2pick/t0`)));
+  });
+  it('the TV can answer for a robot team', () => ok(set(ref(host.db, `rooms/${R}/answers/climb2pick/t1`), { value: 'climb', by: 'bot-t1', locked: true, at: 1 })));
+});
+
 describe('phone remote', () => {
   const cmd = (by: string, c = 'next') => ({ cmd: c, by, at: serverTimestamp() });
   it('pairs only with the key the TV holds, which nobody else can read', async () => {

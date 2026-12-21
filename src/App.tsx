@@ -13,6 +13,7 @@ export default function App() {
       <Suspense fallback={null}>
         <Routes>
           <Route path="/host" element={<HostApp />} />
+          <Route path="/climb" element={<HostApp playtest />} />
           <Route path="/review" element={<ReviewApp />} />
           <Route path="/remote" element={<RemoteApp />} />
           <Route path="*" element={<PlayerApp />} />

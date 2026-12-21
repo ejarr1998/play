@@ -85,3 +85,13 @@ To deploy by hand instead: `npx firebase login`, then `npm run deploy`.
 - Fair buzzing: each phone stamps its press in server time, corrected for its clock offset, and the engine orders buzzes by press time (capped at 1 second of latency credit).
 - All animations are timed from the server time each phase began, so the TV and every phone hit the big moments together. Sounds are synthesized in the browser (no audio files).
 - Questions live in `public/questions.json`. `npm test` validates every question.
+
+## Push Your Luck (final round, in playtest)
+
+Open `/climb` on the TV to play only this round. Robots take any team nobody joins. Rules and point
+values are in `src/lib/climb.ts`, the round itself in `src/host/climb.ts`, and the questions in
+`public/climb.json` (the ones marked `reserve` are kept out of playtests). It uses the same database
+paths and rules as every other round. `/host?final=climb` plays a whole game that ends with it. To make
+it the real final, set `DEFAULT_FINALE` to `'climb'` in `src/lib/bank.ts`.
+
+End-to-end check: `node tests/e2e/climb.cjs` with the emulators running.
