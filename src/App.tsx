@@ -5,6 +5,7 @@ import PlayerApp from './player/PlayerApp';
 // Phones load only the player bundle; the TV and review page load their own.
 const HostApp = lazy(() => import('./host/HostApp'));
 const ReviewApp = lazy(() => import('./review/ReviewApp'));
+const RemoteApp = lazy(() => import('./remote/RemoteApp'));
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Routes>
           <Route path="/host" element={<HostApp />} />
           <Route path="/review" element={<ReviewApp />} />
+          <Route path="/remote" element={<RemoteApp />} />
           <Route path="*" element={<PlayerApp />} />
         </Routes>
       </Suspense>

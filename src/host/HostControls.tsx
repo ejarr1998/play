@@ -1,32 +1,10 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { sfx } from '../lib/sfx';
 import { TEAM_IDS } from '../lib/types';
+import { advance, nextLabel } from './actions';
+import { RemoteOverlay } from './RemoteOverlay';
+import { useRemoteHost } from './remoteHost';
 import type { HostEngine } from './engine';
-
-/** What Space / → does right now, in words for the control bar. */
-function nextLabel(e: HostEngine) {
-  const s = e.state;
-  switch (s.phase) {
-    case 'lobby':
-      return e.canStart() ? 'Start game' : null;
-    case 'intro':
-      return 'First question';
-    case 'question':
-      return s.judging ? null : s.question?.mechanic === 'speed' ? 'Skip question' : 'Close answers';
-    case 'reveal':
-      return s.reveal?.board?.some((b) => !b.shown) ? 'Flip next answer' : 'Next';
-    case 'standings':
-      return s.round >= s.plan.length ? 'Final Wager' : 'Next round';
-    case 'wager':
-      return 'Show the final question';
-    case 'final':
-      return 'Close answers';
-    case 'finalReveal':
-      return 'Confirm scores';
-    default:
-      return null;
-  }
-}
 
 export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnlock: () => void }) {
   const [visible, setVisible] = useState(true);
@@ -34,6 +12,18 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
   const audioOn = useSyncExternalStore(sfx.subscribe, () => sfx.ready);
   const muted = useSyncExternalStore(sfx.subscribe, () => sfx.muted);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const remote = useRemoteHost(engine);
+  const [pairing, setPairing] = useState(false);
+  const { openPairing, closePairing } = remote;
+  const openRemote = useCallback(() => {
+    setPairing(true);
+    void openPairing();
+  }, [openPairing]);
+  const closeRemote = useCallback(() => {
+    setPairing(false);
+    closePairing();
+  }, [closePairing]);
+  const remoteNames = remote.remotes.map((u) => engine.players[u]?.name ?? 'a phone');
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const poke = useCallback(() => {
@@ -42,12 +32,7 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
     hideTimer.current = setTimeout(() => setVisible(false), 3500);
   }, []);
 
-  const next = useCallback(() => {
-    const s = engine.state;
-    if (s.phase === 'lobby') void engine.start();
-    else if (s.phase === 'finalReveal') void engine.confirmFinal();
-    else void engine.next();
-  }, [engine]);
+  const next = useCallback(() => advance(engine), [engine]);
 
   const toggleMute = useCallback(() => {
     sfx.unlock();
@@ -72,6 +57,7 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
         next();
       } else if (k === 'm') toggleMute();
       else if (k === 'f') fullscreen();
+      else if (k === 'r') openRemote();
       else if (s.phase === 'question' && s.judging && (k === 'c' || k === 'w')) void engine.judge(k === 'c');
       else if (s.phase === 'finalReveal' && /^[1-4]$/.test(k)) {
         const t = TEAM_IDS[Number(k) - 1];
@@ -80,7 +66,7 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [engine, next, toggleMute, fullscreen, audioOn, onUnlock]);
+  }, [engine, next, toggleMute, fullscreen, openRemote, audioOn, onUnlock]);
 
   useEffect(() => {
     poke();
@@ -93,10 +79,21 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
   }, [poke]);
 
   const label = nextLabel(engine);
-  const show = visible || !audioOn || confirmEnd;
+  const show = visible || !audioOn || confirmEnd || pairing;
 
   return (
     <>
+      {pairing && (
+        <RemoteOverlay
+          link={remote.link}
+          justPaired={!!remote.justPaired}
+          count={remote.remotes.length}
+          names={remoteNames}
+          onClose={closeRemote}
+          onDisconnect={() => void remote.disconnectAll()}
+          onNewLink={() => void remote.openPairing()}
+        />
+      )}
       {audioOn && muted && (
         <span style={{ position: 'absolute', top: 16, right: 16, zIndex: 100, fontSize: 13, fontWeight: 700, color: 'var(--bg)', background: 'var(--gold)', borderRadius: 8, padding: '6px 10px' }}>
           Muted · press M
@@ -122,11 +119,15 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
       >
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--faint)', fontSize: 13 }}>
           <span className="num" style={{ color: 'var(--muted)', fontWeight: 700, letterSpacing: 2 }}>{engine.code}</span>
-          <span>· Space next · M mute · F full screen{engine.state.judging ? ' · C/W override' : ''}</span>
+          <span>· Space next · M mute · F full screen · R phone remote{engine.state.judging ? ' · C/W override' : ''}</span>
+          {remote.remotes.length > 0 && <span style={{ color: 'var(--mint)' }}>· Remote connected</span>}
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn btn-ghost" style={{ minHeight: 40, height: 40, fontSize: 14 }} onClick={toggleMute} aria-pressed={muted}>
             {muted ? 'Unmute (M)' : 'Mute (M)'}
+          </button>
+          <button className="btn btn-ghost" style={{ minHeight: 40, height: 40, fontSize: 14 }} onClick={openRemote}>
+            Phone remote
           </button>
           <button className="btn btn-ghost" style={{ minHeight: 40, height: 40, fontSize: 14 }} onClick={fullscreen}>
             Full screen

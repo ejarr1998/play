@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { get, ref } from 'firebase/database';
 import { db, ensureUser } from '../lib/firebase';
 import { keepAwake } from '../lib/device';
-import { teamOf, useRoom } from '../lib/room';
+import { teamOf, useRoom, useRoomValue } from '../lib/room';
+import { RemotePanel } from '../remote/RemotePanel';
 import { cleanCode, join, savedName, savedRoom } from './api';
 import { JoinForm } from './JoinForm';
 import { GameView } from './GameView';
@@ -78,8 +79,41 @@ function InGame({ code, uid, onLeave }: { code: string; uid: string; onLeave: ()
     else if (seen && room.loaded) onLeave();
   }, [me, seen, room.loaded, onLeave]);
 
+  // The host can run the TV from this phone too (paired from the TV's Phone remote QR).
+  const isRemote = useRoomValue<string>(code, `remotes/${uid}`) != null;
+  const [sheet, setSheet] = useState(false);
+
   if (!room.loaded || !room.state) return <Splash />;
-  return <GameView code={code} uid={uid} room={room} team={team} />;
+  const hostButton = isRemote ? (
+    <button
+      onClick={() => setSheet(true)}
+      style={{ height: 32, padding: '0 12px', borderRadius: 999, border: 0, background: 'var(--gold)', color: 'var(--bg)', fontSize: 13, fontWeight: 800, letterSpacing: 1 }}
+    >
+      HOST
+    </button>
+  ) : undefined;
+  return (
+    <>
+      <GameView code={code} uid={uid} room={room} team={team} hostButton={hostButton} />
+      {sheet && isRemote && (
+        <div role="dialog" aria-label="Host remote" onClick={() => setSheet(false)} style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'flex-end' }}>
+          <div
+            className="enter"
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: 520, margin: '0 auto', maxHeight: '92dvh', overflowY: 'auto', background: 'var(--bg)', borderRadius: '24px 24px 0 0', borderTop: '3px solid var(--gold)', padding: '16px 20px calc(20px + env(safe-area-inset-bottom))' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.24em', color: 'var(--gold)' }}>HOST REMOTE</span>
+              <button onClick={() => setSheet(false)} style={{ minHeight: 44, padding: '0 4px', border: 0, background: 'none', fontWeight: 700 }}>
+                Back to my game
+              </button>
+            </div>
+            <RemotePanel code={code} uid={uid} room={room} />
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 
 function Splash() {

@@ -33,8 +33,13 @@ The host can change how many questions each round has in the lobby.
 | F | Fullscreen |
 | C / W | Speed Round override: mark the picking team correct / wrong |
 | 1 to 4 | Final reveal: flip a team's right/wrong call (for a fair alternate answer) |
+| R | Phone remote: shows a one-time QR to run the game from your phone |
 
 Move the mouse to show the control bar (End game, mute, fullscreen). If the TV's browser reloads or crashes, open `/host` again on the same laptop and it picks up where it was. Phones that lock or reload rejoin as the same player.
+
+### Phone remote
+
+Press R (or Phone remote in the control bar) and scan the QR with your own phone. That phone gets Next, mute, end game, the lobby team controls, the Speed Round override and the final-answer marks. The QR works once: when a phone pairs, the TV changes its secret key, so anyone else who scans the same code is refused. The database rules only accept commands from paired phones. The host can also join as a player from the same phone; a gold HOST button then opens the remote over their game. The remote never shows anything the TV isn't already showing. Disconnect from the same TV card. The TV still needs one click for sound after it loads (a browser rule).
 
 ## Running it
 

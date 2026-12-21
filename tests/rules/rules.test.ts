@@ -1,7 +1,7 @@
 // Runs against the Firebase emulators: npm run test:rules
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInAnonymously } from 'firebase/auth';
-import { connectDatabaseEmulator, get, getDatabase, ref, serverTimestamp, set, update, type Database } from 'firebase/database';
+import { connectDatabaseEmulator, get, getDatabase, push, ref, serverTimestamp, set, update, type Database } from 'firebase/database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const NS = 'play-f6b40-default-rtdb';
@@ -135,5 +135,34 @@ describe('wagers and picks', () => {
     await ok(get(ref(mate.db, `rooms/${R}/choices/q1/t0`)));
     await denied(get(ref(rival.db, `rooms/${R}/choices/q1/t0`)));
     await denied(set(ref(cap.db, `rooms/${R}/choices/q1/t0`), ['x']));
+  });
+});
+
+describe('phone remote', () => {
+  const cmd = (by: string, c = 'next') => ({ cmd: c, by, at: serverTimestamp() });
+  it('pairs only with the key the TV holds, which nobody else can read', async () => {
+    await ok(set(ref(host.db, `rooms/${R}/remoteKey`), 'K1'));
+    await denied(get(ref(mate.db, `rooms/${R}/remoteKey`)));
+    await denied(set(ref(mate.db, `rooms/${R}/remotes/${mate.uid}`), 'guess'));
+    await denied(set(ref(mate.db, `rooms/${R}/remotes/${rival.uid}`), 'K1'));
+    await ok(set(ref(mate.db, `rooms/${R}/remotes/${mate.uid}`), 'K1'));
+    await ok(get(ref(mate.db, `rooms/${R}/remotes/${mate.uid}`)));
+    await denied(get(ref(mate.db, `rooms/${R}/remotes`)));
+  });
+  it('only a paired phone sends commands, stamped by the server', async () => {
+    await ok(push(ref(mate.db, `rooms/${R}/remoteCmds`), cmd(mate.uid)));
+    await denied(push(ref(rival.db, `rooms/${R}/remoteCmds`), cmd(rival.uid)));
+    await denied(push(ref(mate.db, `rooms/${R}/remoteCmds`), { cmd: 'next', by: mate.uid, at: 1 }));
+    await denied(push(ref(mate.db, `rooms/${R}/remoteCmds`), cmd(mate.uid, 'hack')));
+    await denied(get(ref(mate.db, `rooms/${R}/remoteCmds`)));
+  });
+  it('a used key is retired: a second phone is refused, the first keeps working', async () => {
+    await ok(update(ref(host.db, `rooms/${R}`), { remoteKey: 'K2', [`remotes/${mate.uid}`]: 'K2' }));
+    await denied(set(ref(rival.db, `rooms/${R}/remotes/${rival.uid}`), 'K1'));
+    await ok(push(ref(mate.db, `rooms/${R}/remoteCmds`), cmd(mate.uid)));
+  });
+  it('disconnecting revokes the phone', async () => {
+    await ok(update(ref(host.db, `rooms/${R}`), { remoteKey: 'K3', remotes: null }));
+    await denied(push(ref(mate.db, `rooms/${R}/remoteCmds`), cmd(mate.uid)));
   });
 });

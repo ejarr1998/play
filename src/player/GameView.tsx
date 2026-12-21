@@ -21,7 +21,7 @@ export interface Ctx {
   captainName: string;
 }
 
-export function GameView({ code, uid, room, team }: { code: string; uid: string; room: RoomData; team: TeamId | null }) {
+export function GameView({ code, uid, room, team, hostButton }: { code: string; uid: string; room: RoomData; team: TeamId | null; hostButton?: ReactNode }) {
   const s = room.state!;
   if (!team || !room.teams[team]) {
     return (
@@ -29,6 +29,7 @@ export function GameView({ code, uid, room, team }: { code: string; uid: string;
         <Center>
           <span className="display" style={{ fontSize: 28 }}>You're in</span>
           <span style={{ color: 'var(--muted)' }}>The host is putting you on a team…</span>
+          {hostButton}
         </Center>
       </Shell>
     );
@@ -42,7 +43,19 @@ export function GameView({ code, uid, room, team }: { code: string; uid: string;
   };
 
   // The lobby is a full-screen illustrated scene, outside the usual frame.
-  if (s.phase === 'lobby') return <LobbyScene ctx={ctx} fullscreenButton={<FullscreenButton light />} />;
+  if (s.phase === 'lobby') {
+    return (
+      <LobbyScene
+        ctx={ctx}
+        fullscreenButton={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {hostButton}
+            <FullscreenButton light />
+          </span>
+        }
+      />
+    );
+  }
 
   let body: ReactNode;
   switch (s.phase) {
@@ -86,7 +99,7 @@ export function GameView({ code, uid, room, team }: { code: string; uid: string;
 
   return (
     <Shell color={t.color}>
-      <TeamBar ctx={ctx} />
+      <TeamBar ctx={ctx} hostButton={hostButton} />
       <Deadline
         deadline={(s.phase === 'question' && s.question?.mechanic !== 'speed') || s.phase === 'final' || s.phase === 'wager' ? s.deadline : null}
         total={s.phase === 'wager' ? 40_000 : TIMERS[s.question?.mechanic ?? 'closest'] * 1000}
@@ -116,7 +129,7 @@ export function Center({ children }: { children: ReactNode }) {
   );
 }
 
-function TeamBar({ ctx }: { ctx: Ctx }) {
+function TeamBar({ ctx, hostButton }: { ctx: Ctx; hostButton?: ReactNode }) {
   const { team } = ctx;
   return (
     <div style={{ padding: '14px 20px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
@@ -127,6 +140,7 @@ function TeamBar({ ctx }: { ctx: Ctx }) {
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {hostButton}
         <span className="num" style={{ fontSize: 15, fontWeight: 700 }}>{(team.score ?? 0).toLocaleString('en-US')}</span>
         <FullscreenButton />
       </div>

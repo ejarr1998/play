@@ -86,6 +86,26 @@
             }
           }
         },
+        "remoteKey": {
+          ".read": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid"
+        },
+        "remotes": {
+          ".read": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid",
+          "$uid": {
+            ".read": "$uid === auth.uid",
+            ".write": "$uid === auth.uid && (!newData.exists() || root.child('rooms/'+$code+'/remoteKey').exists() && newData.val() === root.child('rooms/'+$code+'/remoteKey').val())"
+          }
+        },
+        "remoteView": {
+          ".read": "auth != null"
+        },
+        "remoteCmds": {
+          ".read": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid",
+          "$id": {
+            ".write": "!data.exists() && newData.exists() && root.child('rooms/'+$code+'/remoteKey').exists() && root.child('rooms/'+$code+'/remotes/'+auth.uid).val() === root.child('rooms/'+$code+'/remoteKey').val()",
+            ".validate": "newData.hasChildren(['cmd','by','at']) && newData.child('cmd').isString() && newData.child('cmd').val().matches(/^(next|mute|unmute|right|wrong|mark|end|teams|shuffle)$/) && (newData.child('by').val() === auth.uid || root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid) && (newData.child('at').val() === now || root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid) && (!newData.child('arg').exists() || newData.child('arg').isString() && newData.child('arg').val().length <= 4)"
+          }
+        },
         "wagers": {
           ".read": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid",
           "$t": {
