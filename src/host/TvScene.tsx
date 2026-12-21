@@ -5,9 +5,10 @@ import { Snow } from '../player/TeamScene';
 /**
  * The TV's night panorama on the 1280x720 stage: sky, moon, mountains, a snowy village, the big
  * lit tree, a snowbank with framing pines, and falling snow. `treeX` moves the tree (and the
- * moon above it) so a screen can keep its own columns clear. `palette` picks the sky.
+ * moon above it) so a screen can keep its own columns clear. `palette` picks the sky; `moon`
+ * off keeps the top of the screen clear for question text.
  */
-export function TvScene({ palette = 'tinsel', treeX = 640 }: { palette?: SceneKey; treeX?: number }) {
+export function TvScene({ palette = 'tinsel', treeX = 640, moon = true }: { palette?: SceneKey; treeX?: number; moon?: boolean }) {
   const c = PALETTES[palette];
   const id = useId().replace(/:/g, '');
   const g = useMemo(() => geometry(treeX), [treeX]);
@@ -31,8 +32,8 @@ export function TvScene({ palette = 'tinsel', treeX = 640 }: { palette?: SceneKe
         <rect width="1280" height="720" fill={`url(#${id}sky)`} />
         <path d={g.stars} fill="#fff" opacity=".7" />
         <path className="sc-twinkle" d={g.stars2} fill="#fff" />
-        <circle cx={g.moonX} cy="92" r="78" fill={c.moon} opacity=".3" filter={`url(#${id}m)`} />
-        <circle cx={g.moonX} cy="92" r="40" fill={c.moon} />
+        {moon && <circle cx={g.moonX} cy="92" r="78" fill={c.moon} opacity=".3" filter={`url(#${id}m)`} />}
+        {moon && <circle cx={g.moonX} cy="92" r="40" fill={c.moon} />}
         <path d="M0 420 L90 360 L180 400 L300 300 L420 390 L520 330 L640 400 L760 320 L880 380 L1000 290 L1120 370 L1200 330 L1280 370 L1280 720 L0 720Z" fill={c.far} />
         <path d="M300 300 L274 330 L290 325 L300 336 L312 324 L326 330Z M760 320 L738 346 L752 342 L762 350 L772 341 L784 346Z M1000 290 L974 322 L990 316 L1001 328 L1013 316 L1028 322Z" fill="#E8EEF5" opacity=".7" />
         <path d="M0 470 Q200 420 420 455 T860 445 T1280 440 L1280 720 L0 720Z" fill={c.mid} />

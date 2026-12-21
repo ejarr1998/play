@@ -64,10 +64,12 @@ export function RevealPhone({ ctx }: { ctx: Ctx }) {
   return (
     <div
       style={{
-        flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center',
-        background: `color-mix(in srgb, ${color} ${strength}%, var(--bg))`, transform: `translateX(${shake}px)`, color: ink,
+        position: 'relative', overflow: 'hidden', flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center',
+        margin: '6px 12px 14px', borderRadius: 24,
+        background: `color-mix(in srgb, ${color} ${strength}%, transparent)`, transform: `translateX(${shake}px)`, color: ink,
       }}
     >
+      {m?.mood === 'win' && !reduced && now - m.at < 2200 && <Confetti key={`${start}-${idx}`} />}
       {!m ? (
         <>
           <span className="eyebrow">Eyes on the TV</span>
@@ -86,6 +88,27 @@ export function RevealPhone({ ctx }: { ctx: Ctx }) {
         </>
       )}
     </div>
+  );
+}
+
+const CONFETTI = ['#F0B941', '#FFF3C9', '#E5566A', '#8EDDB0', '#7CC4F0'];
+
+/** A one-shot burst of confetti from the middle of the card. */
+function Confetti() {
+  return (
+    <span aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      {Array.from({ length: 44 }, (_, i) => {
+        const a = ((i * 137.5) % 360) * (Math.PI / 180);
+        const d = 90 + ((i * 53) % 150);
+        return (
+          <span
+            key={i}
+            className="cf"
+            style={{ background: CONFETTI[i % 5], ['--dx' as string]: `${Math.round(Math.cos(a) * d)}px`, ['--dy' as string]: `${Math.round(Math.sin(a) * d * 0.8 + 60)}px`, animationDelay: `${(i % 7) * 0.03}s` }}
+          />
+        );
+      })}
+    </span>
   );
 }
 

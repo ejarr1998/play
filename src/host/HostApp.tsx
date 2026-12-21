@@ -6,6 +6,9 @@ import { sfx } from '../lib/sfx';
 import type { Question } from '../lib/types';
 import { HostEngine } from './engine';
 import { Stage } from './Stage';
+import { TvScene } from './TvScene';
+import { SCENE_OF } from '../lib/scenery';
+import { standings } from '../lib/room';
 import { HostControls } from './HostControls';
 import { Lobby } from './screens/Lobby';
 import { Intro } from './screens/Intro';
@@ -130,9 +133,19 @@ export default function HostApp() {
       break;
   }
 
+  // In-game, every screen sits on the night village, dimmed so text reads. The standings and the
+  // winner's screen turn the sky to the leading team's colors.
+  const leader = standings(engine.teams)[0]?.team;
+  const sky = (s.phase === 'standings' || s.phase === 'over') && leader ? SCENE_OF[leader] : 'tinsel';
   return (
     <Stage>
-      <div key={s.phase + (s.question?.key ?? '')} style={{ position: 'absolute', inset: 0 }}>
+      {s.phase !== 'lobby' && (
+        <>
+          <TvScene palette={sky} moon={false} />
+          <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 40%, rgba(4,8,14,.5), rgba(4,8,14,.78))' }} />
+        </>
+      )}
+      <div key={s.phase + (s.question?.key ?? '')} className={s.phase !== 'lobby' ? 'tv-frost' : undefined} style={{ position: 'absolute', inset: 0 }}>
         {screen}
       </div>
       <HostControls engine={engine} onUnlock={unlockAudio} />

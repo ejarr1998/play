@@ -95,3 +95,28 @@ button:disabled { cursor: default; opacity: 0.5; }
 .roster-row .roster-act { opacity: 0; transition: opacity 0.15s; }
 .roster-row:hover .roster-act, .roster-row .roster-act:focus-within { opacity: 1; }
 @media (hover: none) { .roster-row .roster-act { opacity: 1; } }
+
+/* TV in-game: panels become dark glass over the night scene. */
+.tv-frost {
+  --panel: rgba(8, 14, 24, 0.74);
+  --panel-2: rgba(22, 32, 48, 0.82);
+  --line: rgba(255, 255, 255, 0.16);
+  --line-soft: rgba(255, 255, 255, 0.1);
+}
+
+/* Phone in-game: the same glass panels on the team's night-colored sheet, and snow that falls
+   across the short scene band instead of a whole screen. */
+.phone-frost {
+  --panel: rgba(255, 255, 255, 0.07);
+  --panel-2: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.18);
+  --line-soft: rgba(255, 255, 255, 0.1);
+}
+@keyframes sc-fall-band { from { transform: translate(0, -20px); } to { transform: translate(20px, 200px); } }
+.scene-band .sc-flake { animation-name: sc-fall-band; }
+
+/* Phone in-game moments: the wax seal stamp and the win confetti. */
+@keyframes seal-stamp { 0% { transform: scale(2.2) rotate(-16deg); opacity: 0; } 60% { transform: scale(0.94) rotate(-8deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); } }
+.seal { transform: rotate(-8deg); animation: seal-stamp 0.5s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes cf-burst { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
+.cf { position: absolute; left: 50%; top: 40%; width: 8px; height: 12px; border-radius: 2px; animation: cf-burst 1.6s cubic-bezier(.1,.7,.3,1) forwards; }

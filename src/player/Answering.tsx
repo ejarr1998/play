@@ -142,12 +142,12 @@ function CaptainView({ ctx, q, answer, suggestions }: { ctx: Ctx; q: PublicQuest
 
   if (locked) {
     return (
-      <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, textAlign: 'center' }}>
-        <span className="eyebrow">Locked in</span>
-        <span className="display pop" style={{ fontSize: q.mechanic === 'closest' ? 56 : 26, lineHeight: 1.15, color: ctx.team.color }}>
-          {describe(q, answer!.value)}
-        </span>
-        <span style={{ color: 'var(--muted)' }}>Eyes on the TV</span>
+      <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, textAlign: 'center', padding: '0 20px' }}>
+        <WaxSeal text={q.mechanic === 'closest' || q.mechanic === 'final' ? describe(q, answer!.value) : null} />
+        {q.mechanic !== 'closest' && q.mechanic !== 'final' && (
+          <span className="display" style={{ fontSize: 22, lineHeight: 1.25, color: ctx.team.color }}>{describe(q, answer!.value)}</span>
+        )}
+        <span className="display" style={{ fontSize: 22 }}>Sealed. Eyes on the TV.</span>
       </div>
     );
   }
@@ -405,3 +405,25 @@ function RankList({ q, order, onChange, color }: { q: PublicQuestion; order: str
 }
 
 const arrowBtn = { width: 44, height: 44, borderRadius: 10, border: 0, background: 'var(--panel-2)', display: 'grid', placeItems: 'center', color: 'var(--text)' } as const;
+
+/** The "locked in" stamp: a red wax seal pressed onto the sheet. */
+function WaxSeal({ text }: { text: string | null }) {
+  const long = (text?.length ?? 0) > 7;
+  return (
+    <div
+      className="seal"
+      style={{
+        width: 156, height: 156, borderRadius: '50%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+        background: 'radial-gradient(circle at 40% 35%, #E85A62, #9E1622 75%)',
+        boxShadow: '0 6px 20px rgba(0,0,0,.5), inset 0 0 0 8px rgba(0,0,0,.12), inset 0 0 0 11px rgba(255,255,255,.06)',
+      }}
+    >
+      <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.2em', color: '#FFD9DC' }}>LOCKED</span>
+      {text ? (
+        <span className="display num" style={{ fontSize: long ? 22 : 36, lineHeight: 1.05, color: '#FFF4F4', maxWidth: 124, overflowWrap: 'anywhere' }}>{text}</span>
+      ) : (
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFF4F4" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      )}
+    </div>
+  );
+}

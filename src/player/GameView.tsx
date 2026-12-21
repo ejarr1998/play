@@ -9,6 +9,8 @@ import { LobbyScene } from './LobbyScene';
 import { SpeedPhone } from './SpeedPhone';
 import { RevealPhone } from './RevealPhone';
 import { WagerPhone } from './WagerPhone';
+import { TeamScene } from './TeamScene';
+import { PALETTES, SCENE_OF } from '../lib/scenery';
 
 export interface Ctx {
   code: string;
@@ -97,18 +99,34 @@ export function GameView({ code, uid, room, team, hostButton }: { code: string; 
       break;
   }
 
+  // In-game: the team's own night scene as a band across the top, the game on a dark sheet
+  // that slides up over it.
+  const scene = SCENE_OF[team];
+  const pal = PALETTES[scene];
+  const sheet = `color-mix(in srgb, ${pal.skyTop} 62%, #04070c)`;
   return (
-    <Shell color={t.color}>
-      <TeamBar ctx={ctx} hostButton={hostButton} />
-      <Deadline
-        deadline={(s.phase === 'question' && s.question?.mechanic !== 'speed') || s.phase === 'final' || s.phase === 'wager' ? s.deadline : null}
-        total={s.phase === 'wager' ? 40_000 : TIMERS[s.question?.mechanic ?? 'closest'] * 1000}
-        color={t.color}
-      />
-      <div key={s.phase + (s.question?.key ?? '')} className="enter" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-        {body}
+    <div className="phone-frost" style={{ minHeight: '100%', display: 'flex', flexDirection: 'column', maxWidth: 520, margin: '0 auto', background: sheet }}>
+      <div className="scene-band" style={{ position: 'relative', height: 168, flexShrink: 0, overflow: 'hidden' }}>
+        <TeamScene scene={scene} />
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(4,8,16,.78) 0%, rgba(4,8,16,.3) 50%, rgba(4,8,16,0) 100%)' }} />
+        <TeamBar ctx={ctx} hostButton={hostButton} accent={pal.accent} glow={pal.glow} />
       </div>
-    </Shell>
+      <div
+        style={{
+          position: 'relative', zIndex: 1, marginTop: -26, flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 14,
+          background: sheet, borderRadius: '24px 24px 0 0', borderTop: '1px solid rgba(255,255,255,.12)', boxShadow: '0 -10px 30px rgba(0,0,0,.4)',
+        }}
+      >
+        <Deadline
+          deadline={(s.phase === 'question' && s.question?.mechanic !== 'speed') || s.phase === 'final' || s.phase === 'wager' ? s.deadline : null}
+          total={s.phase === 'wager' ? 40_000 : TIMERS[s.question?.mechanic ?? 'closest'] * 1000}
+          color={pal.accent}
+        />
+        <div key={s.phase + (s.question?.key ?? '')} className="enter" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          {body}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -129,20 +147,29 @@ export function Center({ children }: { children: ReactNode }) {
   );
 }
 
-function TeamBar({ ctx, hostButton }: { ctx: Ctx; hostButton?: ReactNode }) {
+function TeamBar({ ctx, hostButton, accent, glow }: { ctx: Ctx; hostButton?: ReactNode; accent: string; glow: string }) {
   const { team } = ctx;
+  const rows = standings(ctx.room.teams);
+  const mine = rows.find((r) => r.team === ctx.teamId);
+  const ord = (n: number) => (n === 1 ? '1ST' : n === 2 ? '2ND' : n === 3 ? '3RD' : `${n}TH`);
+  const tied = mine && rows.filter((r) => r.rank === mine.rank).length > 1;
   return (
-    <div style={{ padding: '14px 20px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        <span style={{ fontWeight: 700, fontSize: 16, color: team.color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Team {team.name}</span>
-        {ctx.captain && (
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: 'var(--bg)', background: team.color, borderRadius: 6, padding: '3px 7px' }}>CAPTAIN</span>
-        )}
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 0, padding: '12px 16px 0 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+        <span className="display" style={{ fontSize: 26, lineHeight: 1, color: accent, textShadow: `0 0 18px ${glow}, 0 2px 0 rgba(0,0,0,.35)`, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textTransform: 'uppercase' }}>
+          {team.name}
+        </span>
+        <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(247,243,234,.88)', textShadow: '0 1px 4px rgba(0,0,0,.6)' }}>
+          {ctx.myName} · {ctx.captain ? 'captain' : 'teammate'}
+        </span>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         {hostButton}
-        <span className="num" style={{ fontSize: 15, fontWeight: 700 }}>{(team.score ?? 0).toLocaleString('en-US')}</span>
-        <FullscreenButton />
+        <div style={{ textAlign: 'right', textShadow: '0 1px 4px rgba(0,0,0,.6)' }}>
+          <div className="display num" style={{ fontSize: 22, lineHeight: 1 }}>{(team.score ?? 0).toLocaleString('en-US')}</div>
+          {mine && rows.length > 1 && <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: 'rgba(247,243,234,.85)', marginTop: 3 }}>{tied ? 'TIED ' : ''}{ord(mine.rank)} PLACE</div>}
+        </div>
+        <span style={{ marginTop: -10 }}><FullscreenButton light /></span>
       </div>
     </div>
   );

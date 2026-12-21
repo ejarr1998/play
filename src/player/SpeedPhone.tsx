@@ -176,13 +176,15 @@ export function SpeedPhone({ ctx }: { ctx: Ctx }) {
             border: 0, touchAction: 'manipulation', userSelect: 'none',
             background: disabled
               ? `color-mix(in srgb, ${ctx.team.color} 30%, var(--panel))`
-              : `radial-gradient(circle at 50% 35%, color-mix(in srgb, ${ctx.team.color} 70%, white), ${ctx.team.color} 60%, color-mix(in srgb, ${ctx.team.color} 60%, black))`,
+              : `radial-gradient(circle at 34% 28%, color-mix(in srgb, ${ctx.team.color} 35%, white) 0%, ${ctx.team.color} 32%, color-mix(in srgb, ${ctx.team.color} 55%, black) 85%)`,
             boxShadow: disabled ? 'none' : `0 14px 0 color-mix(in srgb, ${ctx.team.color} 45%, black), 0 0 60px color-mix(in srgb, ${ctx.team.color} 50%, transparent)`,
             transform: disabled ? 'translateY(10px)' : 'none',
             transition: 'transform 60ms ease, box-shadow 60ms ease',
             color: disabled ? ctx.team.color : 'var(--bg)', opacity: 1,
           }}
         >
+          <span aria-hidden="true" style={{ position: 'absolute', top: -18, left: '50%', transform: 'translateX(-50%)', width: 54, height: 26, borderRadius: 7, background: 'linear-gradient(#E9C46A, #B68A2E)', boxShadow: 'inset 0 -3px 0 rgba(0,0,0,.2)' }} />
+          <span aria-hidden="true" style={{ position: 'absolute', top: -30, left: '50%', transform: 'translateX(-50%)', width: 20, height: 16, borderRadius: '50%', border: '3px solid #C9A24A', borderBottomColor: 'transparent' }} />
           {!disabled && ready && (
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `3px solid ${ctx.team.color}`, animation: 'pulse-ring 1.4s ease-out infinite' }} />
           )}
