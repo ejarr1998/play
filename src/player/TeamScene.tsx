@@ -5,7 +5,7 @@ import { bigTree, dots, flakes, PALETTES, pines, pineSnow, rnd, star, village, t
 /**
  * A team's full-screen night scene on the phone: sky and moon, far mountains, the team's own
  * centrepiece (Tinsel's village and tree, Krampus's cabin in the woods, Frost's frozen lake and
- * aurora, Sprout's steam train), a snowbank and falling snow. Layers drift with the phone's tilt.
+ * aurora, Mistletoe's steam train), a snowbank and falling snow. Layers drift with the phone's tilt.
  */
 export function TeamScene({ scene }: { scene: SceneKey }) {
   const c = PALETTES[scene];
@@ -73,7 +73,7 @@ export function TeamScene({ scene }: { scene: SceneKey }) {
             <path d="M-10 600 Q120 576 220 596 T410 590 L410 1010 L-10 1010Z" fill={c.ground} />
             {scene === 'tinsel' && <Village g={g} glow={`url(#${id}wg)`} />}
             {scene === 'krampus' && <Cabin g={g} glow={`url(#${id}wg)`} />}
-            {scene === 'sprout' && <Train g={g} glow={`url(#${id}wg)`} />}
+            {scene === 'mistletoe' && <Train g={g} glow={`url(#${id}wg)`} />}
             {scene === 'frost' && <Lake g={g} />}
           </g>
         </svg>

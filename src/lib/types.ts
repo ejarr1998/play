@@ -203,5 +203,5 @@ export const TEAM_STYLE: Record<TeamId, { name: string; color: string }> = {
   t0: { name: 'Tinsel', color: '#F0B941' },
   t1: { name: 'Krampus', color: '#E5566A' },
   t2: { name: 'Frost', color: '#7CC4F0' },
-  t3: { name: 'Sprout', color: '#8EDDB0' },
+  t3: { name: 'Mistletoe', color: '#8EDDB0' },
 };

@@ -5,9 +5,9 @@
  */
 import type { TeamId } from './types';
 
-export type SceneKey = 'tinsel' | 'krampus' | 'frost' | 'sprout';
+export type SceneKey = 'tinsel' | 'krampus' | 'frost' | 'mistletoe';
 
-export const SCENE_OF: Record<TeamId, SceneKey> = { t0: 'tinsel', t1: 'krampus', t2: 'frost', t3: 'sprout' };
+export const SCENE_OF: Record<TeamId, SceneKey> = { t0: 'tinsel', t1: 'krampus', t2: 'frost', t3: 'mistletoe' };
 
 export interface Palette {
   tag: string;
@@ -46,7 +46,7 @@ export const PALETTES: Record<SceneKey, Palette> = {
     skyTop: '#040A1C', skyMid: '#0E2444', skyBot: '#24507A', far: '#173055', mid: '#1C3D66', pineFar: '#10243F', ground: '#D8E8F6',
     moon: '#F2F8FF', moonX: 320, moonX2: -200, pineNear: '#050C18', bankShade: '#93B3D3', wall: '#1E2B45', roof: '#243552',
   },
-  sprout: {
+  mistletoe: {
     tag: 'Last train to first place', accent: '#8EDDB0', glow: 'rgba(142,221,176,.5)',
     skyTop: '#04120D', skyMid: '#0E2C22', skyBot: '#2F5A44', far: '#0F2A21', mid: '#143528', pineFar: '#0A1F18', ground: '#CFDDD5',
     moon: '#EAF5EE', moonX: 86, moonX2: 74, pineNear: '#04100B', bankShade: '#8FAA9C', wall: '#1C3027', roof: '#24392E',
