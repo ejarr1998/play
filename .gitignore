@@ -25,3 +25,4 @@ dist-ssr
 .firebase
 *-debug.log
 database-debug.log
+tests/e2e/shots/

@@ -162,7 +162,12 @@ function Card({ q, verdict, note }: { q: Question; verdict?: Verdict; note: stri
       {q.fact && <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>Fact on screen: {q.fact}</p>}
       <div style={{ fontSize: 13, color: 'var(--faint)', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         {q.source ? (
-          /^https?:\/\//.test(q.source) ? <a href={q.source} target="_blank" rel="noreferrer" style={{ color: 'var(--ice)' }}>Source</a> : <span>Source: {q.source}</span>
+          <span>
+            Source:{' '}
+            {q.source.split(/(https?:\/\/[^\s,;)]+)/).map((part, i) =>
+              i % 2 ? <a key={i} href={part} target="_blank" rel="noreferrer" style={{ color: 'var(--ice)' }}>{part.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48)}</a> : part,
+            )}
+          </span>
         ) : (
           <span style={{ color: 'var(--gold)' }}>No source</span>
         )}

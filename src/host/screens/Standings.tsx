@@ -19,6 +19,8 @@ export function StandingsRace({
   start = 900,
   end = 3400,
   t,
+  top = 176,
+  space = 460,
 }: {
   engine: HostEngine;
   from: Partial<Record<TeamId, number>>;
@@ -26,12 +28,15 @@ export function StandingsRace({
   start?: number;
   end?: number;
   t: number;
+  /** Where the first row sits, and the height all rows share (the TV stage is 720 tall). */
+  top?: number;
+  space?: number;
 }) {
   const ids = engine.activeTeamIds();
   const e = easeInOut(seg(t, start, end));
   const cur = Object.fromEntries(ids.map((tid) => [tid, (from[tid] ?? 0) + ((to[tid] ?? 0) - (from[tid] ?? 0)) * e])) as Record<TeamId, number>;
   const max = Math.max(1, ...ids.map((tid) => Math.max(to[tid] ?? 0, from[tid] ?? 0)));
-  const rowH = Math.min(132, Math.floor(460 / Math.max(ids.length, 1)));
+  const rowH = Math.min(132, Math.floor(space / Math.max(ids.length, 1)) - 12);
   const finalLeader = ids.slice().sort((a, b) => (to[b] ?? 0) - (to[a] ?? 0))[0];
   const fin = t > end + 200;
 
@@ -50,7 +55,7 @@ export function StandingsRace({
           <div
             key={tid}
             style={{
-              position: 'absolute', left: 56, width: 1168, top: 176 + pos * (rowH + 12) + (1 - appear) * 40, height: rowH, opacity: appear,
+              position: 'absolute', left: 56, width: 1168, top: top + pos * (rowH + 12) + (1 - appear) * 40, height: rowH, opacity: appear,
               background: leader ? '#18303A' : 'var(--panel)', borderRadius: 22, display: 'flex', alignItems: 'center', gap: 24, padding: '0 30px',
               boxShadow: leader ? `0 0 ${30 + 12 * Math.sin(t * 0.008)}px color-mix(in srgb, ${team.color} 55%, transparent)` : 'none',
               zIndex: Math.round(10 - pos),

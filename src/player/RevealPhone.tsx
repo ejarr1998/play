@@ -3,6 +3,7 @@ import { easeOut, lerp, prefersReducedMotion, seg, useServerNow } from '../lib/a
 import { haptics } from '../lib/device';
 import { serverNow } from '../lib/firebase';
 import { activeTeams } from '../lib/room';
+import { POINTS } from '../lib/scoring';
 import { closestTiming, FINAL_STEP_MS, RANKED_TIMING, SPEED_REVEAL } from '../lib/timing';
 import type { TeamId } from '../lib/types';
 import type { Ctx } from './GameView';
@@ -53,7 +54,7 @@ export function RevealPhone({ ctx }: { ctx: Ctx }) {
   // The flood: full color on impact, settling to a tint.
   const reduced = prefersReducedMotion();
   const f = m ? (reduced ? 1 : easeOut(seg(now, m.at, m.at + 1100))) : 0;
-  const color = m?.mood === 'lose' ? 'var(--red)' : ctx.team.color;
+  const color = m?.mood === 'lose' ? 'var(--dead)' : ctx.team.color;
   const strength = !m ? 0 : m.mood === 'flat' ? lerp(30, 8, f) : m.mood === 'lose' ? lerp(70, 14, f) : lerp(100, 26, f);
   const shake = m?.mood === 'lose' && !reduced ? Math.sin(seg(now, m.at, m.at + 450) * Math.PI * 6) * (1 - seg(now, m.at, m.at + 450)) * 10 : 0;
   const pop = m && !reduced ? lerp(1.35, 1, easeOut(seg(now, m.at, m.at + 380))) : 1;
@@ -155,7 +156,7 @@ function buildMoments(ctx: Ctx, start: number, mult: number): { moments: Moment[
       const allShown = board.length > 0 && board.every((b) => b.shown);
       let running = 0;
       const moments: Moment[] = hits.map((h) => {
-        running += h.points * mult;
+        running += h.points * POINTS.surveyMultiplier * mult;
         return { at: h.shownAt! + 450, mood: 'win', big: `+${fmt(running)}`, sub: `"${h.text}" is on the board` };
       });
       if (allShown && hits.length === 0) {
@@ -166,7 +167,7 @@ function buildMoments(ctx: Ctx, start: number, mult: number): { moments: Moment[
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', maxWidth: 340 }}>
           {hits.map((h) => (
             <span key={h.i} style={{ padding: '6px 12px', borderRadius: 10, background: 'rgba(0,0,0,.28)', fontWeight: 700 }}>
-              {h.text} · {h.points * mult}
+              {h.text} · {h.points * POINTS.surveyMultiplier * mult}
             </span>
           ))}
         </div>

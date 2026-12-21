@@ -12,7 +12,8 @@
     "test:rules": "firebase emulators:exec --only auth,database 'vitest run -c vitest.rules.config.ts'",
     "deploy": "npm run build && firebase deploy --only hosting,database",
     "dev:emu": "VITE_EMULATOR=1 vite --host",
-    "emulators": "firebase emulators:start --only auth,database"
+    "emulators": "firebase emulators:start --only auth,database",
+    "e2e": "node tests/e2e/game.cjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

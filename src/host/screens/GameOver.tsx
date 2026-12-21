@@ -39,9 +39,9 @@ export function GameOver({ engine, onNewGame }: { engine: HostEngine; onNewGame:
           {title}
         </h1>
       </div>
-      <StandingsRace engine={engine} from={from} to={to} t={t} start={600} end={2200} />
+      <StandingsRace engine={engine} from={from} to={to} t={t} start={600} end={2200} space={420} />
       {t >= WIN && <Confetti x={640} y={110} t={loop} count={48} colors={[w?.color ?? '#F0B941', '#F4EFE4', '#F0B941', '#8EDDB0']} />}
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 90, display: 'flex', justifyContent: 'center', gap: 12, opacity: seg(t, 3400, 4000) }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 34, display: 'flex', justifyContent: 'center', gap: 12, opacity: seg(t, 3400, 4000) }}>
         <button className="btn btn-primary" onClick={() => void engine.playAgain()}>Play again, same teams</button>
         <button className="btn btn-ghost" onClick={onNewGame}>New room</button>
       </div>
