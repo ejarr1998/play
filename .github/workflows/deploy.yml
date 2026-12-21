@@ -1,0 +1,56 @@
+# Tests every push. On the main branch it then deploys the site and the database rules to
+# Firebase (project play-f6b40), once the FIREBASE_SERVICE_ACCOUNT secret is set (see README).
+name: Test and deploy
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_DEPLOY_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # The database emulator for the security-rules tests needs Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:rules
+
+      - name: Build
+        run: npm run build
+        env:
+          # Optional repo variable, only if the database address isn't the default one.
+          VITE_DATABASE_URL: ${{ vars.VITE_DATABASE_URL || 'https://play-f6b40-default-rtdb.firebaseio.com' }}
+
+      - name: Deploy to Firebase
+        if: env.HAS_DEPLOY_KEY == 'true' && github.ref_name == github.event.repository.default_branch
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
+          export GOOGLE_APPLICATION_CREDENTIALS="$key"
+          npx firebase deploy --only hosting,database --project play-f6b40 --non-interactive --message "${GITHUB_SHA::7}"
+          rm -f "$key"
+
+      - name: No deploy key yet
+        if: env.HAS_DEPLOY_KEY != 'true'
+        run: echo "::notice::Tests passed. Add the FIREBASE_SERVICE_ACCOUNT secret to deploy (see README)."

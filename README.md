@@ -50,27 +50,23 @@ npm run test:rules  # security rules, run against the emulators
 npm run e2e         # full game with one TV and five phones (needs emulators + dev:emu running, and Playwright)
 ```
 
-## Deploying (Firebase Hosting + Realtime Database rules)
+## Deploying
 
-One time:
+Every push to the default branch runs the tests and, if they pass, deploys the site and `database.rules.json` to Firebase project `play-f6b40` (`.github/workflows/deploy.yml`). The site is at https://play-f6b40.web.app.
 
-```bash
-npx firebase login
-```
+One-time setup, so GitHub can deploy:
 
-Then each time:
+1. Firebase console → ⚙ **Project settings** → **Service accounts** → **Generate new private key**. A `.json` file downloads.
+2. GitHub → this repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Name: `FIREBASE_SERVICE_ACCOUNT`. Value: the whole contents of that file.
+3. Delete the downloaded file. Anyone holding it can change your Firebase project.
 
-```bash
-npm run deploy      # builds, then deploys hosting and database.rules.json to play-f6b40
-```
+Until the secret exists, pushes still run the tests and skip the deploy. To deploy without pushing anything: **Actions** → **Test and deploy** → **Run workflow**.
 
-The site goes to https://play-f6b40.web.app. In the Firebase console, check that **Authentication → Sign-in method → Anonymous** is enabled.
+Also check that **Authentication → Sign-in method → Anonymous** is enabled in the Firebase console.
 
-The app assumes the database URL is `https://play-f6b40-default-rtdb.firebaseio.com`. If the console shows a different one (for example ending in `firebasedatabase.app`), build with it:
+The app assumes the database address is `https://play-f6b40-default-rtdb.firebaseio.com`. If the console shows a different one (for example ending in `firebasedatabase.app`), add it as a repository **variable** (not a secret) named `VITE_DATABASE_URL`.
 
-```bash
-VITE_DATABASE_URL=https://<your-db-url> npm run deploy
-```
+To deploy by hand instead: `npx firebase login`, then `npm run deploy`.
 
 ## How it's built
 
