@@ -6,7 +6,7 @@ import { sfx } from '../lib/sfx';
 import type { Question } from '../lib/types';
 import { HostEngine } from './engine';
 import { Stage } from './Stage';
-import { TvScene } from './TvScene';
+import { TvScene, type TvCentre } from './TvScene';
 import { SCENE_OF } from '../lib/scenery';
 import { standings } from '../lib/room';
 import { HostControls } from './HostControls';
@@ -135,13 +135,18 @@ export default function HostApp() {
 
   // In-game, every screen sits on the night village, dimmed so text reads. The standings and the
   // winner's screen turn the sky to the leading team's colors.
+  // Each round has its own place: Closest in the village, Ranked at the cabin, Speed on the
+  // train, Survey on the frozen lake. The sky is a plain night that belongs to no team, except
+  // in the standings and on the winner's screen, where it takes the leader's colors.
   const leader = standings(engine.teams)[0]?.team;
-  const sky = (s.phase === 'standings' || s.phase === 'over') && leader ? SCENE_OF[leader] : 'tinsel';
+  const sky = (s.phase === 'standings' || s.phase === 'over') && leader ? SCENE_OF[leader] : 'night';
+  const mech = s.question?.mechanic ?? s.plan[s.round - 1]?.mechanic;
+  const centre: TvCentre = s.phase === 'over' ? 'village' : mech === 'ranked' ? 'cabin' : mech === 'speed' ? 'train' : mech === 'survey' ? 'lake' : 'village';
   return (
     <Stage>
       {s.phase !== 'lobby' && (
         <>
-          <TvScene palette={sky} moon={false} />
+          <TvScene palette={sky} moon={false} centre={centre} />
           <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 40%, rgba(4,8,14,.5), rgba(4,8,14,.78))' }} />
         </>
       )}

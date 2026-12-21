@@ -152,7 +152,7 @@ function Village({ g, glow }: { g: Geo; glow: string }) {
   );
 }
 
-function Cabin({ g, glow }: { g: Geo; glow: string }) {
+export function Cabin({ g, glow }: { g: Pick<Geo, 'hollyPines'>; glow: string }) {
   const eyes = 'M30 548 h5 v3 h-5Z M40 548 h5 v3 h-5Z M342 520 h5 v3 h-5Z M352 520 h5 v3 h-5Z M296 572 h4 v2.5 h-4Z M304 572 h4 v2.5 h-4Z';
   return (
     <g>
@@ -184,13 +184,13 @@ function Cabin({ g, glow }: { g: Geo; glow: string }) {
   );
 }
 
-function Train({ g, glow }: { g: Geo; glow: string }) {
+export function Train({ g, glow, width = 410 }: { g: Pick<Geo, 'trestle' | 'garlandPines'>; glow: string; width?: number }) {
   const windows = 'M6 510 h14 v14 h-14Z M26 510 h14 v14 h-14Z M46 510 h14 v14 h-14Z M66 510 h14 v14 h-14Z M106 510 h14 v14 h-14Z M126 510 h14 v14 h-14Z M146 510 h14 v14 h-14Z M166 510 h14 v14 h-14Z';
   return (
     <g>
-      <path d="M-10 548 H410 V558 H-10Z" fill="#2A1B12" />
+      <path d={`M-10 548 H${width} V558 H-10Z`} fill="#2A1B12" />
       <path d={g.trestle} stroke="#2A1B12" strokeWidth="3" fill="none" />
-      <path d="M-10 546 H410" stroke="#EEF2F8" strokeWidth="3" />
+      <path d={`M-10 546 H${width}`} stroke="#EEF2F8" strokeWidth="3" />
       <g className="sc-train">
         <path d="M330 528 L392 538 L392 544 L330 544Z" fill="#FFE29A" opacity=".25" />
         <rect x="0" y="500" width="92" height="40" rx="5" fill="#1F4A35" />
@@ -216,7 +216,7 @@ function Train({ g, glow }: { g: Geo; glow: string }) {
   );
 }
 
-function Lake({ g }: { g: Geo }) {
+export function Lake({ g }: { g: Pick<Geo, 'snowPines'> }) {
   return (
     <g>
       <ellipse cx="190" cy="616" rx="230" ry="30" fill="#A9D3F2" opacity=".55" />

@@ -53,6 +53,13 @@ export const PALETTES: Record<SceneKey, Palette> = {
   },
 };
 
+/** The TV's in-game sky: a plain winter night that belongs to no team. */
+export const NIGHT: Palette = {
+  tag: '', accent: '#F0B941', glow: 'rgba(240,185,65,.5)',
+  skyTop: '#060C20', skyMid: '#15244A', skyBot: '#34476E', far: '#142140', mid: '#1A2A4D', pineFar: '#0F1932', ground: '#CDD8EA',
+  moon: '#F4F1E6', moonX: 0, moonX2: -200, pineNear: '#060B17', bankShade: '#8E9EC0', wall: '#262A44', roof: '#33304A',
+};
+
 /** Seeded pseudo-random in [0, 1). */
 export const rnd = (i: number, s: number) => {
   const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453;
