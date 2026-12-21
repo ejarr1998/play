@@ -18,6 +18,7 @@
     },
     "rooms": {
       "$code": {
+        ".write": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid",
         ".validate": "$code.matches(/^[A-Z]{4}$/)",
         "meta": {
           ".read": "auth != null",

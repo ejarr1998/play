@@ -426,8 +426,8 @@ export class HostEngine {
     if (q.mechanic === 'ranked') {
       const items = q.items.map((it, i) => ({ id: `i${i}`, label: it.label }));
       let shuffled = shuffle(items);
-      // Never show the items already in the right order.
-      while (shuffled.every((it, i) => it.id === `i${i}`)) shuffled = shuffle(items);
+      // No item starts in its right place, so a team that never touches the list scores nothing.
+      while (shuffled.some((it, i) => it.id === `i${i}`)) shuffled = shuffle(items);
       pub.items = shuffled;
       pub.orderLabel = q.orderLabel;
       this.priv.rankedCorrect = items.map((it) => it.id);

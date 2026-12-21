@@ -50,6 +50,12 @@ describe('rooms', () => {
     await denied(set(ref(cap.db, `rooms/${R}/state/phase`), 'over'));
     await denied(set(ref(cap.db, `rooms/${R}/teams/t0/score`), 99999));
   });
+  it('host can reset the whole room in one write; players cannot', async () => {
+    const other = 'RSET';
+    await ok(set(ref(host.db, `rooms/${other}/meta`), { hostUid: host.uid, createdAt: Date.now() }));
+    await ok(update(ref(host.db, `rooms/${other}`), { state: { phase: 'lobby' }, teams: null, players: null, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null }));
+    await denied(update(ref(cap.db, `rooms/${other}`), { answers: null }));
+  });
   it('keeps host notes private', async () => {
     await ok(set(ref(host.db, `rooms/${R}/host/secret`), 'answer'));
     await denied(get(ref(cap.db, `rooms/${R}/host`)));

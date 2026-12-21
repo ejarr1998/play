@@ -66,6 +66,8 @@ export default function HostApp() {
   useEffect(() => {
     if (!engine) return;
     const off = engine.subscribe(rerender);
+    // Lets the end-to-end test read the game from the dev server. Not in production builds.
+    if (import.meta.env.DEV) (window as unknown as { __engine?: HostEngine }).__engine = engine;
     return () => {
       off();
     };
