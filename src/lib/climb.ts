@@ -60,11 +60,14 @@ export function majority(votes: string[]): string | null {
   return top[0][0];
 }
 
-/** One question per step, easiest first. Prefers questions not played before, then the oldest. */
+/**
+ * One question per step, easiest first. Prefers questions not played before, then the oldest. A
+ * question also counts as played once its twin from the earlier rounds (`clash`) has been.
+ */
 export function pickClimb(pool: ClimbQuestion[], lastPlayed: (id: string) => number, rnd = Math.random): ClimbQuestion[] {
   const out: ClimbQuestion[] = [];
   for (let step = 1; step <= CLIMB_STEPS; step++) {
-    const fit = pool.filter((q) => q.step === step).map((q) => ({ q, seen: lastPlayed(q.id), r: rnd(), same: out.some((o) => o.category === q.category) ? 1 : 0 }));
+    const fit = pool.filter((q) => q.step === step).map((q) => ({ q, seen: Math.max(lastPlayed(q.id), q.clash ? lastPlayed(q.clash) : 0), r: rnd(), same: out.some((o) => o.category === q.category) ? 1 : 0 }));
     fit.sort((a, b) => a.seen - b.seen || a.same - b.same || a.r - b.r);
     if (fit[0]) out.push(fit[0].q);
   }

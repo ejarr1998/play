@@ -28,8 +28,8 @@ export const MECHANIC_LABEL: Record<Mechanic, string> = {
   climb: 'Push Your Luck',
 };
 
-/** The final the live game ends with. Change to 'climb' to put Push Your Luck in the game. */
-export const DEFAULT_FINALE: Finale = 'wager';
+/** The final the game ends with: 'climb' is Push Your Luck, 'wager' the older Final Wager. */
+export const DEFAULT_FINALE: Finale = 'climb';
 export const finaleLabel = (f: Finale | undefined) => MECHANIC_LABEL[f === 'climb' ? 'climb' : 'final'];
 
 /** Returns a list of problems; empty when the question is playable. */

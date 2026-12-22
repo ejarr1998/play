@@ -3,6 +3,7 @@
  "questions": [
   {
    "id": "cb-wet-bandits",
+   "clash": "sp-wet-bandits",
    "mechanic": "climb",
    "step": 1,
    "category": "Christmas Movies",
@@ -154,6 +155,7 @@
   },
   {
    "id": "cb-hawkins",
+   "clash": "sp-in-hawkins",
    "mechanic": "climb",
    "step": 2,
    "category": "TV",
@@ -204,6 +206,7 @@
   },
   {
    "id": "cb-poinsettia",
+   "clash": "sp-caesar",
    "mechanic": "climb",
    "step": 3,
    "category": "Christmas",
@@ -272,6 +275,7 @@
   },
   {
    "id": "cb-bedford-falls",
+   "clash": "sp-bedford-falls",
    "mechanic": "climb",
    "step": 4,
    "category": "Christmas Movies",
@@ -289,6 +293,7 @@
   },
   {
    "id": "cb-polar-bear",
+   "clash": "sp-polar-skin",
    "mechanic": "climb",
    "step": 4,
    "category": "Science",
@@ -306,6 +311,7 @@
   },
   {
    "id": "cb-wombat",
+   "clash": "sp-wombat-cube",
    "mechanic": "climb",
    "step": 4,
    "category": "Science",
@@ -323,6 +329,7 @@
   },
   {
    "id": "cb-unicorn",
+   "clash": "sp-scotland-unicorn",
    "mechanic": "climb",
    "step": 4,
    "category": "Geography",
@@ -356,6 +363,7 @@
   },
   {
    "id": "cb-nintendo",
+   "clash": "sp-nintendo-cards",
    "mechanic": "climb",
    "step": 5,
    "category": "Business",
@@ -408,6 +416,7 @@
   },
   {
    "id": "cb-venus",
+   "clash": "sp-venus-day",
    "mechanic": "climb",
    "step": 5,
    "category": "Science",
@@ -493,6 +502,7 @@
   },
   {
    "id": "cb-croissant",
+   "clash": "sp-silent-night",
    "mechanic": "climb",
    "step": 6,
    "category": "Food",

@@ -72,4 +72,21 @@ describe('push your luck questions', () => {
       picked.forEach((q) => (seen[q.id] = g));
     }
   });
+
+  it('never repeats a question the earlier rounds already asked that night', () => {
+    const twins = qs.filter((q) => q.clash);
+    const seen = new Set(twins.map((q) => q.clash!));
+    for (let n = 0; n < 200; n++) expect(pickClimb(qs, (id) => (seen.has(id) ? 1 : 0)).filter((q) => q.clash)).toEqual([]);
+  });
+
+  it('every question with the same answer or prompt as an earlier-round question is linked to it', () => {
+    const norm = (s: unknown) => String(s ?? '').toLowerCase().replace(/^(the|an?) /, '').trim();
+    const main = load('questions.json');
+    const answerOf = (q: Question) => ('answer' in q ? norm(q.answer) : '');
+    for (const q of qs) {
+      const twins = main.filter((m) => norm(m.prompt) === norm(q.prompt) || answerOf(m) === norm(q.answer));
+      if (twins.length) expect(twins.map((m) => m.id), q.id).toContain(q.clash);
+      if (q.clash) expect(main.some((m) => m.id === q.clash), q.id).toBe(true);
+    }
+  });
 });

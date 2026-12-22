@@ -51,23 +51,6 @@ jobs:
           npx firebase deploy --only hosting,database --project play-f6b40 --non-interactive --message "${GITHUB_SHA::7}"
           rm -f "$key"
 
-      # Playtest only: hosting on its own preview link. Never touches the live site or the database rules.
-      - name: Deploy the Push Your Luck playtest link
-        if: env.HAS_DEPLOY_KEY == 'true' && github.ref_name == 'claude/project-thread-ugzlhr'
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          key="$RUNNER_TEMP/firebase-key.json"
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
-          export GOOGLE_APPLICATION_CREDENTIALS="$key"
-          npx firebase hosting:channel:deploy push-your-luck --expires 14d --project play-f6b40 --non-interactive --json > out.json || { cat out.json; rm -f "$key"; exit 1; }
-          rm -f "$key"
-          url=$(grep -o 'https://play-f6b40--push-your-luck[^"]*' out.json | head -1)
-          echo "Playtest link: $url/climb"
-          echo "::notice::Playtest link: $url/climb"
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$url/climb")" = 200
-          curl -sf "$url/climb.json" | grep -q '"mechanic": "climb"'
-
       - name: No deploy key yet
         if: env.HAS_DEPLOY_KEY != 'true'
         run: echo "::notice::Tests passed. Add the FIREBASE_SERVICE_ACCOUNT secret to deploy (see README)."

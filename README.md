@@ -18,7 +18,7 @@ Up to 4 teams; a player on their own is a team of one. Each team has a captain. 
 | Ranked (4) | Drag four things into order | 100 per item in place, +200 for all four |
 | Speed Round (8) | The question types out word by word while the points drain from 1,000 to 100. Anyone can buzz. The buzzing team gets 4 choices on every phone and 5 seconds; the first tap from anyone on the team counts. Wrong locks that team out and the question carries on for everyone else | What was on the line at the buzz |
 | Survey Says ×2 (4) | Three guesses at the top answers | Share of people × 10, doubled |
-| Final Wager | See the category, bet up to your score (or 500), then answer | ± the wager |
+| Push Your Luck (final) | Six questions, each worth more. Before each, climb for full points or bank what you have | Right: full value if climbing, a quarter if banking. A miss while climbing drops you to your last bank |
 
 The host can change how many questions each round has in the lobby.
 
@@ -86,13 +86,13 @@ To deploy by hand instead: `npx firebase login`, then `npm run deploy`.
 - All animations are timed from the server time each phase began, so the TV and every phone hit the big moments together. Sounds are synthesized in the browser (no audio files).
 - Questions live in `public/questions.json`. `npm test` validates every question.
 
-## Push Your Luck (final round, in playtest)
+## Push Your Luck (the final round)
 
 Open `/climb` on the TV to play only this round. Robots take any team nobody joins. Rules and point
 values are in `src/lib/climb.ts`, the round itself in `src/host/climb.ts`, and the questions in
 `public/climb.json` (the ones marked `reserve` are kept out of playtests). It uses the same database
-paths and rules as every other round. `/host?final=climb` plays a whole game that ends with it. To make
-it the real final, set `DEFAULT_FINALE` to `'climb'` in `src/lib/bank.ts`.
+paths and rules as every other round. `/host?final=wager` ends the game with the older Final Wager
+instead; `DEFAULT_FINALE` in `src/lib/bank.ts` sets which one is normal.
 
 The round opens with a title card, then a 29-second how-to-play (`src/host/screens/ClimbHowTo.tsx`,
 timings in `HOW_TIMING`) and a rules card that waits for the host. Next skips the how-to; H replays it.

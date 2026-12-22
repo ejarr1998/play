@@ -6,7 +6,8 @@ const BASE = process.env.BASE_URL || 'http://localhost:5173';
 const OUT = process.env.SHOTS || require('path').join(__dirname, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
 const bank = JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../public/questions.json'), 'utf8')).questions;
-const byPrompt = (p) => bank.find((q) => q.prompt === p);
+bank.push(...JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../public/climb.json'), 'utf8')).questions);
+const byPrompt = (p, climb = false) => bank.find((q) => q.prompt === p && (q.mechanic === 'climb') === climb);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(14, 23), ...a);
 let shotN = 0;
@@ -18,7 +19,7 @@ const errors = [];
   const tv = await tvCtx.newPage();
   tv.on('pageerror', (e) => errors.push('TV: ' + e.message));
   tv.on('console', (m) => m.type() === 'error' && !/fonts|ERR_TUNNEL|net::/.test(m.text()) && errors.push('TV console: ' + m.text()));
-  await tv.goto(BASE + '/host');
+  await tv.goto(BASE + '/host' + (process.env.FINAL ? '?final=' + process.env.FINAL : ''));
   await tv.getByRole('button', { name: 'Open the lobby' }).click();
   await tv.waitForFunction(() => window.__engine);
   const code = await tv.evaluate(() => window.__engine.code);
@@ -81,6 +82,30 @@ const errors = [];
     if (fresh) log('phase', s.phase, s.question?.mechanic ?? '', s.question?.number ?? '', s.round);
     if (s.phase === 'intro') {
       await sleep(1500); await shot('intro-r' + s.round); await tv.keyboard.press('Space'); await sleep(600);
+    } else if (['climbIntro', 'climbHow', 'climbReady', 'climbReveal', 'tieReveal'].includes(s.phase)) {
+      await sleep(s.phase === 'climbReveal' ? 5200 : 3500);
+      await shot(s.phase, ['TV', R.t0.captain]);
+      await tv.keyboard.press('Space'); // skips the how-to: tests/e2e/climb.cjs watches all of it
+      await sleep(600);
+    } else if (s.phase === 'question' && s.question.mechanic === 'climb') {
+      if (!fresh) { await sleep(300); continue; }
+      const q = byPrompt(s.question.prompt, s.question.stage !== 'tie');
+      await sleep(600);
+      for (const [k, t] of Object.keys(R).entries()) {
+        const cap = phones[R[t].captain];
+        if (s.question.stage === 'choose') {
+          await cap.getByRole('button', { name: k === 1 ? /^Bank/ : /^Climb/ }).click();
+          await cap.getByRole('button', { name: /Lock in/ }).click();
+        } else if (s.question.stage === 'answer') {
+          const right = k < 2 || s.question.number % 2 === 1;
+          await cap.getByRole('button', { name: right ? q.answer : q.choices[0], exact: true }).click();
+          await cap.getByRole('button', { name: 'Lock team answer' }).click();
+        } else if (s.climb.tie.teams.includes(t)) {
+          await cap.fill('#num', String(q.answer + k));
+          await cap.getByRole('button', { name: 'Lock team answer' }).click();
+        }
+      }
+      await sleep(400);
     } else if (s.phase === 'question' && s.question.mechanic !== 'speed') {
       if (!fresh) { await sleep(400); continue; }
       const q = byPrompt(s.question.prompt);
@@ -207,6 +232,10 @@ const errors = [];
       await tv.keyboard.press('Space'); await sleep(1500);
     } else if (s.phase === 'over') {
       await sleep(3000); await shot('over', ['TV', R.t0.captain, R.t1.captain]);
+      if (s.finale === 'climb') {
+        const wrong = Object.keys(teams).filter((t) => teams[t].score - s.climb.start[t] !== s.reveal.points[t]);
+        if (!s.climb || wrong.length) throw new Error('final scores do not add up: ' + wrong);
+      }
       log('scores', JSON.stringify(Object.fromEntries(Object.entries(teams).map(([t, v]) => [t, v.score]))));
       break;
     } else {

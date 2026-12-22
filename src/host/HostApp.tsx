@@ -36,6 +36,9 @@ async function loadPlayablePool(): Promise<Question[]> {
   return bank;
 }
 
+/** `/host?final=wager` still ends the game with the Final Wager. */
+const finaleOf = (playtest: boolean) => (!playtest && new URLSearchParams(location.search).get('final') === 'wager' ? 'wager' : 'climb');
+
 /** `playtest` (the /climb page) goes straight to Push Your Luck, with robots on empty teams. */
 export default function HostApp({ playtest = false }: { playtest?: boolean }) {
   const roomKey = playtest ? PLAYTEST_ROOM : HOST_ROOM;
@@ -55,7 +58,7 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
         setPool(p);
         const code = localStorage.getItem(roomKey);
         if (code) {
-          const e = await HostEngine.resume(code, p, { playtest });
+          const e = await HostEngine.resume(code, p, { playtest, finale: finaleOf(playtest) });
           if (e && live && e.state.phase !== 'over') setEngine(e);
           else e?.dispose();
         }
@@ -90,7 +93,7 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
     unlockAudio();
     try {
       engine?.dispose();
-      const e = await HostEngine.create(pool, { playtest, finale: playtest || new URLSearchParams(location.search).get('final') === 'climb' ? 'climb' : undefined });
+      const e = await HostEngine.create(pool, { playtest, finale: finaleOf(playtest) });
       localStorage.setItem(roomKey, e.code);
       setEngine(e);
     } catch (err) {

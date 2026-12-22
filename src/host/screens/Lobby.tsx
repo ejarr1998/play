@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CLIMB_STEPS } from '../../lib/climb';
 import { finaleLabel, MECHANIC_LABEL } from '../../lib/bank';
 import { members } from '../../lib/room';
 import { sfx } from '../../lib/sfx';
@@ -28,9 +29,10 @@ export function Lobby({ engine }: { engine: HostEngine }) {
   }, [playerCount]);
 
   const plan = engine.state.plan;
-  const totalQs = plan.reduce((n, r) => n + r.count, 0) + 1;
-  const repeats = plan.some((r) => r.count > engine.available(r.mechanic)) || engine.available('final') === 0;
-  const minutes = Math.round(plan.reduce((n, r) => n + r.count * (r.mechanic === 'survey' ? 1.6 : r.mechanic === 'speed' ? 0.6 : 1.1), 0) + 4);
+  const climbs = engine.state.finale === 'climb';
+  const totalQs = plan.reduce((n, r) => n + r.count, 0) + (climbs ? CLIMB_STEPS : 1);
+  const repeats = plan.some((r) => r.count > engine.available(r.mechanic)) || (!climbs && engine.available('final') === 0);
+  const minutes = Math.round(plan.reduce((n, r) => n + r.count * (r.mechanic === 'survey' ? 1.6 : r.mechanic === 'speed' ? 0.6 : 1.1), 0) + (climbs ? 9 : 4));
 
   const short: Record<string, string> = { closest: 'Closest', ranked: 'Ranked', speed: 'Speed', survey: 'Survey' };
   const colW = Math.floor((RIGHT_W - GAP * (Math.max(ids.length, 1) - 1)) / Math.max(ids.length, 1));

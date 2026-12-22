@@ -63,6 +63,8 @@ export interface ClimbQuestion extends QuestionBase {
   choices: string[];
   /** Kept out of playtests, so party night has questions nobody has seen. */
   reserve?: boolean;
+  /** Id of a question from the earlier rounds that asks, or gives away, the same thing. */
+  clash?: string;
 }
 
 export type Question =

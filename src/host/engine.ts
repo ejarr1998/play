@@ -188,6 +188,9 @@ export class HostEngine {
     e.priv = { ...emptyPrivate(), ...(pv.val() ?? {}) };
     e.attach();
     if (e.state.question) e.watchQuestion(e.state.question.key);
+    // A game opened before an update still gets the current final round, unless it is already in one.
+    const finale = opts.finale ?? DEFAULT_FINALE;
+    if (e.state.finale !== finale && !e.state.climb && !['wager', 'final', 'finalReveal', 'over'].includes(e.state.phase)) await e.setState({ finale });
     e.climb.resume();
     return e;
   }
