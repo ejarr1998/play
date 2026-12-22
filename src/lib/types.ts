@@ -8,6 +8,8 @@ interface QuestionBase {
   category: string;
   /** 1 = easy, 2 = medium, 3 = hard */
   difficulty: 1 | 2 | 3;
+  /** Practice only: which pack it belongs to. A pack is one whole game. */
+  pack?: number;
   prompt: string;
   /** Shown on the TV after the reveal. Keep it short. */
   fact?: string;

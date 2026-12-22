@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PLAN, validateQuestion } from '../src/lib/bank';
+import { DEFAULT_PLAN, packsIn, validateQuestion } from '../src/lib/bank';
 import { matchSurvey, normalize } from '../src/lib/scoring';
 import type { Question, QuestionBank } from '../src/lib/types';
 
@@ -9,14 +9,13 @@ const load = (file: string) => (JSON.parse(readFileSync(new URL(`../public/${fil
 
 describe.each([
   { file: 'questions.json', games: 3 },
-  { file: 'practice.json', games: 2 },
+  { file: 'practice.json', games: 3 },
 ])('question content: $file', ({ file, games }) => {
   const qs = load(file);
   const of = <M extends Question['mechanic']>(m: M) => qs.filter((q) => q.mechanic === m) as Extract<Question, { mechanic: M }>[];
 
-  it(`has at least ${games} full games of every round, plus the final`, () => {
+  it(`has at least ${games} full games of every round`, () => {
     for (const r of DEFAULT_PLAN) expect(of(r.mechanic).length, r.mechanic).toBeGreaterThanOrEqual(r.count * games);
-    expect(of('final').length).toBeGreaterThanOrEqual(games);
   });
 
   it('every answer that is not a survey estimate cites a source', () => {
@@ -78,12 +77,23 @@ describe.each([
 });
 
 describe('practice questions', () => {
-  const real = load('questions.json');
+  const real = [...load('questions.json'), ...load('climb.json')];
   const practice = load('practice.json');
 
   it('are all playable, with unique ids', () => {
     expect(practice.map((q) => [q.id, validateQuestion(q)] as const).filter(([, e]) => e.length)).toEqual([]);
     expect(new Set(practice.map((q) => q.id)).size).toBe(practice.length);
+  });
+
+  it('come in three packs, each exactly one whole game with a spare for a tie-break', () => {
+    expect(packsIn(practice)).toEqual([1, 2, 3]);
+    for (const n of packsIn(practice)) {
+      const pack = practice.filter((q) => q.pack === n);
+      const count = (m: Question['mechanic']) => pack.filter((q) => q.mechanic === m).length;
+      for (const r of DEFAULT_PLAN) expect(count(r.mechanic), `pack ${n} ${r.mechanic}`).toBe(r.count + (r.mechanic === 'closest' ? 1 : 0));
+      expect(pack.flatMap((q) => (q.mechanic === 'climb' ? q.step : [])), `pack ${n} final`).toEqual([1, 2, 3, 4, 5, 6]);
+    }
+    expect(practice.every((q) => q.pack)).toBe(true);
   });
 
   it('share nothing with the real game', () => {
@@ -93,12 +103,13 @@ describe('practice questions', () => {
   });
 
   it('do not give away a typed or picked answer from the real game', () => {
-    // Survey boards only list everyday words, and a bowling "turkey" says nothing about the country.
-    const harmless = new Set(['sp-st-nick']);
+    // Survey boards only list everyday words. These pairs share a word and nothing else, such as
+    // gold medals and the chemical symbol for gold.
+    const harmless = new Set(['p3-cl-phelps sp-gold', 'p2-rk-marvel sp-mariah-no1', 'p3-rk-newer-xmas sp-mariah-no1', 'p2-rk-marvel sp-polar-skin', 'p2-rk-marvel cb-polar-bear']);
     const text = practice.filter((q) => q.mechanic !== 'survey').map((q) => ({ id: q.id, words: ` ${normalize(JSON.stringify({ ...q, source: '', id: '' }))} ` }));
     const leaks = real.flatMap((r) =>
-      (r.mechanic === 'speed' || r.mechanic === 'final') && r.answer.length > 3 && !harmless.has(r.id)
-        ? text.filter((p) => p.words.includes(` ${normalize(r.answer)} `)).map((p) => `${p.id} mentions "${r.answer}" (${r.id})`)
+      (r.mechanic === 'speed' || r.mechanic === 'final' || r.mechanic === 'climb') && r.answer.length > 3
+        ? text.filter((p) => p.words.includes(` ${normalize(r.answer)} `) && !harmless.has(`${p.id} ${r.id}`)).map((p) => `${p.id} mentions "${r.answer}" (${r.id})`)
         : [],
     );
     expect(leaks).toEqual([]);

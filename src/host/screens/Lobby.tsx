@@ -27,6 +27,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
   }, [playerCount]);
 
   const plan = engine.state.plan;
+  const packs = engine.packs();
   const totalQs = plan.reduce((n, r) => n + r.count, 0) + 1;
   const repeats = plan.some((r) => r.count > engine.available(r.mechanic)) || engine.available('final') === 0;
   const minutes = Math.round(plan.reduce((n, r) => n + r.count * (r.mechanic === 'survey' ? 1.6 : r.mechanic === 'speed' ? 0.6 : 1.1), 0) + 4);
@@ -48,6 +49,29 @@ export function Lobby({ engine }: { engine: HostEngine }) {
           Play
         </h1>
       </div>
+
+      {/* Practice: which pack of questions to play */}
+      {packs.length > 0 && (
+        <div className="frost enter" role="group" aria-label="Question pack" style={{ position: 'absolute', left: 48, bottom: 298, width: 462, display: 'flex', alignItems: 'center', gap: 10, padding: 12, borderRadius: 20, animationDelay: '60ms' }}>
+          {packs.map(({ n, played }) => {
+            const on = engine.priv.pack === n;
+            return (
+              <button
+                key={n}
+                onClick={() => void engine.setPack(n)}
+                aria-pressed={on}
+                style={{
+                  flex: 1, height: 64, borderRadius: 12, border: '1px solid rgba(255,255,255,.2)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+                  background: on ? 'var(--mint)' : 'rgba(255,255,255,.06)', color: on ? 'var(--bg)' : 'var(--text)',
+                }}
+              >
+                <span className="display" style={{ fontSize: 24, lineHeight: 1 }}>Pack {n}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, opacity: 0.8 }}>{played ? 'Played' : 'New'}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Join card */}
       <div className="frost enter" style={{ position: 'absolute', left: 48, bottom: 84, display: 'flex', alignItems: 'center', gap: 20, padding: '14px 24px 14px 14px', borderRadius: 22, animationDelay: '120ms' }}>

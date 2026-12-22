@@ -1,6 +1,6 @@
 import { get, onDisconnect, onValue, ref, set, update, type Unsubscribe } from 'firebase/database';
 import { closestTiming, RANKED_TIMING } from '../lib/timing';
-import { DEFAULT_PLAN, freshCount, questionsForRound, TIMERS, topicOf } from '../lib/bank';
+import { DEFAULT_PLAN, freshCount, packsIn, questionsForRound, TIMERS, topicOf } from '../lib/bank';
 import { loadHistory, saveHistory, type PlayHistory } from '../lib/history';
 import { db, ensureUser, serverNow } from '../lib/firebase';
 import {
@@ -38,6 +38,8 @@ export interface HostPrivate {
   roundQs: string[];
   qIdx: number;
   finalId: string | null;
+  /** Practice: the pack this game plays, or null when the questions aren't in packs. */
+  pack: number | null;
   /** This game's number in the TV's play history (0 before the game starts). */
   game: number;
   /** Ranked: secret correct order of public item ids for the live question. */
@@ -98,6 +100,7 @@ export const UNDO_HOLD_MS = 2500;
 
 export class HostEngine {
   readonly code: string;
+  /** Every question loaded. Rounds pick from `playable()`. */
   readonly pool: Question[];
   /** A practice game: its own questions and history, and robots on empty teams. */
   readonly practice: boolean;
@@ -142,7 +145,7 @@ export class HostEngine {
       }
       const e = new HostEngine(code, pool, practice);
       e.state = { ...INITIAL_STATE };
-      e.priv = emptyPrivate();
+      e.priv = { ...emptyPrivate(), pack: e.nextPack() };
       await update(ref(db, `rooms/${code}`), {
         state: e.state,
         teams: null,
@@ -174,6 +177,7 @@ export class HostEngine {
     const [st, pv] = await Promise.all([get(ref(db, `rooms/${code}/state`)), get(ref(db, `rooms/${code}/host`))]);
     e.state = { ...INITIAL_STATE, ...(st.val() ?? {}) };
     e.priv = { ...emptyPrivate(), ...(pv.val() ?? {}) };
+    e.priv.pack ??= e.nextPack(); // a room opened before there were packs
     e.attach();
     if (e.state.question) e.watchQuestion(e.state.question.key);
     return e;
@@ -462,9 +466,33 @@ export class HostEngine {
     await this.setState({ plan });
   }
 
+  /** The questions this game can use: the whole bank, or the chosen practice pack. */
+  playable(): Question[] {
+    const { pack } = this.priv;
+    return pack == null ? this.pool : this.pool.filter((q) => q.pack === pack);
+  }
+
+  /** Practice packs, and whether this TV has started a game with each. Empty in the real game. */
+  packs() {
+    return packsIn(this.pool).map((n) => ({ n, played: this.pool.some((q) => q.pack === n && this.lastPlayed(q.id)) }));
+  }
+
+  /** The first pack nobody has played here, or once all are played, the one played longest ago. */
+  private nextPack(): number | null {
+    const last = (n: number) => Math.max(...this.pool.filter((q) => q.pack === n).map((q) => this.lastPlayed(q.id)));
+    return packsIn(this.pool).reduce<number | null>((best, n) => (best == null || last(n) < last(best) ? n : best), null);
+  }
+
+  async setPack(n: number) {
+    if (this.state.phase !== 'lobby' || !packsIn(this.pool).includes(n)) return;
+    this.priv.pack = n;
+    this.emit();
+    await this.savePrivate();
+  }
+
   /** Never-played questions per mechanic, so the lobby can warn before repeats. */
   available(mechanic: Mechanic) {
-    return freshCount(this.pool, mechanic, new Set(Object.keys(this.priv.used)), this.lastPlayed);
+    return freshCount(this.playable(), mechanic, new Set(Object.keys(this.priv.used)), this.lastPlayed);
   }
 
   /** Forget which questions earlier games used (the lobby offers this once repeats loom). */
@@ -505,7 +533,7 @@ export class HostEngine {
       this.history.games = this.priv.game;
       saveHistory(this.history, this.practice);
       // Finals from earlier games are avoided for as long as the bank has fresh ones.
-      this.priv.finalId = questionsForRound(this.pool, 'final', 1, { lastPlayed: this.lastPlayed })[0]?.id ?? null;
+      this.priv.finalId = questionsForRound(this.playable(), 'final', 1, { lastPlayed: this.lastPlayed })[0]?.id ?? null;
       await this.beginRound(1);
     });
   }
@@ -517,7 +545,7 @@ export class HostEngine {
     while (i <= plan.length && plan[i - 1].count <= 0) i++;
     if (i > plan.length) return this.beginWager();
     const r = plan[i - 1];
-    const qs = questionsForRound(this.pool, r.mechanic, r.count, this.pickOptions());
+    const qs = questionsForRound(this.playable(), r.mechanic, r.count, this.pickOptions());
     if (!qs.length) return this.beginRound(i + 1);
     this.priv.roundQs = qs.map((q) => q.id);
     this.priv.qIdx = 0;
@@ -1000,7 +1028,7 @@ export class HostEngine {
   /** Back to the lobby with the same players and teams, scores reset. */
   async playAgain() {
     await this.exclusive(async () => {
-      this.priv = emptyPrivate();
+      this.priv = { ...emptyPrivate(), pack: this.nextPack() };
       const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null, ...this.robots.clear() };
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
       await this.setState({ ...INITIAL_STATE, plan: this.state.plan }, paths);
@@ -1014,6 +1042,7 @@ function emptyPrivate(): HostPrivate {
     roundQs: [],
     qIdx: 0,
     finalId: null,
+    pack: null,
     game: 0,
     rankedCorrect: null,
     speedAnswer: null,
