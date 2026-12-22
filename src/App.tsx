@@ -12,7 +12,8 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={null}>
         <Routes>
-          <Route path="/host" element={<HostApp />} />
+          <Route path="/host" element={<HostApp key="host" />} />
+          <Route path="/practice" element={<HostApp key="practice" practice />} />
           <Route path="/review" element={<ReviewApp />} />
           <Route path="/remote" element={<RemoteApp />} />
           <Route path="*" element={<PlayerApp />} />

@@ -41,7 +41,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
 
       {/* Title */}
       <div className="enter" style={{ position: 'absolute', left: 56, top: 44, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '.28em', color: 'rgba(247,243,234,.85)' }}>CHRISTMAS TRIVIA · 2026</span>
+        <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '.28em', color: engine.practice ? 'var(--mint)' : 'rgba(247,243,234,.85)' }}>{engine.practice ? 'PRACTICE GAME' : 'CHRISTMAS TRIVIA · 2026'}</span>
         <h1 className="display" style={{ margin: 0, fontSize: 92, lineHeight: 0.9, color: 'var(--gold)', textShadow: '0 0 40px rgba(240,185,65,.5), 0 3px 0 rgba(0,0,0,.35)' }}>
           Operation
           <br />
@@ -97,7 +97,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
               >
                 <TeamTitle engine={engine} t={t} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', minHeight: 0 }}>
-                  {n === 0 && <span style={{ fontSize: 14, color: 'rgba(247,243,234,.55)', padding: '6px 4px' }}>Waiting for players…</span>}
+                  {n === 0 && <span style={{ fontSize: 14, color: 'rgba(247,243,234,.55)', padding: '6px 4px' }}>{engine.practice && playerCount > 0 ? 'A robot will play' : 'Waiting for players…'}</span>}
                   {list.map((p) => (
                     <div
                       key={p.uid}
@@ -159,7 +159,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
           </button>
           <span style={{ flexGrow: 1 }} />
           <button className="btn btn-primary" style={{ height: 50, minHeight: 50, fontSize: engine.canStart() ? 18 : 15, padding: '0 22px', whiteSpace: 'nowrap' }} disabled={!engine.canStart()} onClick={() => void engine.start()}>
-            {engine.canStart() ? 'Start game' : 'Need players on 2 teams'}
+            {engine.canStart() ? 'Start game' : engine.practice ? 'Join on your phone first' : 'Need players on 2 teams'}
           </button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -190,7 +190,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
           </span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13, color: 'rgba(247,243,234,.6)', whiteSpace: 'nowrap' }}>
-          <span>Point at a name to crown or remove · drag to move</span>
+          <span>{engine.practice ? 'Robots play any team without a person on it' : 'Point at a name to crown or remove · drag to move'}</span>
           {repeats && (
             <span style={{ color: 'var(--gold)' }}>
               Some will repeat.{' '}

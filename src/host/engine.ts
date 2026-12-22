@@ -14,6 +14,8 @@ import {
   scoreSurvey,
   textMatches,
 } from '../lib/scoring';
+import { isRobot } from '../lib/robots';
+import { Robots } from './robots';
 import { balanceTeams, roomCode, shuffle } from '../lib/teams';
 import {
   TEAM_IDS,
@@ -97,12 +99,15 @@ export const UNDO_HOLD_MS = 2500;
 export class HostEngine {
   readonly code: string;
   readonly pool: Question[];
+  /** A practice game: its own questions and history, and robots on empty teams. */
+  readonly practice: boolean;
+  private readonly robots = new Robots(this);
   state: GameState = { ...INITIAL_STATE };
   teams: Partial<Record<TeamId, Team>> = {};
   players: Record<string, Player> = {};
   priv: HostPrivate = emptyPrivate();
   /** Questions this TV has played in earlier games (see lib/history). */
-  private history: PlayHistory = loadHistory();
+  private history: PlayHistory;
   /** Live data the host reads for the current question. */
   answers: Partial<Record<TeamId, TeamAnswer>> = {};
   buzzes: Partial<Record<TeamId, Buzz>> = {};
@@ -115,15 +120,17 @@ export class HostEngine {
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   private busy = false;
 
-  private constructor(code: string, pool: Question[]) {
+  private constructor(code: string, pool: Question[], practice: boolean) {
     this.code = code;
     this.pool = pool;
+    this.practice = practice;
+    this.history = loadHistory(practice);
   }
 
   // ---------- Lifecycle ----------
 
   /** Claims a fresh room code and sets up an empty lobby. */
-  static async create(pool: Question[]): Promise<HostEngine> {
+  static async create(pool: Question[], practice = false): Promise<HostEngine> {
     const user = await ensureUser();
     for (let attempt = 0; attempt < 20; attempt++) {
       const code = roomCode();
@@ -133,7 +140,7 @@ export class HostEngine {
       } catch {
         continue; // taken by a live room
       }
-      const e = new HostEngine(code, pool);
+      const e = new HostEngine(code, pool, practice);
       e.state = { ...INITIAL_STATE };
       e.priv = emptyPrivate();
       await update(ref(db, `rooms/${code}`), {
@@ -159,11 +166,11 @@ export class HostEngine {
   }
 
   /** Reconnects to a room this browser is hosting (after a reload). */
-  static async resume(code: string, pool: Question[]): Promise<HostEngine | null> {
+  static async resume(code: string, pool: Question[], practice = false): Promise<HostEngine | null> {
     const user = await ensureUser();
     const meta = await get(ref(db, `rooms/${code}/meta`));
     if (meta.val()?.hostUid !== user.uid) return null;
-    const e = new HostEngine(code, pool);
+    const e = new HostEngine(code, pool, practice);
     const [st, pv] = await Promise.all([get(ref(db, `rooms/${code}/state`)), get(ref(db, `rooms/${code}/host`))]);
     e.state = { ...INITIAL_STATE, ...(st.val() ?? {}) };
     e.priv = { ...emptyPrivate(), ...(pv.val() ?? {}) };
@@ -247,7 +254,7 @@ export class HostEngine {
 
   // ---------- Writes ----------
 
-  private async write(paths: Record<string, unknown>) {
+  async write(paths: Record<string, unknown>) {
     const full: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(paths)) full[`rooms/${this.code}/${k}`] = v === undefined ? null : v;
     await update(ref(db), full);
@@ -416,14 +423,19 @@ export class HostEngine {
   private autoAssignNewPlayers() {
     const ids = this.activeTeamIds();
     if (!ids.length) return;
-    const unplaced = Object.keys(this.players).filter((u) => !this.teamOf(u));
+    const unplaced = Object.keys(this.players).filter((u) => !this.teamOf(u) && !isRobot(u));
     if (!unplaced.length) return;
     const paths: Record<string, unknown> = {};
-    const sizes = Object.fromEntries(ids.map((t) => [t, Object.keys(this.teams[t]!.members ?? {}).length])) as Record<TeamId, number>;
+    const sizes = Object.fromEntries(ids.map((t) => [t, Object.keys(this.teams[t]!.members ?? {}).filter((u) => !isRobot(u)).length])) as Record<TeamId, number>;
     for (const uid of unplaced) {
       const t = ids.reduce((a, b) => (sizes[b] < sizes[a] ? b : a));
       sizes[t]++;
       paths[`teams/${t}/members/${uid}`] = true;
+      if (isRobot(this.teams[t]!.captain)) {
+        // A person takes over from the robot, score and all.
+        Object.assign(paths, this.robots.removeFrom(t), { [`teams/${t}/captain`]: uid });
+        this.teams[t] = { ...this.teams[t]!, captain: uid, members: {} };
+      }
       if (!this.teams[t]!.captain && !Object.keys(paths).some((p) => p === `teams/${t}/captain`)) paths[`teams/${t}/captain`] = uid;
       // Optimistic, so a burst of joins doesn't stack everyone on one team.
       this.teams[t] = { ...this.teams[t]!, members: { ...(this.teams[t]!.members ?? {}), [uid]: true } };
@@ -439,6 +451,7 @@ export class HostEngine {
 
   canStart() {
     const ids = this.activeTeamIds();
+    if (this.practice) return ids.length >= 2 && ids.some((t) => this.teams[t]!.captain);
     return ids.length >= 2 && ids.every((t) => this.teams[t]!.captain);
   }
 
@@ -457,7 +470,7 @@ export class HostEngine {
   /** Forget which questions earlier games used (the lobby offers this once repeats loom). */
   resetHistory() {
     this.history = { games: 0, seen: {} };
-    saveHistory(this.history);
+    saveHistory(this.history, this.practice);
     this.emit();
   }
 
@@ -465,10 +478,10 @@ export class HostEngine {
 
   /** Records a question as played the moment it's shown, so an abandoned game only burns what people saw. */
   private markPlayed(id: string) {
-    this.history = loadHistory(); // another tab may have played since
+    this.history = loadHistory(this.practice); // another tab may have played since
     this.history.seen[id] = Math.max(this.priv.game, 1);
     this.history.games = Math.max(this.history.games, this.priv.game);
-    saveHistory(this.history);
+    saveHistory(this.history, this.practice);
   }
 
   private pickOptions() {
@@ -484,13 +497,13 @@ export class HostEngine {
   async start() {
     await this.exclusive(async () => {
       if (this.state.phase !== 'lobby' || !this.canStart()) return;
-      const paths: Record<string, unknown> = {};
+      const paths: Record<string, unknown> = this.practice ? this.robots.fill() : {};
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
       await this.write(paths);
-      this.history = loadHistory();
+      this.history = loadHistory(this.practice);
       this.priv.game = this.history.games + 1;
       this.history.games = this.priv.game;
-      saveHistory(this.history);
+      saveHistory(this.history, this.practice);
       // Finals from earlier games are avoided for as long as the bank has fresh ones.
       this.priv.finalId = questionsForRound(this.pool, 'final', 1, { lastPlayed: this.lastPlayed })[0]?.id ?? null;
       await this.beginRound(1);
@@ -517,7 +530,7 @@ export class HostEngine {
     return this.state.plan[this.state.round - 1]?.multiplier ?? 1;
   }
 
-  private current(): Question | null {
+  current(): Question | null {
     const id = this.state.phase === 'final' || this.state.phase === 'finalReveal' || this.state.phase === 'wager'
       ? this.priv.finalId
       : this.priv.roundQs[this.priv.qIdx];
@@ -580,6 +593,7 @@ export class HostEngine {
   }
 
   private async onTick() {
+    if (this.practice) this.robots.tick();
     const s = this.state;
     if (s.deadline == null || serverNow() < s.deadline) return;
     if (s.phase === 'question' && s.judging) {
@@ -741,8 +755,13 @@ export class HostEngine {
   // they bank the points shown at the moment they buzzed. Wrong (or out of time): that team is
   // locked out and typing resumes for everyone else. No host judging.
 
+  /** Time (ms) the live question takes to type out in full. */
+  typingTotal() {
+    return this.state.question ? typingMs(this.state.question) : 0;
+  }
+
   /** Typing time (ms) elapsed at server time `at`. */
-  private typedAt(at: number) {
+  typedAt(at: number) {
     const ty = this.state.typing;
     if (!ty) return 0;
     return ty.elapsed + (ty.since == null ? 0 : Math.max(0, at - ty.since));
@@ -982,7 +1001,7 @@ export class HostEngine {
   async playAgain() {
     await this.exclusive(async () => {
       this.priv = emptyPrivate();
-      const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null };
+      const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null, ...this.robots.clear() };
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
       await this.setState({ ...INITIAL_STATE, plan: this.state.plan }, paths);
     });

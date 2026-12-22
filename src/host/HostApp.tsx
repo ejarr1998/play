@@ -20,10 +20,12 @@ import { FinalQuestion, FinalReveal } from './screens/Final';
 import { GameOver } from './screens/GameOver';
 
 const HOST_ROOM = 'play:hostRoom';
+const PRACTICE_ROOM = 'play:practiceRoom';
 
 /** Questions marked "cut" on the review page are left out of the game. */
-async function loadPlayablePool(): Promise<Question[]> {
-  const [bank] = await Promise.all([loadBank(), ensureUser()]);
+async function loadPlayablePool(practice: boolean): Promise<Question[]> {
+  const [bank] = await Promise.all([loadBank(practice ? '/practice.json' : '/questions.json'), ensureUser()]);
+  if (practice) return bank;
   try {
     const review = (await get(ref(db, 'review'))).val() as Record<string, string> | null;
     if (review) return bank.filter((q) => review[q.id] !== 'cut');
@@ -33,7 +35,9 @@ async function loadPlayablePool(): Promise<Question[]> {
   return bank;
 }
 
-export default function HostApp() {
+/** `practice` (the /practice page) is the same game with its own questions, and robots on empty teams. */
+export default function HostApp({ practice = false }: { practice?: boolean }) {
+  const roomKey = practice ? PRACTICE_ROOM : HOST_ROOM;
   const [engine, setEngine] = useState<HostEngine | null>(null);
   const [pool, setPool] = useState<Question[] | null>(null);
   const [error, setError] = useState('');
@@ -41,16 +45,16 @@ export default function HostApp() {
   const [, rerender] = useReducer((x: number) => x + 1, 0);
 
   useEffect(() => {
-    document.title = 'Operation Play · TV';
+    document.title = practice ? 'Operation Play · Practice' : 'Operation Play · TV';
     let live = true;
     (async () => {
       try {
-        const p = await loadPlayablePool();
+        const p = await loadPlayablePool(practice);
         if (!live) return;
         setPool(p);
-        const code = localStorage.getItem(HOST_ROOM);
+        const code = localStorage.getItem(roomKey);
         if (code) {
-          const e = await HostEngine.resume(code, p);
+          const e = await HostEngine.resume(code, p, practice);
           if (e && live && e.state.phase !== 'over') setEngine(e);
           else e?.dispose();
         }
@@ -63,7 +67,7 @@ export default function HostApp() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [practice, roomKey]);
 
   useEffect(() => {
     if (!engine) return;
@@ -85,18 +89,18 @@ export default function HostApp() {
     unlockAudio();
     try {
       engine?.dispose();
-      const e = await HostEngine.create(pool);
-      localStorage.setItem(HOST_ROOM, e.code);
+      const e = await HostEngine.create(pool, practice);
+      localStorage.setItem(roomKey, e.code);
       setEngine(e);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
-  }, [pool, engine, unlockAudio]);
+  }, [pool, engine, unlockAudio, practice, roomKey]);
 
   if (!engine) {
     return (
       <Stage>
-        <Splash ready={!!pool && !resuming} error={error} onStart={newGame} count={pool?.length ?? 0} />
+        <Splash practice={practice} ready={!!pool && !resuming} error={error} onStart={newGame} count={pool?.length ?? 0} />
       </Stage>
     );
   }
@@ -153,26 +157,32 @@ export default function HostApp() {
       <div key={s.phase + (s.question?.key ?? '')} className={s.phase !== 'lobby' ? 'tv-frost' : undefined} style={{ position: 'absolute', inset: 0 }}>
         {screen}
       </div>
+      {practice && s.phase !== 'lobby' && (
+        <span className="tag" style={{ position: 'absolute', left: '50%', top: 12, transform: 'translateX(-50%)', zIndex: 80, background: 'var(--mint)' }}>Practice</span>
+      )}
       <HostControls engine={engine} onUnlock={unlockAudio} />
     </Stage>
   );
 }
 
-function Splash({ ready, error, onStart, count }: { ready: boolean; error: string; onStart: () => void; count: number }) {
+function Splash({ practice, ready, error, onStart, count }: { practice: boolean; ready: boolean; error: string; onStart: () => void; count: number }) {
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-      <span className="eyebrow">Christmas Trivia · 2026</span>
+      <span className="eyebrow" style={practice ? { color: 'var(--mint)' } : undefined}>{practice ? 'Practice game · none of these questions are in the real one' : 'Christmas Trivia · 2026'}</span>
       <h1 className="display" style={{ margin: 0, fontSize: 120, lineHeight: 1, color: 'var(--gold)' }}>
         Operation Play
       </h1>
       {error ? (
         <p style={{ color: 'var(--red)', fontSize: 20, maxWidth: 760, textAlign: 'center' }}>{error}</p>
       ) : (
-        <p style={{ color: 'var(--muted)', fontSize: 20, margin: 0 }}>{ready ? `${count} questions loaded` : 'Loading…'}</p>
+        <p style={{ color: 'var(--muted)', fontSize: 20, margin: 0 }}>{ready ? `${count} ${practice ? 'practice ' : ''}questions loaded` : 'Loading…'}</p>
       )}
       <button className="btn btn-primary" style={{ height: 64, fontSize: 20, padding: '0 36px' }} disabled={!ready} onClick={onStart} autoFocus>
-        Open the lobby
+        {practice ? 'Open the practice lobby' : 'Open the lobby'}
       </button>
+      <a href={practice ? '/host' : '/practice'} style={{ color: 'var(--muted)', fontSize: 16 }}>
+        {practice ? 'Go to the real game' : 'Play a practice game first'}
+      </a>
       <p style={{ color: 'var(--faint)', fontSize: 15, margin: 0 }}>Put this screen on the TV. Sound comes from here.</p>
     </div>
   );

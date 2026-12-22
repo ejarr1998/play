@@ -13,7 +13,8 @@
     "deploy": "npm run build && firebase deploy --only hosting,database",
     "dev:emu": "VITE_EMULATOR=1 vite --host",
     "emulators": "firebase emulators:start --only auth,database",
-    "e2e": "node tests/e2e/game.cjs"
+    "e2e": "node tests/e2e/game.cjs",
+    "e2e:practice": "node tests/e2e/practice.cjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

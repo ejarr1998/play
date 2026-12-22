@@ -1,18 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PLAN } from '../src/lib/bank';
-import { matchSurvey } from '../src/lib/scoring';
+import { DEFAULT_PLAN, validateQuestion } from '../src/lib/bank';
+import { matchSurvey, normalize } from '../src/lib/scoring';
 import type { Question, QuestionBank } from '../src/lib/types';
 
-// Content rules for the real question bank, on top of the schema checks in bank.test.ts.
-const bank = JSON.parse(readFileSync(new URL('../public/questions.json', import.meta.url), 'utf8')) as QuestionBank;
-const qs = bank.questions as (Question & { verified?: string })[];
-const of = <M extends Question['mechanic']>(m: M) => qs.filter((q) => q.mechanic === m) as Extract<Question, { mechanic: M }>[];
+// Content rules for the question banks, on top of the schema checks in bank.test.ts.
+const load = (file: string) => (JSON.parse(readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8')) as QuestionBank).questions;
 
-describe('question bank content', () => {
-  it('has at least three full games of every round, plus the final', () => {
-    for (const r of DEFAULT_PLAN) expect(of(r.mechanic).length, r.mechanic).toBeGreaterThanOrEqual(r.count * 3);
-    expect(of('final').length).toBeGreaterThanOrEqual(3);
+describe.each([
+  { file: 'questions.json', games: 3 },
+  { file: 'practice.json', games: 2 },
+])('question content: $file', ({ file, games }) => {
+  const qs = load(file);
+  const of = <M extends Question['mechanic']>(m: M) => qs.filter((q) => q.mechanic === m) as Extract<Question, { mechanic: M }>[];
+
+  it(`has at least ${games} full games of every round, plus the final`, () => {
+    for (const r of DEFAULT_PLAN) expect(of(r.mechanic).length, r.mechanic).toBeGreaterThanOrEqual(r.count * games);
+    expect(of('final').length).toBeGreaterThanOrEqual(games);
   });
 
   it('every answer that is not a survey estimate cites a source', () => {
@@ -70,5 +74,33 @@ describe('question bank content', () => {
         }),
       );
     expect(bad).toEqual([]);
+  });
+});
+
+describe('practice questions', () => {
+  const real = load('questions.json');
+  const practice = load('practice.json');
+
+  it('are all playable, with unique ids', () => {
+    expect(practice.map((q) => [q.id, validateQuestion(q)] as const).filter(([, e]) => e.length)).toEqual([]);
+    expect(new Set(practice.map((q) => q.id)).size).toBe(practice.length);
+  });
+
+  it('share nothing with the real game', () => {
+    const ids = new Set(real.map((q) => q.id));
+    const prompts = new Set(real.map((q) => normalize(q.prompt)));
+    expect(practice.filter((q) => ids.has(q.id) || prompts.has(normalize(q.prompt))).map((q) => q.id)).toEqual([]);
+  });
+
+  it('do not give away a typed or picked answer from the real game', () => {
+    // Survey boards only list everyday words, and a bowling "turkey" says nothing about the country.
+    const harmless = new Set(['sp-st-nick']);
+    const text = practice.filter((q) => q.mechanic !== 'survey').map((q) => ({ id: q.id, words: ` ${normalize(JSON.stringify({ ...q, source: '', id: '' }))} ` }));
+    const leaks = real.flatMap((r) =>
+      (r.mechanic === 'speed' || r.mechanic === 'final') && r.answer.length > 3 && !harmless.has(r.id)
+        ? text.filter((p) => p.words.includes(` ${normalize(r.answer)} `)).map((p) => `${p.id} mentions "${r.answer}" (${r.id})`)
+        : [],
+    );
+    expect(leaks).toEqual([]);
   });
 });

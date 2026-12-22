@@ -6,6 +6,7 @@ Christmas party trivia for 6 to 12 people. The TV runs the show; everyone plays 
 
 - **TV:** open `/host` on a laptop plugged into the TV. Sound comes from the TV.
 - **Phones:** scan the QR code on the TV (or go to the site and type the 4-letter room code).
+- **Practice:** open `/practice` instead of `/host`. Same game, different questions (`public/practice.json`, enough for two full games), and robots play any team without a person on it, so one phone is enough. It never uses up questions in the real game.
 - **Question review:** `/review` lists every question with its answer and source. Mark each one Keep, Fix or Cut. Cut questions are left out of games straight away.
 
 ## The game
@@ -58,6 +59,7 @@ The emulators need Java 21 or newer. `npm run dev` (without `:emu`) talks to the
 npm test            # scoring, bank validation, question content
 npm run test:rules  # security rules, run against the emulators
 npm run e2e         # full game with one TV and five phones (needs emulators + dev:emu running, and Playwright)
+npm run e2e:practice # practice game with one phone against robots (same setup)
 ```
 
 ## Deploying
@@ -84,4 +86,4 @@ To deploy by hand instead: `npx firebase login`, then `npm run deploy`.
 - Firebase Realtime Database for live state. The TV's browser is the game engine (`src/host/engine.ts`): it holds the answers privately, scores, and writes the public state. Phones write only their own suggestions, answers, buzzes and wagers, and `database.rules.json` enforces who may write what and when.
 - Fair buzzing: each phone stamps its press in server time, corrected for its clock offset, and the engine orders buzzes by press time (capped at 1 second of latency credit).
 - All animations are timed from the server time each phase began, so the TV and every phone hit the big moments together. Sounds are synthesized in the browser (no audio files).
-- Questions live in `public/questions.json`. `npm test` validates every question.
+- Questions live in `public/questions.json` (practice ones in `public/practice.json`). `npm test` validates every question.

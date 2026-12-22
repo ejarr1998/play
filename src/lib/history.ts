@@ -7,11 +7,12 @@ export interface PlayHistory {
   seen: Record<string, number>;
 }
 
-const KEY = 'play:history';
+/** Practice games keep their own history, so they never use up or reset the real one. */
+const key = (practice: boolean) => (practice ? 'play:practiceHistory' : 'play:history');
 
-export function loadHistory(): PlayHistory {
+export function loadHistory(practice = false): PlayHistory {
   try {
-    const h = JSON.parse(localStorage.getItem(KEY) ?? '') as PlayHistory;
+    const h = JSON.parse(localStorage.getItem(key(practice)) ?? '') as PlayHistory;
     if (typeof h?.games === 'number' && h.seen && typeof h.seen === 'object') return h;
   } catch {
     /* none yet, or unreadable */
@@ -19,9 +20,9 @@ export function loadHistory(): PlayHistory {
   return { games: 0, seen: {} };
 }
 
-export function saveHistory(h: PlayHistory) {
+export function saveHistory(h: PlayHistory, practice = false) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(h));
+    localStorage.setItem(key(practice), JSON.stringify(h));
   } catch {
     /* private mode or full: repeats become possible, nothing else breaks */
   }
