@@ -65,8 +65,14 @@ jobs:
           rm -f "$key"
           url=$(grep -o 'https://play-f6b40--practice[^"]*' out.json | head -1)
           echo "::notice::Practice link: $url/practice"
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$url/practice")" = 200
-          curl -sf "$url/practice.json" | grep -q 'pr-cl-culkin-age'
+          # A new link takes a few seconds to answer everywhere.
+          for i in $(seq 1 12); do
+            if curl -sf "$url/practice" | grep -q 'id="root"' && curl -sf "$url/practice.json" | grep 'pr-cl-culkin-age' > /dev/null; then
+              echo "::notice::Practice link answers"; exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
       - name: No deploy key yet
         if: env.HAS_DEPLOY_KEY != 'true'
