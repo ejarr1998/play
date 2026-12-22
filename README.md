@@ -6,7 +6,7 @@ Christmas party trivia for 6 to 12 people. The TV runs the show; everyone plays 
 
 - **TV:** open `/host` on a laptop plugged into the TV. Sound comes from the TV.
 - **Phones:** scan the QR code on the TV (or go to the site and type the 4-letter room code).
-- **Practice:** open `/practice` instead of `/host`. Same game, different questions (`public/practice.json`, enough for two full games), and robots play any team without a person on it, so one phone is enough. It never uses up questions in the real game.
+- **Practice:** open `/practice` instead of `/host`. Same game, different questions (`public/practice.json`), ending in Push Your Luck. The questions come in three packs, each exactly one whole game; pick one in the lobby. After a game the next unplayed pack is picked for you. And robots play any team without a person on it, so one phone is enough. It never uses up questions in the real game.
 - **Question review:** `/review` lists every question with its answer and source. Mark each one Keep, Fix or Cut. Cut questions are left out of games straight away.
 
 ## The game
@@ -19,7 +19,7 @@ Up to 4 teams; a player on their own is a team of one. Each team has a captain. 
 | Ranked (4) | Drag four things into order | 100 per item in place, +200 for all four |
 | Speed Round (8) | The question types out word by word while the points drain from 1,000 to 100. Anyone can buzz. The buzzing team gets 4 choices on every phone and 5 seconds; the first tap from anyone on the team counts. Wrong locks that team out and the question carries on for everyone else | What was on the line at the buzz |
 | Survey Says ×2 (4) | Three guesses at the top answers | Share of people × 10, doubled |
-| Final Wager | See the category, bet up to your score (or 500), then answer | ± the wager |
+| Push Your Luck (final) | Six questions, each worth more. Before each, climb for full points or bank what you have | Right: full value if climbing, a quarter if banking. A miss while climbing drops you to your last bank |
 
 The host can change how many questions each round has in the lobby.
 
@@ -87,3 +87,17 @@ To deploy by hand instead: `npx firebase login`, then `npm run deploy`.
 - Fair buzzing: each phone stamps its press in server time, corrected for its clock offset, and the engine orders buzzes by press time (capped at 1 second of latency credit).
 - All animations are timed from the server time each phase began, so the TV and every phone hit the big moments together. Sounds are synthesized in the browser (no audio files).
 - Questions live in `public/questions.json` (practice ones in `public/practice.json`). `npm test` validates every question.
+
+## Push Your Luck (the final round)
+
+Open `/climb` on the TV to play only this round. Robots take any team nobody joins. Rules and point
+values are in `src/lib/climb.ts`, the round itself in `src/host/climb.ts`, and the questions in
+`public/climb.json` (the ones marked `reserve` are kept out of playtests). It uses the same database
+paths and rules as every other round. Practice games end with it too, using their own questions from
+`public/practice.json`. `/host?final=wager` ends the game with the older Final Wager instead;
+`DEFAULT_FINALE` in `src/lib/bank.ts` sets which one is normal.
+
+The round opens with a title card, then a 29-second how-to-play (`src/host/screens/ClimbHowTo.tsx`,
+timings in `HOW_TIMING`) and a rules card that waits for the host. Next skips the how-to; H replays it.
+
+End-to-end check: `node tests/e2e/climb.cjs` with the emulators running.

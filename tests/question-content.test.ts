@@ -18,6 +18,10 @@ describe.each([
     for (const r of DEFAULT_PLAN) expect(of(r.mechanic).length, r.mechanic).toBeGreaterThanOrEqual(r.count * games);
   });
 
+  it.runIf(file === 'questions.json')('has at least three questions for the older Final Wager', () => {
+    expect(of('final').length).toBeGreaterThanOrEqual(3);
+  });
+
   it('every answer that is not a survey estimate cites a source', () => {
     const missing = qs.filter((q) => q.verified !== 'estimate' && !q.source?.trim()).map((q) => q.id);
     expect(missing).toEqual([]);

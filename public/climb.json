@@ -1,0 +1,523 @@
+{
+ "version": 1,
+ "questions": [
+  {
+   "id": "cb-wet-bandits",
+   "clash": "sp-wet-bandits",
+   "mechanic": "climb",
+   "step": 1,
+   "category": "Christmas Movies",
+   "difficulty": 1,
+   "prompt": "In \"Home Alone\", what do burglars Harry and Marv call themselves?",
+   "answer": "The Wet Bandits",
+   "choices": [
+    "The Slippery Bandits",
+    "The Midnight Burglars",
+    "The Silver Foxes"
+   ],
+   "fact": "They leave the taps running in every house they rob.",
+   "source": "https://en.wikipedia.org/wiki/Home_Alone",
+   "verified": "source"
+  },
+  {
+   "id": "cb-leg-lamp",
+   "mechanic": "climb",
+   "step": 1,
+   "category": "Christmas Movies",
+   "difficulty": 1,
+   "prompt": "In \"A Christmas Story\", the dad wins a \"major award\". What is it?",
+   "answer": "A leg-shaped lamp",
+   "choices": [
+    "A bowling trophy",
+    "A new furnace",
+    "A Christmas turkey"
+   ],
+   "fact": "Author Jean Shepherd got the idea from an illuminated Nehi soda ad.",
+   "source": "https://www.mentalfloss.com/article/54241/10-important-facts-about-christmas-storys-leg-lamp",
+   "verified": "source"
+  },
+  {
+   "id": "cb-jello",
+   "mechanic": "climb",
+   "step": 1,
+   "category": "TV",
+   "difficulty": 1,
+   "prompt": "In the first episode of \"The Office\", Jim hides Dwight's stapler inside what?",
+   "answer": "Jell-O",
+   "choices": [
+    "A block of ice",
+    "A birthday cake",
+    "The ceiling"
+   ],
+   "source": "https://www.phillyvoice.com/the-office-stapler-prank-jell-o-gelatin-mold-kit-contest/",
+   "verified": "source"
+  },
+  {
+   "id": "cb-elf-syrup",
+   "mechanic": "climb",
+   "step": 1,
+   "category": "Christmas Movies",
+   "difficulty": 1,
+   "prompt": "In \"Elf\", what does Buddy pour all over his spaghetti?",
+   "answer": "Maple syrup",
+   "choices": [
+    "Hot chocolate",
+    "Eggnog",
+    "Ketchup"
+   ],
+   "source": "https://www.foodnetwork.com/fn-dish/news/best-food-moments-in-elf",
+   "verified": "source",
+   "reserve": true
+  },
+  {
+   "id": "cb-vatican",
+   "mechanic": "climb",
+   "step": 1,
+   "category": "Geography",
+   "difficulty": 1,
+   "prompt": "What is the smallest country in the world by area?",
+   "answer": "Vatican City",
+   "choices": [
+    "Monaco",
+    "San Marino",
+    "Liechtenstein"
+   ],
+   "fact": "About 0.44 square kilometers, or 109 acres. Monaco is second.",
+   "source": "https://en.wikipedia.org/wiki/Vatican_City",
+   "verified": "source"
+  },
+  {
+   "id": "cb-marzipan",
+   "mechanic": "climb",
+   "step": 2,
+   "category": "Food",
+   "difficulty": 1,
+   "prompt": "Marzipan is traditionally made from sugar and which ground nut?",
+   "answer": "Almond",
+   "choices": [
+    "Hazelnut",
+    "Pistachio",
+    "Walnut"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Marzipan",
+   "verified": "source"
+  },
+  {
+   "id": "cb-bones",
+   "mechanic": "climb",
+   "step": 2,
+   "category": "Science",
+   "difficulty": 1,
+   "prompt": "How many bones does a typical adult human have?",
+   "answer": "206",
+   "choices": [
+    "186",
+    "226",
+    "306"
+   ],
+   "fact": "Babies start with closer to 300. Many fuse as they grow.",
+   "source": "https://case.edu/news/anatomys-darin-croft-explains-why-adults-have-nearly-100-fewer-bones-when-they-are-born",
+   "verified": "source"
+  },
+  {
+   "id": "cb-brightside",
+   "mechanic": "climb",
+   "step": 2,
+   "category": "Music",
+   "difficulty": 1,
+   "prompt": "\"Mr. Brightside\" was the debut single of which band?",
+   "answer": "The Killers",
+   "choices": [
+    "The Strokes",
+    "Franz Ferdinand",
+    "Fall Out Boy"
+   ],
+   "fact": "It never hit No. 1 in the UK, but it has spent about ten years' worth of weeks on the chart there.",
+   "source": "https://www.guinnessworldrecords.com/world-records/70079-longest-stay-on-uk-singles-chart",
+   "verified": "source"
+  },
+  {
+   "id": "cb-ottawa",
+   "mechanic": "climb",
+   "step": 2,
+   "category": "Geography",
+   "difficulty": 1,
+   "prompt": "What is the capital of Canada?",
+   "answer": "Ottawa",
+   "choices": [
+    "Toronto",
+    "Montreal",
+    "Vancouver"
+   ],
+   "source": "https://www.thecollector.com/why-is-ottawa-the-capital-of-canada/",
+   "verified": "source",
+   "reserve": true
+  },
+  {
+   "id": "cb-hawkins",
+   "clash": "sp-in-hawkins",
+   "mechanic": "climb",
+   "step": 2,
+   "category": "TV",
+   "difficulty": 1,
+   "prompt": "\"Stranger Things\" takes place in which fictional Indiana town?",
+   "answer": "Hawkins",
+   "choices": [
+    "Pawnee",
+    "Eerie",
+    "Derry"
+   ],
+   "fact": "Pawnee, Indiana is from \"Parks and Recreation\". Hawkins was mostly filmed in Georgia.",
+   "source": "https://www.afar.com/magazine/stranger-things-filming-locations-in-georgia",
+   "verified": "source"
+  },
+  {
+   "id": "cb-white-house",
+   "mechanic": "climb",
+   "step": 3,
+   "category": "History",
+   "difficulty": 2,
+   "prompt": "Who was the first president to live in the White House?",
+   "answer": "John Adams",
+   "choices": [
+    "George Washington",
+    "Thomas Jefferson",
+    "James Madison"
+   ],
+   "fact": "He moved in on November 1, 1800, while it was still unfinished.",
+   "source": "https://www.thecollector.com/first-president-to-live-in-white-house/",
+   "verified": "source"
+  },
+  {
+   "id": "cb-cumberbatch",
+   "mechanic": "climb",
+   "step": 3,
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "prompt": "Who voices the Grinch in the 2018 animated movie?",
+   "answer": "Benedict Cumberbatch",
+   "choices": [
+    "Jim Carrey",
+    "Steve Carell",
+    "Bill Hader"
+   ],
+   "source": "https://en.wikipedia.org/wiki/The_Grinch_(film)",
+   "verified": "source"
+  },
+  {
+   "id": "cb-poinsettia",
+   "clash": "sp-caesar",
+   "mechanic": "climb",
+   "step": 3,
+   "category": "Christmas",
+   "difficulty": 2,
+   "prompt": "The poinsettia, the red Christmas plant, grows wild in which country?",
+   "answer": "Mexico",
+   "choices": [
+    "Spain",
+    "Brazil",
+    "India"
+   ],
+   "fact": "It is named after Joel Poinsett, a U.S. diplomat who sent plants home in the 1820s.",
+   "source": "https://en.wikipedia.org/wiki/Poinsettia",
+   "verified": "source",
+   "reserve": true
+  },
+  {
+   "id": "cb-maine",
+   "mechanic": "climb",
+   "step": 3,
+   "category": "Geography",
+   "difficulty": 2,
+   "prompt": "Which is the only U.S. state whose name is one syllable?",
+   "answer": "Maine",
+   "choices": [
+    "Utah",
+    "Maryland",
+    "Vermont"
+   ],
+   "source": "https://www.maine.gov/sos/maineatlas/explore-the-atlas/maine-only-state-one-syllable-name",
+   "verified": "source"
+  },
+  {
+   "id": "cb-desert",
+   "mechanic": "climb",
+   "step": 3,
+   "category": "Geography",
+   "difficulty": 2,
+   "prompt": "What is the largest desert in the world?",
+   "answer": "Antarctica",
+   "choices": [
+    "The Sahara",
+    "The Gobi",
+    "The Arabian Desert"
+   ],
+   "fact": "A desert is about how little rain or snow falls, not heat. The Sahara is the largest hot one.",
+   "source": "https://www.guinnessworldrecords.com/world-records/largest-desert-cold",
+   "verified": "source"
+  },
+  {
+   "id": "cb-jumpman",
+   "mechanic": "climb",
+   "step": 4,
+   "category": "Video Games",
+   "difficulty": 2,
+   "prompt": "In the 1981 arcade game \"Donkey Kong\", what was Mario first called?",
+   "answer": "Jumpman",
+   "choices": [
+    "Mr. Hammer",
+    "Luigi",
+    "Barrel Boy"
+   ],
+   "fact": "He was a carpenter then, not a plumber.",
+   "source": "https://www.techspot.com/trivia/70-before-becoming-iconic-star-super-mario-bros-what",
+   "verified": "source"
+  },
+  {
+   "id": "cb-bedford-falls",
+   "clash": "sp-bedford-falls",
+   "mechanic": "climb",
+   "step": 4,
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "prompt": "What is the name of George Bailey's hometown in \"It's a Wonderful Life\"?",
+   "answer": "Bedford Falls",
+   "choices": [
+    "Seneca Falls",
+    "Pine Ridge",
+    "Grover's Corners"
+   ],
+   "fact": "Without George, it becomes Pottersville. Seneca Falls, New York claims to be the inspiration.",
+   "source": "https://en.wikipedia.org/wiki/Bedford_Falls_(It%27s_a_Wonderful_Life)",
+   "verified": "source"
+  },
+  {
+   "id": "cb-polar-bear",
+   "clash": "sp-polar-skin",
+   "mechanic": "climb",
+   "step": 4,
+   "category": "Science",
+   "difficulty": 2,
+   "prompt": "Under all that fur, what color is an adult polar bear's skin?",
+   "answer": "Black",
+   "choices": [
+    "Pink",
+    "White",
+    "Gray"
+   ],
+   "fact": "The fur is not white either. The hairs are see-through and only look white.",
+   "source": "https://polarbearsinternational.org/news-media/articles/why-polar-bears-have-black-skin",
+   "verified": "source"
+  },
+  {
+   "id": "cb-wombat",
+   "clash": "sp-wombat-cube",
+   "mechanic": "climb",
+   "step": 4,
+   "category": "Science",
+   "difficulty": 2,
+   "prompt": "Which animal is the only one known to poop cubes?",
+   "answer": "Wombat",
+   "choices": [
+    "Armadillo",
+    "Koala",
+    "Porcupine"
+   ],
+   "source": "https://www.livescience.com/why-wombats-have-cubed-poop.html",
+   "verified": "source",
+   "reserve": true
+  },
+  {
+   "id": "cb-unicorn",
+   "clash": "sp-scotland-unicorn",
+   "mechanic": "climb",
+   "step": 4,
+   "category": "Geography",
+   "difficulty": 2,
+   "prompt": "What is the national animal of Scotland?",
+   "answer": "Unicorn",
+   "choices": [
+    "Red deer",
+    "Highland cow",
+    "Lion"
+   ],
+   "source": "https://www.nts.org.uk/stories/the-unicorn-scotlands-national-animal",
+   "verified": "source"
+  },
+  {
+   "id": "cb-santa-baby",
+   "mechanic": "climb",
+   "step": 5,
+   "category": "Christmas Music",
+   "difficulty": 3,
+   "prompt": "Who recorded the original \"Santa Baby\" in 1953?",
+   "answer": "Eartha Kitt",
+   "choices": [
+    "Marilyn Monroe",
+    "Rosemary Clooney",
+    "Peggy Lee"
+   ],
+   "fact": "It was the best-selling Christmas song of 1953.",
+   "source": "https://en.wikipedia.org/wiki/Santa_Baby",
+   "verified": "source"
+  },
+  {
+   "id": "cb-nintendo",
+   "clash": "sp-nintendo-cards",
+   "mechanic": "climb",
+   "step": 5,
+   "category": "Business",
+   "difficulty": 3,
+   "prompt": "Nintendo was founded in the 1800s. What did it make first?",
+   "answer": "Playing cards",
+   "choices": [
+    "Wooden toys",
+    "Paper lanterns",
+    "Pocket watches"
+   ],
+   "fact": "It started in Kyoto with Japanese hanafuda cards.",
+   "source": "https://en.wikipedia.org/wiki/Nintendo",
+   "verified": "source"
+  },
+  {
+   "id": "cb-karloff",
+   "mechanic": "climb",
+   "step": 5,
+   "category": "Christmas TV",
+   "difficulty": 3,
+   "prompt": "Which horror movie star narrated the 1966 \"How the Grinch Stole Christmas!\"?",
+   "answer": "Boris Karloff",
+   "choices": [
+    "Vincent Price",
+    "Bela Lugosi",
+    "Christopher Lee"
+   ],
+   "fact": "He voiced the Grinch too, but Thurl Ravenscroft, the voice of Tony the Tiger, sang the song.",
+   "source": "https://themoviedb.org/movie/13377-how-the-grinch-stole-christmas/cast",
+   "verified": "source"
+  },
+  {
+   "id": "cb-space-song",
+   "mechanic": "climb",
+   "step": 5,
+   "category": "Christmas Music",
+   "difficulty": 3,
+   "prompt": "In 1965, two Gemini 6 astronauts played the first song in space. Which song?",
+   "answer": "Jingle Bells",
+   "choices": [
+    "Silent Night",
+    "Deck the Halls",
+    "Let It Snow"
+   ],
+   "fact": "They had smuggled a harmonica and bells aboard, and reported a UFO that sounded a lot like Santa.",
+   "source": "https://www.guinnessworldrecords.com/world-records/105444-first-song-played-in-space",
+   "verified": "source",
+   "reserve": true
+  },
+  {
+   "id": "cb-venus",
+   "clash": "sp-venus-day",
+   "mechanic": "climb",
+   "step": 5,
+   "category": "Science",
+   "difficulty": 3,
+   "prompt": "Which planet takes longer to spin around once than to go around the Sun?",
+   "answer": "Venus",
+   "choices": [
+    "Mercury",
+    "Jupiter",
+    "Neptune"
+   ],
+   "fact": "One spin takes about 243 Earth days. One trip around the Sun takes about 225.",
+   "source": "https://www.guinnessworldrecords.com/world-records/76885-planet-with-the-longest-day",
+   "verified": "source"
+  },
+  {
+   "id": "cb-hear",
+   "mechanic": "climb",
+   "step": 6,
+   "category": "Christmas Music",
+   "difficulty": 3,
+   "prompt": "\"Do You Hear What I Hear?\" was written in response to which event?",
+   "answer": "The Cuban Missile Crisis",
+   "choices": [
+    "The Moon landing",
+    "The attack on Pearl Harbor",
+    "The fall of the Berlin Wall"
+   ],
+   "fact": "Noel Regney and Gloria Shayne wrote it in October 1962 as a plea for peace.",
+   "source": "https://www.smithsonianmag.com/smart-news/do-you-hear-what-i-hear-conjures-images-of-peace-everywhereand-nuclear-annihilation-180979292/",
+   "verified": "source"
+  },
+  {
+   "id": "cb-eggnog-riot",
+   "mechanic": "climb",
+   "step": 6,
+   "category": "Christmas History",
+   "difficulty": 3,
+   "prompt": "The 1826 Eggnog Riot, a drunken Christmas party gone wrong, broke out where?",
+   "answer": "West Point",
+   "choices": [
+    "Harvard",
+    "The U.S. Capitol",
+    "Yale"
+   ],
+   "fact": "Cadets smuggled in whiskey for the eggnog, then smashed up a barracks.",
+   "source": "https://www.army.mil/article/49823/the_eggnog_riot",
+   "verified": "source"
+  },
+  {
+   "id": "cb-potato-head",
+   "mechanic": "climb",
+   "step": 6,
+   "category": "Business",
+   "difficulty": 3,
+   "prompt": "In 1952, what became the first toy ever advertised on TV?",
+   "answer": "Mr. Potato Head",
+   "choices": [
+    "Slinky",
+    "Silly Putty",
+    "Etch A Sketch"
+   ],
+   "fact": "The first sets had no body. You stuck the parts in a real potato.",
+   "source": "https://en.wikipedia.org/wiki/Mr._Potato_Head",
+   "verified": "source"
+  },
+  {
+   "id": "cb-chimborazo",
+   "mechanic": "climb",
+   "step": 6,
+   "category": "Geography",
+   "difficulty": 3,
+   "prompt": "The point on Earth's surface farthest from the planet's center is a mountaintop in which country?",
+   "answer": "Ecuador",
+   "choices": [
+    "Nepal",
+    "Tanzania",
+    "Argentina"
+   ],
+   "fact": "Earth bulges at the equator, so Chimborazo beats Everest by more than a mile.",
+   "source": "https://en.wikipedia.org/wiki/Chimborazo",
+   "verified": "source"
+  },
+  {
+   "id": "cb-croissant",
+   "clash": "sp-silent-night",
+   "mechanic": "climb",
+   "step": 6,
+   "category": "Food",
+   "difficulty": 3,
+   "prompt": "Food historians trace the croissant back to a crescent-shaped pastry from which country?",
+   "answer": "Austria",
+   "choices": [
+    "France",
+    "Turkey",
+    "Italy"
+   ],
+   "fact": "The kipferl reached Paris with a Viennese bakery in the late 1830s.",
+   "source": "https://en.wikipedia.org/wiki/Croissant",
+   "verified": "source",
+   "reserve": true
+  }
+ ]
+}

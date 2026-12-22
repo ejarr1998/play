@@ -1,6 +1,6 @@
 // ---------- Question bank (public/questions.json) ----------
 
-export type Mechanic = 'closest' | 'speed' | 'ranked' | 'survey' | 'final';
+export type Mechanic = 'closest' | 'speed' | 'ranked' | 'survey' | 'final' | 'climb';
 
 interface QuestionBase {
   id: string;
@@ -55,7 +55,22 @@ export interface FinalQuestion extends QuestionBase {
   accept?: string[];
 }
 
+/** Push Your Luck (public/climb.json). */
+export interface ClimbQuestion extends QuestionBase {
+  mechanic: 'climb';
+  /** 1 to 6: which rung of the final it is written for. Harder as it goes. */
+  step: number;
+  answer: string;
+  /** Three wrong answers. */
+  choices: string[];
+  /** Kept out of playtests, so party night has questions nobody has seen. */
+  reserve?: boolean;
+  /** Id of a question from the earlier rounds that asks, or gives away, the same thing. */
+  clash?: string;
+}
+
 export type Question =
+  | ClimbQuestion
   | ClosestQuestion
   | SpeedQuestion
   | RankedQuestion
@@ -94,7 +109,34 @@ export type Phase =
   | 'wager' // final category shown, captains wager
   | 'final' // final question open
   | 'finalReveal'
+  | 'climbIntro' // Push Your Luck: the title card
+  | 'climbHow' // the animated how-to-play
+  | 'climbReady' // the rules in short, held until the host starts
+  | 'climbChoices' // everyone's climb-or-bank flips over
+  | 'climbReveal' // the answer, then teams climb or fall
+  | 'tieReveal'
   | 'over';
+
+export type ClimbChoice = 'climb' | 'bank';
+
+/** Push Your Luck, as every screen sees it. Choices appear only once they are revealed. */
+export interface ClimbState {
+  step: number; // 1-based
+  values: number[];
+  /** Scores when the round began: the bottom branch for each team. */
+  start: Partial<Record<TeamId, number>>;
+  /** Points that can't be lost, and points still at risk on top of them. */
+  safe: Partial<Record<TeamId, number>>;
+  pot: Partial<Record<TeamId, number>>;
+  choice?: Partial<Record<TeamId, ClimbChoice>> | null;
+  /** Teams whose clock ran out, so the choice was made for them. */
+  late?: Partial<Record<TeamId, true>> | null;
+  /** This question's outcome; `from` is the total before it. */
+  result?: Partial<Record<TeamId, { right: boolean; given: string; from: number; fromSafe: number }>> | null;
+  tie?: { teams: TeamId[]; n: number; winner?: TeamId | null; values?: Partial<Record<TeamId, number>> } | null;
+}
+
+export type Finale = 'wager' | 'climb';
 
 export type RoundMechanic = Exclude<Mechanic, 'final'>;
 
@@ -121,6 +163,10 @@ export interface PublicQuestion {
   /** Survey: number of slots on the board. */
   slots?: number;
   guesses?: number;
+  /** Push Your Luck: which part of the question this is, the options, and what it is worth. */
+  stage?: 'choose' | 'answer' | 'tie';
+  choices?: string[];
+  value?: number;
   /** Speed: the TV types the prompt out at this pace. */
   words?: number;
   msPerWord?: number;
@@ -170,6 +216,9 @@ export interface GameState {
   /** Speed round: what locked-out teams picked. */
   wrongPicks: Partial<Record<TeamId, string>> | null;
   finalCategory: string | null;
+  /** Which final this game ends with. */
+  finale?: Finale;
+  climb?: ClimbState | null;
 }
 
 /** A captain's team answer. Value shape depends on the mechanic. */

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { MECHANIC_LABEL } from '../../lib/bank';
+import { finaleLabel, MECHANIC_LABEL } from '../../lib/bank';
+import { CLIMB_STEPS } from '../../lib/climb';
 import { members } from '../../lib/room';
 import { sfx } from '../../lib/sfx';
 import type { TeamId } from '../../lib/types';
 import type { HostEngine } from '../engine';
 import { TvScene } from '../TvScene';
+import { PlaytestPanel } from './PlaytestPanel';
 import { MECHANIC_COLOR, Qr } from '../ui';
 
 export function Lobby({ engine }: { engine: HostEngine }) {
@@ -28,9 +30,10 @@ export function Lobby({ engine }: { engine: HostEngine }) {
 
   const plan = engine.state.plan;
   const packs = engine.packs();
-  const totalQs = plan.reduce((n, r) => n + r.count, 0) + 1;
-  const repeats = plan.some((r) => r.count > engine.available(r.mechanic)) || engine.available('final') === 0;
-  const minutes = Math.round(plan.reduce((n, r) => n + r.count * (r.mechanic === 'survey' ? 1.6 : r.mechanic === 'speed' ? 0.6 : 1.1), 0) + 4);
+  const climbs = engine.state.finale === 'climb';
+  const totalQs = plan.reduce((n, r) => n + r.count, 0) + (climbs ? CLIMB_STEPS : 1);
+  const repeats = plan.some((r) => r.count > engine.available(r.mechanic)) || (!climbs && engine.available('final') === 0);
+  const minutes = Math.round(plan.reduce((n, r) => n + r.count * (r.mechanic === 'survey' ? 1.6 : r.mechanic === 'speed' ? 0.6 : 1.1), 0) + (climbs ? 9 : 4));
 
   const short: Record<string, string> = { closest: 'Closest', ranked: 'Ranked', speed: 'Speed', survey: 'Survey' };
   const colW = Math.floor((RIGHT_W - GAP * (Math.max(ids.length, 1) - 1)) / Math.max(ids.length, 1));
@@ -121,7 +124,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
               >
                 <TeamTitle engine={engine} t={t} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', minHeight: 0 }}>
-                  {n === 0 && <span style={{ fontSize: 14, color: 'rgba(247,243,234,.55)', padding: '6px 4px' }}>{engine.practice && playerCount > 0 ? 'A robot will play' : 'Waiting for players…'}</span>}
+                  {n === 0 && <span style={{ fontSize: 14, color: 'rgba(247,243,234,.55)', padding: '6px 4px' }}>{engine.playtest || (engine.practice && playerCount > 0) ? 'A robot will play' : 'Waiting for players…'}</span>}
                   {list.map((p) => (
                     <div
                       key={p.uid}
@@ -161,6 +164,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
       </div>
 
       {/* Host settings */}
+      {engine.playtest ? <PlaytestPanel engine={engine} right={RIGHT} width={RIGHT_W} /> : (
       <div className="frost enter" style={{ position: 'absolute', right: RIGHT, bottom: 84, width: RIGHT_W, borderRadius: 20, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10, animationDelay: '200ms' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.5, color: 'rgba(247,243,234,.7)', marginRight: 4 }}>TEAMS</span>
@@ -208,7 +212,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
             );
           })}
           <span style={{ fontSize: 13, color: 'rgba(247,243,234,.75)', marginLeft: 6, lineHeight: 1.35, whiteSpace: 'nowrap' }}>
-            + Final Wager
+            + {finaleLabel(engine.state.finale)}
             <br />
             {totalQs} questions · {minutes} min
           </span>
@@ -225,6 +229,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

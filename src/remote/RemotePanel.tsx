@@ -50,6 +50,7 @@ export function RemotePanel({ code, uid, room }: { code: string; uid: string; ro
   if (!s) return null;
   const team = (t: TeamId) => room.teams[t];
   const phaseLine = (() => {
+    if (s.climb && s.phase !== 'over' && s.phase !== 'lobby') return `Push Your Luck · ${s.climb.tie ? 'tiebreak' : `${s.climb.step} of ${s.climb.values.length}`}`;
     const r = s.plan[s.round - 1];
     const mech = s.question ? MECHANIC_LABEL[s.question.mechanic] : r ? MECHANIC_LABEL[r.mechanic] : '';
     switch (s.phase) {

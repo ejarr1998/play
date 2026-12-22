@@ -14,6 +14,7 @@ export default function App() {
         <Routes>
           <Route path="/host" element={<HostApp key="host" />} />
           <Route path="/practice" element={<HostApp key="practice" practice />} />
+          <Route path="/climb" element={<HostApp key="climb" playtest />} />
           <Route path="/review" element={<ReviewApp />} />
           <Route path="/remote" element={<RemoteApp />} />
           <Route path="*" element={<PlayerApp />} />

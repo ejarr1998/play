@@ -63,6 +63,7 @@ export class Robots {
   /** Called on every engine tick: makes any move that is due. */
   tick() {
     const s = this.engine.state;
+    if (s.question?.mechanic === 'climb') return; // Push Your Luck moves its own robots
     for (const t of this.engine.activeTeamIds()) {
       if (!isRobot(this.engine.teams[t]!.captain)) continue;
       if (s.phase === 'wager') this.wager(t);

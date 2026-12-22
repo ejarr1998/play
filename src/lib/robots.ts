@@ -43,7 +43,8 @@ function rankedGuess(correct: string[], rnd: Rnd) {
 /** Three different guesses, popular answers likelier; a miss is an answer from some other board. */
 function surveyGuess(q: SurveyQuestion, pool: Question[], rnd: Rnd) {
   const left = [...q.answers];
-  const other = pool.filter((x): x is SurveyQuestion => x.mechanic === 'survey' && x.id !== q.id).flatMap((x) => x.answers.map((a) => a.text));
+  const own = new Set(q.answers.map((a) => a.text));
+  const other = pool.filter((x): x is SurveyQuestion => x.mechanic === 'survey' && x.id !== q.id).flatMap((x) => x.answers.map((a) => a.text)).filter((t) => !own.has(t));
   const out: string[] = [];
   while (out.length < 3) {
     if (other.length && rnd() >= ROBOT.surveyHit) {
@@ -70,6 +71,7 @@ export function robotAnswer(q: Question, pool: Question[], rankedCorrect: string
       return surveyGuess(q, pool, rnd);
     case 'speed':
       return rnd() < ROBOT.speedRight ? q.answer : pick(q.choices, rnd);
+    case 'climb': // Push Your Luck has its own, by step (lib/climb.ts)
     case 'final':
       return rnd() < ROBOT.finalRight ? q.answer : 'No idea';
   }
