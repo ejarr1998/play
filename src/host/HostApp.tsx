@@ -175,7 +175,7 @@ export default function HostApp({ practice = false, playtest = false }: { practi
         {screen}
       </div>
       {practice && s.phase !== 'lobby' && (
-        <span className="tag" style={{ position: 'absolute', left: '50%', top: 12, transform: 'translateX(-50%)', zIndex: 80, background: 'var(--mint)' }}>Practice</span>
+        <span className="tag" style={{ position: 'absolute', left: engine.climb.active() ? 780 : '50%', top: 12, transform: 'translateX(-50%)', zIndex: 80, background: 'var(--mint)' }}>Practice</span>
       )}
       <HostControls engine={engine} onUnlock={unlockAudio} />
     </Stage>
