@@ -8,6 +8,8 @@ import { Answering } from './Answering';
 import { LobbyScene } from './LobbyScene';
 import { SpeedPhone } from './SpeedPhone';
 import { RevealPhone } from './RevealPhone';
+import { ClimbPhone } from './ClimbPhone';
+import { ANSWER_SECONDS, CHOOSE_SECONDS, TIE_SECONDS } from '../lib/climb';
 import { WagerPhone } from './WagerPhone';
 import { TeamScene } from './TeamScene';
 import { PALETTES, SCENE_OF } from '../lib/scenery';
@@ -81,7 +83,7 @@ export function GameView({ code, uid, room, team, hostButton }: { code: string; 
       break;
     }
     case 'question':
-      body = s.question?.mechanic === 'speed' ? <SpeedPhone ctx={ctx} /> : <Answering ctx={ctx} />;
+      body = s.question?.mechanic === 'climb' ? <ClimbPhone ctx={ctx} /> : s.question?.mechanic === 'speed' ? <SpeedPhone ctx={ctx} /> : <Answering ctx={ctx} />;
       break;
     case 'final':
       body = <Answering ctx={ctx} />;
@@ -94,6 +96,14 @@ export function GameView({ code, uid, room, team, hostButton }: { code: string; 
     case 'over':
       body = <StandingsPhone ctx={ctx} />;
       break;
+    case 'climbIntro':
+    case 'climbHow':
+    case 'climbReady':
+    case 'climbChoices':
+    case 'climbReveal':
+    case 'tieReveal':
+      body = <ClimbPhone ctx={ctx} />;
+      break;
     case 'wager':
       body = <WagerPhone ctx={ctx} />;
       break;
@@ -101,6 +111,7 @@ export function GameView({ code, uid, room, team, hostButton }: { code: string; 
 
   // In-game: the team's own night scene as a band across the top, the game on a dark sheet
   // that slides up over it.
+  const stage = s.question?.stage;
   const scene = SCENE_OF[team];
   const pal = PALETTES[scene];
   const sheet = `color-mix(in srgb, ${pal.skyTop} 62%, #04070c)`;
@@ -119,7 +130,7 @@ export function GameView({ code, uid, room, team, hostButton }: { code: string; 
       >
         <Deadline
           deadline={(s.phase === 'question' && s.question?.mechanic !== 'speed') || s.phase === 'final' || s.phase === 'wager' ? s.deadline : null}
-          total={s.phase === 'wager' ? 40_000 : TIMERS[s.question?.mechanic ?? 'closest'] * 1000}
+          total={s.phase === 'wager' ? 40_000 : stage ? (stage === 'choose' ? CHOOSE_SECONDS : stage === 'tie' ? TIE_SECONDS : ANSWER_SECONDS) * 1000 : TIMERS[s.question?.mechanic ?? 'closest'] * 1000}
           color={pal.accent}
         />
         <div key={s.phase + (s.question?.key ?? '')} className="enter" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>

@@ -66,6 +66,7 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
       } else if (k === 'm') toggleMute();
       else if (k === 'f') fullscreen();
       else if (k === 'r') openRemote();
+      else if (k === 'h' && s.phase === 'climbReady') void engine.climb.showHow();
       else if (k === 'u') void engine.reopenQuestion();
       else if (s.phase === 'question' && s.judging && (k === 'c' || k === 'w')) void engine.judge(k === 'c');
       else if (s.phase === 'finalReveal' && /^[1-4]$/.test(k)) {
@@ -172,6 +173,11 @@ export function HostControls({ engine, onUnlock }: { engine: HostEngine; onUnloc
                 End game
               </button>
             ))}
+          {engine.state.phase === 'climbReady' && (
+            <button className="btn btn-ghost" style={{ minHeight: 40, height: 40, fontSize: 14 }} onClick={() => void engine.climb.showHow()}>
+              Watch again (H)
+            </button>
+          )}
           {label && (
             <button className="btn btn-primary" style={{ minHeight: 40, height: 40, fontSize: 14 }} onClick={next}>
               {label} →

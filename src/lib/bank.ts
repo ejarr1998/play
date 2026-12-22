@@ -1,5 +1,5 @@
 import { shuffle } from './teams';
-import type { Mechanic, Question, QuestionBank, RoundPlan } from './types';
+import type { Finale, Mechanic, Question, QuestionBank, RoundPlan } from './types';
 
 /** The night's running order. The host can change counts in the lobby. */
 export const DEFAULT_PLAN: RoundPlan[] = [
@@ -16,6 +16,7 @@ export const TIMERS: Record<Mechanic, number> = {
   ranked: 48,
   survey: 54,
   final: 54,
+  climb: 25,
 };
 
 export const MECHANIC_LABEL: Record<Mechanic, string> = {
@@ -24,7 +25,12 @@ export const MECHANIC_LABEL: Record<Mechanic, string> = {
   ranked: 'Ranked',
   survey: 'Survey Says',
   final: 'Final Wager',
+  climb: 'Push Your Luck',
 };
+
+/** The final the game ends with: 'climb' is Push Your Luck, 'wager' the older Final Wager. */
+export const DEFAULT_FINALE: Finale = 'climb';
+export const finaleLabel = (f: Finale | undefined) => MECHANIC_LABEL[f === 'climb' ? 'climb' : 'final'];
 
 /** Returns a list of problems; empty when the question is playable. */
 export function validateQuestion(q: Question): string[] {
@@ -41,6 +47,11 @@ export function validateQuestion(q: Question): string[] {
       if (!q.answer?.trim()) errs.push('missing answer');
       if (!Array.isArray(q.choices) || q.choices.length !== 3) errs.push('speed needs exactly 3 wrong choices');
       else if (new Set([q.answer, ...q.choices].map((c) => c.trim().toLowerCase())).size !== 4) errs.push('choices must differ from each other and the answer');
+      break;
+    case 'climb':
+      if (!q.answer?.trim()) errs.push('missing answer');
+      if (!(q.step >= 1 && q.step <= 6)) errs.push('step must be 1 to 6');
+      if (q.choices?.length !== 3 || new Set([q.answer, ...q.choices].map((c) => c.trim().toLowerCase())).size !== 4) errs.push('climb needs 3 different wrong choices');
       break;
     case 'final':
       if (!q.answer?.trim()) errs.push('missing answer');
