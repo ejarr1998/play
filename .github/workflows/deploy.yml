@@ -51,29 +51,6 @@ jobs:
           npx firebase deploy --only hosting,database --project play-f6b40 --non-interactive --message "${GITHUB_SHA::7}"
           rm -f "$key"
 
-      # Temporary: a private preview link for trying practice mode before it goes live.
-      # Hosting only. Never touches the live site or the database rules.
-      - name: Deploy the practice preview link
-        if: env.HAS_DEPLOY_KEY == 'true' && github.ref_name == 'claude/project-thread-exwuej'
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          key="$RUNNER_TEMP/firebase-key.json"
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
-          export GOOGLE_APPLICATION_CREDENTIALS="$key"
-          npx firebase hosting:channel:deploy practice --expires 7d --project play-f6b40 --non-interactive --json > out.json || { cat out.json; rm -f "$key"; exit 1; }
-          rm -f "$key"
-          url=$(grep -o 'https://play-f6b40--practice[^"]*' out.json | head -1)
-          echo "::notice::Practice link: $url/practice"
-          # A new link takes a few seconds to answer everywhere.
-          for i in $(seq 1 12); do
-            if curl -sf "$url/practice" | grep -q 'id="root"' && curl -sf "$url/practice.json" | grep 'pr-cl-culkin-age' > /dev/null; then
-              echo "::notice::Practice link answers"; exit 0
-            fi
-            sleep 5
-          done
-          exit 1
-
       - name: No deploy key yet
         if: env.HAS_DEPLOY_KEY != 'true'
         run: echo "::notice::Tests passed. Add the FIREBASE_SERVICE_ACCOUNT secret to deploy (see README)."
