@@ -21,6 +21,8 @@ export const TIE_BONUS = 50;
 /** When things land, in ms after the phase starts. The TV and the phones both read these. */
 export const CHOICES_TIMING = { flip: 1600, done: 5200 };
 export const CLIMB_REVEAL = { answer: 1700, move: 3000, done: 4800 };
+/** The how-to-play on the TV. One example team climbs, falls, then replays the same spot and banks. */
+export const HOW_TIMING = { right1: 1500, right2: 3300, risk: 5200, third: 8600, fall: 10400, rewind: 14000, bank: 16200, answer: 19600, quarter: 21200, choose: 24600, done: 29000 };
 export const TIE_REVEAL = { answer: 1700, win: 3000, done: 4500 };
 
 /**

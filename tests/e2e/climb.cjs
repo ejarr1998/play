@@ -60,8 +60,22 @@ async function full(browser) {
   await shot('lobby', ['Ana']);
   await tv.getByRole('button', { name: 'Start the round' }).click();
   await phase('climbIntro');
-  await sleep(4800);
+  await sleep(3400);
   await shot('intro');
+  await next();
+  await phase('climbHow');
+  const began = (await st()).s.phaseAt;
+  for (const at of [4600, 7500, 12500, 18000, 23500, 27000]) {
+    await tv.waitForFunction((x) => Date.now() >= x, began + at);
+    await shot(`how-${at}`, at === 4600 ? ['Ana'] : []);
+  }
+  await phase('climbReady'); // moves on by itself, and waits there for the host
+  await sleep(1800);
+  await shot('rules');
+  await tv.keyboard.press('h');
+  await phase('climbHow');
+  await next(); // skipping lands on the rules card, not the first question
+  await phase('climbReady');
   await next();
   const plan = [null, 'climb', 'bank', 'climb', 'bank', 'climb'];
   const right = [true, true, false, true, true, false];

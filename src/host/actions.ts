@@ -27,6 +27,10 @@ export function nextLabel(e: HostEngine) {
     case 'finalReveal':
       return 'Confirm scores';
     case 'climbIntro':
+      return 'How to play';
+    case 'climbHow':
+      return 'Skip how to play';
+    case 'climbReady':
       return 'Start climbing';
     case 'climbChoices':
       return 'Show the question';

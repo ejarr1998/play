@@ -105,7 +105,9 @@ export type Phase =
   | 'wager' // final category shown, captains wager
   | 'final' // final question open
   | 'finalReveal'
-  | 'climbIntro' // Push Your Luck: the rules
+  | 'climbIntro' // Push Your Luck: the title card
+  | 'climbHow' // the animated how-to-play
+  | 'climbReady' // the rules in short, held until the host starts
   | 'climbChoices' // everyone's climb-or-bank flips over
   | 'climbReveal' // the answer, then teams climb or fall
   | 'tieReveal'

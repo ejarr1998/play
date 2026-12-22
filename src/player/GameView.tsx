@@ -97,6 +97,8 @@ export function GameView({ code, uid, room, team, hostButton }: { code: string; 
       body = <StandingsPhone ctx={ctx} />;
       break;
     case 'climbIntro':
+    case 'climbHow':
+    case 'climbReady':
     case 'climbChoices':
     case 'climbReveal':
     case 'tieReveal':

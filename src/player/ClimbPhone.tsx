@@ -15,7 +15,10 @@ export function ClimbPhone({ ctx }: { ctx: Ctx }) {
   if (!s.climb) return null;
   switch (s.phase) {
     case 'climbIntro':
-      return <Intro ctx={ctx} />;
+    case 'climbHow':
+      return <Intro watching={s.phase === 'climbHow'} ctx={ctx} />;
+    case 'climbReady':
+      return <Rules ctx={ctx} />;
     case 'climbChoices':
       return <Chosen ctx={ctx} />;
     case 'climbReveal':
@@ -42,15 +45,25 @@ function useMine(ctx: Ctx) {
   return { c, safe, pot, total: safe + pot, value: c.values[c.step - 1] ?? 0, choice: c.choice?.[ctx.teamId] ?? 'climb' };
 }
 
-function Intro({ ctx }: { ctx: Ctx }) {
+function Intro({ ctx, watching }: { ctx: Ctx; watching: boolean }) {
   return (
     <Wrap center>
-      <span className="eyebrow">The final round</span>
-      <span className="display" style={{ fontSize: 46, lineHeight: 0.95, color: ctx.team.color }}>Push Your Luck</span>
+      <span className="eyebrow">{watching ? 'How to play' : 'The final round'}</span>
+      <span className="display" style={{ fontSize: 46, lineHeight: 0.95, color: ctx.team.color }}>{watching ? 'Eyes on the TV' : 'Push Your Luck'}</span>
+    </Wrap>
+  );
+}
+
+/** The rules in short, on every phone while the host gets ready to start. */
+function Rules({ ctx }: { ctx: Ctx }) {
+  return (
+    <Wrap center>
+      <span className="eyebrow">Before each question</span>
+      <span className="display" style={{ fontSize: 46, lineHeight: 0.95, color: ctx.team.color }}>Climb or bank?</span>
       <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, maxWidth: 320 }}>
-        <b style={{ color: 'var(--red)' }}>Climb</b> for full points, but a miss drops you to your last banked branch. <b style={{ color: 'var(--mint)' }}>Bank</b> to keep what you have for good, and play for a quarter.
+        <b style={{ color: 'var(--red)' }}>Climb</b> for full points, but a miss loses everything since your last bank. <b style={{ color: 'var(--mint)' }}>Bank</b> to keep everything so far for good, and play for a quarter.
       </p>
-      <p style={{ margin: 0, fontSize: 15, color: 'var(--muted)', maxWidth: 320 }}>
+      <p style={{ margin: 0, fontSize: 15, color: 'var(--muted)', maxWidth: 320, textWrap: 'balance' }}>
         {ctx.captain ? 'You are captain. Your team votes, you lock it in.' : `Vote on every choice. ${ctx.captainName} locks it in.`}
       </p>
     </Wrap>

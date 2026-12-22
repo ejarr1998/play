@@ -94,4 +94,7 @@ values are in `src/lib/climb.ts`, the round itself in `src/host/climb.ts`, and t
 paths and rules as every other round. `/host?final=climb` plays a whole game that ends with it. To make
 it the real final, set `DEFAULT_FINALE` to `'climb'` in `src/lib/bank.ts`.
 
+The round opens with a title card, then a 29-second how-to-play (`src/host/screens/ClimbHowTo.tsx`,
+timings in `HOW_TIMING`) and a rules card that waits for the host. Next skips the how-to; H replays it.
+
 End-to-end check: `node tests/e2e/climb.cjs` with the emulators running.

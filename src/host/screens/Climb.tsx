@@ -6,9 +6,9 @@ import { sfx } from '../../lib/sfx';
 import type { ClimbChoice, TeamId } from '../../lib/types';
 import type { HostEngine } from '../engine';
 import { Confetti, fitSize, Flash, LockIcon, TimerRing } from '../ui';
+import { ChoiceTag, CHOICE_LOOK, COL, Frame } from './ClimbParts';
 import { ClimbTree, fmt, type TreeTeam } from './ClimbTree';
-
-const COL = 640;
+import { HowTo } from './ClimbHowTo';
 
 /** Push Your Luck on the TV: the words on the left, the tree on the right, all round long. */
 export function ClimbScreen({ engine }: { engine: HostEngine }) {
@@ -17,6 +17,10 @@ export function ClimbScreen({ engine }: { engine: HostEngine }) {
   switch (s.phase) {
     case 'climbIntro':
       return <Intro engine={engine} />;
+    case 'climbHow':
+      return <HowTo engine={engine} />;
+    case 'climbReady':
+      return <Ready engine={engine} />;
     case 'climbChoices':
       return <Choices engine={engine} />;
     case 'climbReveal':
@@ -33,10 +37,6 @@ export function ClimbScreen({ engine }: { engine: HostEngine }) {
 function resting(engine: HostEngine): Partial<Record<TeamId, TreeTeam>> {
   const c = engine.state.climb!;
   return Object.fromEntries(engine.activeTeamIds().map((t) => [t, { safe: c.safe[t] ?? 0, total: (c.safe[t] ?? 0) + (c.pot[t] ?? 0) }]));
-}
-
-function Frame({ children }: { children: ReactNode }) {
-  return <div style={{ position: 'absolute', left: 56, top: 36, width: COL, bottom: 84, display: 'flex', flexDirection: 'column' }}>{children}</div>;
 }
 
 function Top({ engine, timer }: { engine: HostEngine; timer?: ReactNode }) {
@@ -78,28 +78,6 @@ function Clock({ engine, seconds }: { engine: HostEngine; seconds: number }) {
   return <TimerRing left={Math.max(0, (deadline ?? now) - now)} total={seconds * 1000} size={72} />;
 }
 
-const CHOICE_LOOK: Record<ClimbChoice, { label: string; bg: string }> = {
-  climb: { label: 'CLIMB', bg: 'var(--red)' },
-  bank: { label: 'BANK', bg: 'var(--mint)' },
-};
-
-function ChoiceTag({ choice, size = 14 }: { choice: ClimbChoice; size?: number }) {
-  return (
-    <span className="display" style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.35, fontSize: size, lineHeight: 1, padding: `${size * 0.35}px ${size * 0.6}px`, borderRadius: size * 0.45, background: CHOICE_LOOK[choice].bg, color: 'var(--bg)' }}>
-      <ChoiceIcon choice={choice} size={size} />
-      {CHOICE_LOOK[choice].label}
-    </span>
-  );
-}
-
-function ChoiceIcon({ choice, size }: { choice: ClimbChoice; size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {choice === 'climb' ? <path d="M12 21V4M5 11l7-7 7 7" /> : <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />}
-    </svg>
-  );
-}
-
 /** One card per team along the bottom of the left column. */
 function Cards({ engine, height = 92, card }: { engine: HostEngine; height?: number; card: (t: TeamId) => { body: ReactNode; on?: boolean; dim?: boolean } }) {
   const ids = engine.activeTeamIds();
@@ -137,46 +115,64 @@ function useLocks(engine: HostEngine) {
   }, [n]);
 }
 
-// ---------- Rules card ----------
+// ---------- Title card and rules card ----------
 
 function Intro({ engine }: { engine: HostEngine }) {
   const s = engine.state;
   const c = s.climb!;
-  const t = useTimeline(s.phaseAt, 5200);
+  const t = useTimeline(s.phaseAt, 3200);
   const key = s.phaseAt;
   useCue(t, 0, useCallback(() => { sfx.music(false); sfx.roll(0, 0.9); }, []), key);
   useCue(t, 900, useCallback(() => { sfx.boom(); sfx.fanfare(0.1); }, []), key);
-  useCue(t, 2200, useCallback(() => sfx.pop(), []), key);
-  useCue(t, 3000, useCallback(() => sfx.pop(), []), key);
-  useCue(t, 3800, useCallback(() => sfx.pop(), []), key);
   const p = seg(t, 900, 1350);
-  const row = (at: number) => ({ opacity: seg(t, at, at + 300), transform: `translateX(${lerp(-30, 0, easeOut(seg(t, at, at + 300)))}px)` });
-  const line = { display: 'flex', alignItems: 'center', gap: 18, padding: '14px 18px', borderRadius: 18, background: 'var(--panel)' } as const;
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <ClimbTree engine={engine} teams={resting(engine)} intro={seg(t, 1200, 1900)} />
       <Frame>
-        <span className="eyebrow" style={{ fontSize: 18, opacity: seg(t, 0, 400) }}>The final round</span>
-        <h1 className="display" style={{ margin: '8px 0 24px', fontSize: 104, lineHeight: 0.9, color: 'var(--gold)', opacity: p > 0 ? 1 : 0, transform: `scale(${lerp(1.7, 1, backOut(p))})`, transformOrigin: '0 50%' }}>
-          Push Your
-          <br />
-          Luck
-        </h1>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ ...line, ...row(2200) }}>
-            <span style={{ width: 128, flexShrink: 0 }}><ChoiceTag choice="climb" size={22} /></span>
-            <span style={{ fontSize: 21, lineHeight: 1.3 }}>Right: full points. Miss: fall to your last banked branch.</span>
-          </div>
-          <div style={{ ...line, ...row(3000) }}>
-            <span style={{ width: 128, flexShrink: 0 }}><ChoiceTag choice="bank" size={22} /></span>
-            <span style={{ fontSize: 21, lineHeight: 1.3 }}>Keep what you have for good. This question pays a quarter.</span>
-          </div>
-          <div style={{ ...line, ...row(3800) }}>
-            <span style={{ fontSize: 19, color: 'var(--muted)', lineHeight: 1.4 }}>
-              Six questions, from {fmt(c.values[0]!)} up to {fmt(c.values[c.values.length - 1]!)}. Points you walked in with are always safe.
-            </span>
-          </div>
+        <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <span className="eyebrow" style={{ fontSize: 20, opacity: seg(t, 0, 400) }}>The final round</span>
+          <h1 className="display" style={{ margin: 0, fontSize: 132, lineHeight: 0.9, color: 'var(--gold)', opacity: p > 0 ? 1 : 0, transform: `scale(${lerp(1.7, 1, backOut(p))})`, transformOrigin: '0 50%' }}>
+            Push Your
+            <br />
+            Luck
+          </h1>
+          <p style={{ margin: 0, fontSize: 26, lineHeight: 1.35, textShadow: '0 2px 10px #04080e, 0 0 4px #04080e', opacity: seg(t, 2200, 2700) }}>
+            Six questions, worth {fmt(c.values[0]!)} up to {fmt(c.values[c.values.length - 1]!)}.
+            <br />
+            The points you walked in with are always safe.
+          </p>
         </div>
+      </Frame>
+    </div>
+  );
+}
+
+function Ready({ engine }: { engine: HostEngine }) {
+  const s = engine.state;
+  const t = useTimeline(s.phaseAt, 1600);
+  useCue(t, 0, useCallback(() => { sfx.whoosh(); sfx.chord(0.1, 392, 1.2); }, []), s.phaseAt);
+  const card = (choice: ClimbChoice, right: string, miss: string, at: number) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start', padding: 22, borderRadius: 20, background: 'var(--panel)', borderTop: `5px solid ${CHOICE_LOOK[choice].bg}`, opacity: seg(t, at, at + 300), transform: `translateY(${lerp(24, 0, easeOut(seg(t, at, at + 300)))}px)` }}>
+      <ChoiceTag choice={choice} size={28} />
+      <span style={{ fontSize: 22, lineHeight: 1.3 }}><b style={{ color: 'var(--mint)' }}>Right:</b> {right}</span>
+      <span style={{ fontSize: 22, lineHeight: 1.3 }}><b style={{ color: 'var(--red)' }}>Miss:</b> {miss}</span>
+    </div>
+  );
+  return (
+    <div style={{ position: 'absolute', inset: 0 }}>
+      <ClimbTree engine={engine} teams={resting(engine)} intro={seg(t, 0, 500)} />
+      <Frame>
+        <span className="eyebrow" style={{ marginTop: 40, fontSize: 18 }}>Before each question</span>
+        <h1 className="display" style={{ margin: '10px 0 28px', fontSize: 76, lineHeight: 1, color: 'var(--gold)' }}>Climb or bank?</h1>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+          {card('climb', 'full points, still at risk.', 'lose everything since your last bank.', 200)}
+          {card('bank', 'a quarter of the points, safe.', 'lose nothing.', 500)}
+        </div>
+        <p style={{ margin: '14px 0 0', padding: '18px 22px', borderRadius: 20, background: 'var(--panel)', fontSize: 24, lineHeight: 1.4, opacity: seg(t, 900, 1300) }}>
+          Banking locks in everything you have so far.
+          <br />
+          Everyone climbs the first question.
+        </p>
       </Frame>
     </div>
   );

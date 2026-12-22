@@ -47,6 +47,15 @@ export interface TreeTeam {
   glow?: number;
 }
 
+/** One ornament and the branch it would fall to. */
+export interface Climber extends TreeTeam {
+  id: string;
+  name: string;
+  color: string;
+  /** What the ornament says; the team's initial unless set. */
+  mark?: string;
+}
+
 /**
  * The tree every team climbs, on the right of the TV. An ornament's height is its team's total.
  * The snowy branch below it is the last banked spot, and the lit strand between them is what
@@ -60,43 +69,50 @@ export function ClimbTree({ engine, teams, intro = 1 }: { engine: HostEngine; te
   const starts = ids.map((t) => c.start[t] ?? 0);
   const lo = Math.min(...starts);
   const hi = Math.max(Math.max(...starts) + c.values.reduce((a, b) => a + b, 0) * 0.5, ...ids.map((t) => (c.safe[t] ?? 0) + (c.pot[t] ?? 0)));
+  const climbers = ids.map((t) => {
+    const team = engine.teams[t]!;
+    return { ...(teams[t] ?? { total: c.start[t] ?? 0, safe: c.start[t] ?? 0 }), id: t, name: team.name, color: team.color };
+  });
+  return <TreeWith climbers={climbers} lo={lo} hi={hi} intro={intro} />;
+}
+
+/** The tree with any set of climbers; `lo` and `hi` are the scores at its foot and its top. */
+export function TreeWith({ climbers, lo, hi, intro = 1 }: { climbers: Climber[]; lo: number; hi: number; intro?: number }) {
   const h = (v: number) => Math.max(0, Math.min(1, (v - lo) / Math.max(1, hi - lo)));
   const yOf = (v: number) => LOW - h(v) * (LOW - HIGH);
-  const spread = ids.length === 2 ? 190 : 132;
-  const xOf = (i: number, v: number) => CX + (i - (ids.length - 1) / 2) * spread * (1 - 0.14 * h(v));
+  const spread = climbers.length === 2 ? 190 : 132;
+  const xOf = (i: number, v: number) => CX + (i - (climbers.length - 1) / 2) * spread * (1 - 0.14 * h(v));
 
   return (
     <>
       <TreeArt />
-      {ids.map((t, i) => {
-        const team = engine.teams[t]!;
-        const p = teams[t] ?? { total: c.start[t] ?? 0, safe: c.start[t] ?? 0 };
+      {climbers.map((p, i) => {
         const y = yOf(p.total);
         const ys = yOf(p.safe);
         const x = xOf(i, p.total) + (p.shake ?? 0);
         const xs = xOf(i, p.safe);
         const risk = Math.max(0, ys - y);
         return (
-          <div key={t} style={{ opacity: (p.dim ? 0.35 : 1) * intro, transition: 'opacity 300ms' }}>
+          <div key={p.id} style={{ opacity: (p.dim ? 0.35 : 1) * intro, transition: 'opacity 300ms' }}>
             {risk > 4 && (
               <svg aria-hidden="true" viewBox="0 0 1280 720" width="1280" height="720" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-                <line x1={x} y1={y + 20} x2={xs} y2={ys + 26} stroke={team.color} strokeWidth="5" strokeDasharray="2 11" strokeLinecap="round" />
+                <line x1={x} y1={y + 20} x2={xs} y2={ys + 26} stroke={p.color} strokeWidth="5" strokeDasharray="2 11" strokeLinecap="round" />
               </svg>
             )}
             {/* Last banked branch */}
-            <div aria-hidden="true" style={{ position: 'absolute', left: xs - 46, top: ys + 24, width: 92, height: 12, borderRadius: 6, background: `linear-gradient(#F7FAFF 0 45%, ${team.color} 45%)`, boxShadow: '0 4px 10px rgba(0,0,0,.45)' }} />
+            <div aria-hidden="true" style={{ position: 'absolute', left: xs - 46, top: ys + 24, width: 92, height: 12, borderRadius: 6, background: `linear-gradient(#F7FAFF 0 45%, ${p.color} 45%)`, boxShadow: '0 4px 10px rgba(0,0,0,.45)' }} />
             <div style={{ position: 'absolute', left: x - 60, top: y - 34, width: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 3 }}>
               <div aria-hidden="true" style={{ width: 14, height: 9, background: '#C9A24A', borderRadius: 3 }} />
               <div
                 style={{
                   width: 50, height: 50, borderRadius: '50%', display: 'grid', placeItems: 'center',
-                  background: `radial-gradient(circle at 35% 30%, #fff 0%, ${team.color} 24%, ${team.color} 60%, rgba(0,0,0,.4) 100%)`,
-                  boxShadow: `0 0 ${16 + 40 * (p.glow ?? 0)}px ${team.color}`,
+                  background: `radial-gradient(circle at 35% 30%, #fff 0%, ${p.color} 24%, ${p.color} 60%, rgba(0,0,0,.4) 100%)`,
+                  boxShadow: `0 0 ${16 + 40 * (p.glow ?? 0)}px ${p.color}`,
                 }}
               >
-                <span className="display" style={{ fontSize: 24, color: '#0A0F14' }}>{team.name.slice(0, 1).toUpperCase()}</span>
+                <span className="display" style={{ fontSize: 24, color: '#0A0F14' }}>{p.mark ?? p.name.slice(0, 1).toUpperCase()}</span>
               </div>
-              <span className="display num" style={{ marginTop: 14, padding: '2px 10px', borderRadius: 9, background: 'rgba(5,10,18,.9)', border: `1.5px solid ${team.color}`, fontSize: 20, lineHeight: 1.2 }}>
+              <span className="display num" style={{ marginTop: 14, padding: '2px 10px', borderRadius: 9, background: 'rgba(5,10,18,.9)', border: `1.5px solid ${p.color}`, fontSize: 20, lineHeight: 1.2 }}>
                 {fmt(p.total)}
               </span>
             </div>

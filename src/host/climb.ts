@@ -1,6 +1,6 @@
 import { get, ref } from 'firebase/database';
 import {
-  ANSWER_SECONDS, botChoice, botRight, CHOICES_TIMING, CHOOSE_SECONDS, climbValues, CLIMB_STEPS, defaultChoice, majority, pickClimb,
+  ANSWER_SECONDS, botChoice, botRight, CHOICES_TIMING, CHOOSE_SECONDS, climbValues, CLIMB_STEPS, defaultChoice, HOW_TIMING, majority, pickClimb,
   resolveClimb, TIE_BONUS, TIE_SECONDS, tieWinner,
 } from '../lib/climb';
 import { questionsForRound } from '../lib/bank';
@@ -85,7 +85,7 @@ export class ClimbRound {
     return { [`players/${botUid(t)}`]: null, [`teams/${t}/members/${botUid(t)}`]: null, [`teams/${t}/captain`]: null };
   }
 
-  /** The rules card. Called with the scores from the rest of the night. */
+  /** The title card. Called with the scores from the rest of the night. */
   async begin(scores = this.engine.scores()) {
     const e = this.engine;
     const pool = e.pool.filter((q): q is ClimbQuestion => q.mechanic === 'climb' && !(e.playtest && q.reserve));
@@ -114,6 +114,10 @@ export class ClimbRound {
     const s = e.state;
     switch (s.phase) {
       case 'climbIntro':
+        return this.showHow();
+      case 'climbHow':
+        return this.timeUp();
+      case 'climbReady':
         // Nobody has anything to lose yet, so the first question has no choice: everyone climbs.
         return e.exclusive(() => this.openAnswer());
       case 'climbReveal':
@@ -132,12 +136,22 @@ export class ClimbRound {
     }
   }
 
+  /** Plays the how-to-play, or plays it again from the rules card. It moves on by itself. */
+  async showHow() {
+    const e = this.engine;
+    await e.exclusive(async () => {
+      if (e.state.phase !== 'climbIntro' && e.state.phase !== 'climbReady') return;
+      await e.setState({ phase: 'climbHow', deadline: serverNow() + HOW_TIMING.done });
+    });
+  }
+
   /** The clock ran out, everyone locked, or the host moved it along. */
   async timeUp() {
     const e = this.engine;
     await e.exclusive(async () => {
       const s = e.state;
-      if (s.phase === 'climbChoices') await this.openAnswer();
+      if (s.phase === 'climbHow') await e.setState({ phase: 'climbReady', deadline: null });
+      else if (s.phase === 'climbChoices') await this.openAnswer();
       else if (s.phase === 'question' && s.question?.stage === 'choose') await this.closeChoose();
       else if (s.phase === 'question' && s.question?.stage === 'answer') await this.closeAnswer();
       else if (s.phase === 'question' && s.question?.stage === 'tie') await this.closeTie();
