@@ -1,4 +1,4 @@
-import { onDisconnect, onValue, ref, serverTimestamp, set, update, type Unsubscribe } from 'firebase/database';
+import { onDisconnect, onValue, ref, remove, serverTimestamp, set, update, type Unsubscribe } from 'firebase/database';
 import { db, ensureUser, serverNow } from '../lib/firebase';
 import type { AnswerValue, Buzz, GameState, Player, Suggestion, Team, TeamAnswer, TeamId } from '../lib/types';
 
@@ -32,16 +32,34 @@ export async function join(rawCode: string, rawName: string) {
   });
   localStorage.setItem(NAME_KEY, name);
   localStorage.setItem(ROOM_KEY, code);
-  trackPresence(code, user.uid);
+  stopPresence();
+  stopPresence = trackPresence(code, user.uid);
   return { code, uid: user.uid };
 }
 
-function trackPresence(code: string, uid: string) {
+/** Takes this phone out of the room for good. The TV then drops it from its team. */
+export async function leave(code: string) {
+  stopPresence();
+  localStorage.removeItem(ROOM_KEY);
+  const { uid } = await ensureUser();
+  const me = ref(db, `rooms/${code}/players/${uid}`);
+  await onDisconnect(me).cancel();
+  await remove(me);
+}
+
+let stopPresence = () => {};
+
+function trackPresence(code: string, uid: string): Unsubscribe {
   const online = ref(db, `rooms/${code}/players/${uid}/online`);
-  onValue(ref(db, '.info/connected'), (s) => {
+  let live = true;
+  const off = onValue(ref(db, '.info/connected'), (s) => {
     if (s.val() !== true) return;
-    void onDisconnect(online).set(false).then(() => set(online, true));
+    void onDisconnect(online).set(false).then(() => (live ? set(online, true) : undefined));
   });
+  return () => {
+    live = false;
+    off();
+  };
 }
 
 export interface RoomView {

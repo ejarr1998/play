@@ -205,6 +205,20 @@ export class HostEngine {
     return e;
   }
 
+  /**
+   * Sends everyone in this TV's previous room here: phones still on it follow, and phones paired
+   * as the host's remote stay paired. Best effort, since players can always scan the new code.
+   */
+  async bringFrom(old: string) {
+    if (old === this.code) return;
+    const paired = Object.keys((await get(ref(db, `rooms/${old}/remotes`))).val() ?? {});
+    if (paired.length) {
+      const key = (await get(ref(db, `rooms/${old}/remoteKey`))).val() as string;
+      await this.write({ remoteKey: key, ...Object.fromEntries(paired.map((u) => [`remotes/${u}`, key])) });
+    }
+    await update(ref(db, `rooms/${old}/state`), { next: { code: this.code, at: serverNow() } });
+  }
+
   subscribe(fn: Listener) {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
@@ -234,6 +248,7 @@ export class HostEngine {
       }),
       onValue(r('players'), (s) => {
         this.players = s.val() ?? {};
+        this.dropPlayersWhoLeft();
         this.autoAssignNewPlayers();
         this.watchCaptains();
         this.emit();
@@ -447,6 +462,23 @@ export class HostEngine {
         if (next) void this.write({ [`teams/${t}/captain`]: next });
       }, CAPTAIN_HANDOFF_MS);
     }
+  }
+
+  /** A phone that tapped Leave game removes only itself; its place on the team is ours to clear. */
+  private dropPlayersWhoLeft() {
+    const paths: Record<string, unknown> = {};
+    for (const t of this.activeTeamIds()) {
+      const team = this.teams[t]!;
+      const uids = Object.keys(team.members ?? {});
+      const gone = uids.filter((u) => !this.players[u] && !isRobot(u));
+      if (!gone.length) continue;
+      for (const u of gone) paths[`teams/${t}/members/${u}`] = null;
+      const stay = uids.filter((u) => this.players[u]);
+      const captain = team.captain && gone.includes(team.captain) ? (stay.find((u) => this.players[u]!.online !== false) ?? stay[0] ?? null) : team.captain;
+      if (captain !== team.captain) paths[`teams/${t}/captain`] = captain;
+      this.teams[t] = { ...team, captain, members: Object.fromEntries(stay.map((u) => [u, true])) };
+    }
+    if (Object.keys(paths).length) void this.write(paths);
   }
 
   private autoAssignNewPlayers() {

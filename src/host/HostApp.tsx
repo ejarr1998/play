@@ -99,7 +99,9 @@ export default function HostApp({ practice = false, playtest = false }: { practi
     try {
       engine?.dispose();
       const e = await HostEngine.create(pool, { practice, playtest, finale: finaleOf(!practice && !playtest) });
+      const old = engine?.code ?? localStorage.getItem(roomKey);
       localStorage.setItem(roomKey, e.code);
+      if (old) await e.bringFrom(old).catch(() => {}); // expired or not ours any more
       setEngine(e);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

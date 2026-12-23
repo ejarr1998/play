@@ -7,6 +7,7 @@ Christmas party trivia for 6 to 12 people. The TV runs the show; everyone plays 
 - **TV:** open `/host` on a laptop plugged into the TV. Sound comes from the TV.
 - **Phones:** scan the QR code on the TV (or go to the site and type the 4-letter room code).
 - **Practice:** open `/practice` instead of `/host`. Same game, different questions (`public/practice.json`), ending in Push Your Luck. The questions come in three packs, each exactly one whole game; pick one in the lobby. After a game the next unplayed pack is picked for you. And robots play any team without a person on it, so one phone is enough. It never uses up questions in the real game.
+- **After a game:** phones that stay on the final screen follow the TV, both to the next game and to a new room. Leave game (final screen and lobby) takes a player off their team.
 - **Question review:** `/review` lists every question with its answer and source. Mark each one Keep, Fix or Cut. Cut questions are left out of games straight away.
 
 ## The game

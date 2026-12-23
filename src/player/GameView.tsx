@@ -23,9 +23,11 @@ export interface Ctx {
   captain: boolean;
   myName: string;
   captainName: string;
+  /** Leave the game for good (lobby and final screen). */
+  onLeave: () => void;
 }
 
-export function GameView({ code, uid, room, team, hostButton }: { code: string; uid: string; room: RoomData; team: TeamId | null; hostButton?: ReactNode }) {
+export function GameView({ code, uid, room, team, hostButton, onLeave }: { code: string; uid: string; room: RoomData; team: TeamId | null; hostButton?: ReactNode; onLeave: () => void }) {
   const s = room.state!;
   if (!team || !room.teams[team]) {
     return (
@@ -40,7 +42,7 @@ export function GameView({ code, uid, room, team, hostButton }: { code: string; 
   }
   const t = room.teams[team]!;
   const ctx: Ctx = {
-    code, uid, room, teamId: team, team: t,
+    code, uid, room, teamId: team, team: t, onLeave,
     captain: t.captain === uid,
     myName: room.players[uid]?.name ?? '',
     captainName: (t.captain && room.players[t.captain]?.name) || 'your captain',
@@ -241,7 +243,14 @@ function StandingsPhone({ ctx }: { ctx: Ctx }) {
           </div>
         );
       })}
-      <p style={{ margin: 'auto 0 0', textAlign: 'center', fontSize: 14, color: 'var(--faint)' }}>{over ? 'Thanks for playing!' : 'Eyes on the TV'}</p>
+      {over ? (
+        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'center' }}>
+          <p style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Stay here to play again</p>
+          <button className="btn btn-ghost" onClick={ctx.onLeave}>Leave game</button>
+        </div>
+      ) : (
+        <p style={{ margin: 'auto 0 0', textAlign: 'center', fontSize: 14, color: 'var(--faint)' }}>Eyes on the TV</p>
+      )}
     </div>
   );
 }

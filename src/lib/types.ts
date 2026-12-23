@@ -219,6 +219,8 @@ export interface GameState {
   /** Which final this game ends with. */
   finale?: Finale;
   climb?: ClimbState | null;
+  /** The host opened another room: phones still here follow it. `at` is server time. */
+  next?: { code: string; at: number } | null;
 }
 
 /** A captain's team answer. Value shape depends on the mechanic. */

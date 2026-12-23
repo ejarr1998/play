@@ -35,7 +35,16 @@ export function LobbyScene({ ctx, fullscreenButton }: { ctx: Ctx; fullscreenButt
 
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'max(14px, env(safe-area-inset-top)) 16px 0' }}>
         <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.24em', color: 'rgba(247,243,234,.85)' }}>OPERATION PLAY</span>
-        {fullscreenButton}
+        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            type="button"
+            onClick={ctx.onLeave}
+            style={{ background: 'none', border: 0, color: 'rgba(247,243,234,.85)', fontSize: 13, fontWeight: 600, textDecoration: 'underline', padding: '0 4px', minHeight: 44, whiteSpace: 'nowrap' }}
+          >
+            Leave game
+          </button>
+          {fullscreenButton}
+        </span>
       </div>
 
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '0 20px max(22px, env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 520, margin: '0 auto' }}>
