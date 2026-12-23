@@ -51,6 +51,27 @@ jobs:
           npx firebase deploy --only hosting,database --project play-f6b40 --non-interactive --message "${GITHUB_SHA::7}"
           rm -f "$key"
 
+      # Temporary: a private preview link for Fish Bowl, approved by Ethan on 2026-12-23. The rules
+      # are the live ones plus a "fishbowl" section. Never touches the live site.
+      - name: Deploy the Fish Bowl preview
+        if: env.HAS_DEPLOY_KEY == 'true' && github.ref_name == 'claude/project-thread-csq3ld'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key"
+          export GOOGLE_APPLICATION_CREDENTIALS="$key"
+          npx firebase deploy --only database --project play-f6b40 --non-interactive
+          npx firebase hosting:channel:deploy fishbowl --expires 30d --project play-f6b40 --non-interactive --json > out.json || { cat out.json; exit 1; }
+          url=$(grep -o 'https://play-f6b40--fishbowl[^"]*' out.json | head -1)
+          echo "::notice::Fish Bowl link: $url/fishbowl"
+          for i in $(seq 1 12); do
+            if curl -sf "$url/fishbowl" | cmp - dist/index.html; then echo "::notice::Fish Bowl link answers"; exit 0; fi
+            sleep 5
+          done
+          exit 1
+
       - name: No deploy key yet
         if: env.HAS_DEPLOY_KEY != 'true'
         run: echo "::notice::Tests passed. Add the FIREBASE_SERVICE_ACCOUNT secret to deploy (see README)."
