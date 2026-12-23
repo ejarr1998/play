@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { get, ref } from 'firebase/database';
-import { loadBank, packsIn } from '../lib/bank';
+import { loadBank } from '../lib/bank';
 import { db, ensureUser } from '../lib/firebase';
 import { sfx } from '../lib/sfx';
 import type { Question } from '../lib/types';
@@ -10,6 +11,7 @@ import { TvScene, type TvCentre } from './TvScene';
 import { SCENE_OF } from '../lib/scenery';
 import { standings } from '../lib/room';
 import { HostControls } from './HostControls';
+import { LIGHT_UP_MS, Splash } from './screens/Splash';
 import { Lobby } from './screens/Lobby';
 import { Intro } from './screens/Intro';
 import { QuestionScreen } from './screens/QuestionScreen';
@@ -52,6 +54,7 @@ export default function HostApp({ practice = false, playtest = false }: { practi
   const [pool, setPool] = useState<Question[] | null>(null);
   const [error, setError] = useState('');
   const [resuming, setResuming] = useState(true);
+  const [lighting, setLighting] = useState(false);
   const [, rerender] = useReducer((x: number) => x + 1, 0);
 
   useEffect(() => {
@@ -97,22 +100,50 @@ export default function HostApp({ practice = false, playtest = false }: { practi
   const newGame = useCallback(async () => {
     if (!pool) return;
     unlockAudio();
+    // From the opening screen, the room is created while the tree lights up.
+    const opening = !engine;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lit = opening && !calm ? new Promise((r) => setTimeout(r, LIGHT_UP_MS)) : null;
+    if (opening) {
+      setError('');
+      setLighting(true);
+      sfx.lightUp();
+    }
     try {
       engine?.dispose();
       const e = await HostEngine.create(pool, { practice, playtest, finale: finaleOf(!practice && !playtest) });
       const old = engine?.code ?? localStorage.getItem(roomKey);
       localStorage.setItem(roomKey, e.code);
       if (old) await e.bringFrom(old).catch(() => {}); // expired or not ours any more
-      setEngine(e);
+      await lit;
+      // The lights stay on until the lobby is showing, so the tree doesn't go dark in the cross-fade.
+      const show = () => {
+        setEngine(e);
+        setLighting(false);
+      };
+      if (lit && document.startViewTransition) document.startViewTransition(() => flushSync(show));
+      else show();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+      setLighting(false);
     }
   }, [pool, engine, unlockAudio, practice, playtest, roomKey]);
 
   if (!engine) {
     return (
-      <Stage>
-        <Splash practice={practice} playtest={playtest} ready={!!pool && !resuming} error={error} onStart={newGame} count={practice ? packsIn(pool ?? []).length : (pool?.length ?? 0)} />
+      <Stage bleed>
+        <Splash
+          eyebrow={practice ? 'Practice game · separate questions' : playtest ? 'Playtest · final round only' : 'Christmas Trivia · 2026'}
+          accent={practice ? 'var(--mint)' : undefined}
+          title={playtest ? ['Push', 'Your Luck'] : ['Operation', 'Play']}
+          button={practice ? 'Open the practice lobby' : 'Open the lobby'}
+          ready={!!pool && !resuming}
+          lighting={lighting}
+          error={error}
+          onStart={newGame}
+        >
+          <a className="splash-link" href={practice ? '/host' : '/practice'}>{practice ? 'Go to the real game' : 'Play a practice game first'}</a>
+        </Splash>
       </Stage>
     );
   }
@@ -182,30 +213,5 @@ export default function HostApp({ practice = false, playtest = false }: { practi
       )}
       <HostControls engine={engine} onUnlock={unlockAudio} />
     </Stage>
-  );
-}
-
-function Splash({ practice, playtest, ready, error, onStart, count }: { practice: boolean; playtest: boolean; ready: boolean; error: string; onStart: () => void; count: number }) {
-  return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-      <span className="eyebrow" style={practice ? { color: 'var(--mint)' } : undefined}>
-        {practice ? 'Practice game · none of these questions are in the real one' : playtest ? 'Playtest · the final round only' : 'Christmas Trivia · 2026'}
-      </span>
-      <h1 className="display" style={{ margin: 0, fontSize: 120, lineHeight: 1, color: 'var(--gold)' }}>
-        {playtest ? 'Push Your Luck' : 'Operation Play'}
-      </h1>
-      {error ? (
-        <p style={{ color: 'var(--red)', fontSize: 20, maxWidth: 760, textAlign: 'center' }}>{error}</p>
-      ) : (
-        <p style={{ color: 'var(--muted)', fontSize: 20, margin: 0 }}>{ready ? (practice ? `${count} packs, one whole game each` : `${count} questions loaded`) : 'Loading…'}</p>
-      )}
-      <button className="btn btn-primary" style={{ height: 64, fontSize: 20, padding: '0 36px' }} disabled={!ready} onClick={onStart} autoFocus>
-        {practice ? 'Open the practice lobby' : 'Open the lobby'}
-      </button>
-      <a href={practice ? '/host' : '/practice'} style={{ color: 'var(--muted)', fontSize: 16 }}>
-        {practice ? 'Go to the real game' : 'Play a practice game first'}
-      </a>
-      <p style={{ color: 'var(--faint)', fontSize: 15, margin: 0 }}>Put this screen on the TV. Sound comes from here.</p>
-    </div>
   );
 }

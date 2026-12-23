@@ -120,3 +120,32 @@ button:disabled { cursor: default; opacity: 0.5; }
 .seal { transform: rotate(-8deg); animation: seal-stamp 0.5s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes cf-burst { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
 .cf { position: absolute; left: 50%; top: 40%; width: 8px; height: 12px; border-radius: 2px; animation: cf-burst 1.6s cubic-bezier(.1,.7,.3,1) forwards; }
+
+/* TV opening screen: the tree is dark until the game starts, then lights from the bottom up.
+   Each light sets --d, its place in the climb. */
+.splash-btn { height: 80px; padding: 0 44px; border-radius: 22px; font-size: 27px; box-shadow: 0 10px 40px rgba(240, 185, 65, .28); }
+.splash-btn:hover:not(:disabled) { background: var(--gold-hi); }
+.splash-link { color: rgba(247, 243, 234, .85); font-size: 20px; font-weight: 600; text-underline-offset: 5px; }
+.splash-link:hover { color: var(--gold-hi); }
+.splash-actions { transition: opacity 0.35s ease; }
+.splash.lit .splash-actions { opacity: 0; pointer-events: none; }
+.sp-core { opacity: 0.55; }
+.sp-glow, .sp-pool, .sp-flare, .sp-rays { opacity: 0; }
+.sp-star { fill: #B98A33; }
+.sp-flare, .sp-rays, .sp-star { transform-box: fill-box; transform-origin: center; }
+.lit .sp-core { animation: sp-on 0.3s ease-out var(--d) both; }
+.lit .sp-glow { animation: sp-glow 0.55s ease-out var(--d) both; }
+.lit .sp-pool { animation: sp-on 1.3s ease-out 0.1s both; --from: 0; }
+.lit .sp-star { animation: sp-star 0.5s cubic-bezier(.2,1.4,.4,1) var(--d) both; }
+.lit .sp-flare { animation: sp-flare 1s ease-out var(--d) both; }
+.lit .sp-rays { animation: sp-rays 1s cubic-bezier(.1,.8,.2,1) var(--d) both; }
+@keyframes sp-on { from { opacity: var(--from, 0.55); } to { opacity: 1; } }
+@keyframes sp-glow { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0.75; } }
+@keyframes sp-star { from { fill: #B98A33; transform: scale(1); } 50% { transform: scale(1.5); } to { fill: #FFF0C2; transform: scale(1.12); } }
+@keyframes sp-flare { from { opacity: 0; transform: scale(0.1); } 30% { opacity: 1; } to { opacity: 0.6; transform: scale(1); } }
+@keyframes sp-rays { from { opacity: 0; transform: scale(0.1) rotate(-20deg); } 25% { opacity: 1; } to { opacity: 0.8; transform: scale(1) rotate(0); } }
+
+/* Opening screen to lobby: the title glides across while everything else cross-fades. */
+.tv-title { view-transition-name: tv-title; }
+::view-transition-group(*) { animation-duration: 0.75s; animation-timing-function: cubic-bezier(.3,.7,.1,1); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.75s; }

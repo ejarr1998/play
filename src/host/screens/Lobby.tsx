@@ -45,9 +45,9 @@ export function Lobby({ engine }: { engine: HostEngine }) {
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(4,8,12,.6) 0%, rgba(4,8,12,0) 42%, rgba(4,8,12,0) 55%, rgba(4,8,12,.35) 100%)' }} />
 
       {/* Title */}
-      <div className="enter" style={{ position: 'absolute', left: 56, top: 44, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ position: 'absolute', left: 56, top: 44, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '.28em', color: engine.practice ? 'var(--mint)' : 'rgba(247,243,234,.85)' }}>{engine.practice ? 'PRACTICE GAME' : 'CHRISTMAS TRIVIA · 2026'}</span>
-        <h1 className="display" style={{ margin: 0, fontSize: 92, lineHeight: 0.9, color: 'var(--gold)', textShadow: '0 0 40px rgba(240,185,65,.5), 0 3px 0 rgba(0,0,0,.35)' }}>
+        <h1 className="display tv-title" style={{ margin: 0, fontSize: 92, lineHeight: 0.9, color: 'var(--gold)', textShadow: '0 0 40px rgba(240,185,65,.5), 0 3px 0 rgba(0,0,0,.35)' }}>
           Operation
           <br />
           Play

@@ -44,7 +44,7 @@ async function play(browser, pack) {
   // A real game was played on this laptop before: practice must leave that record alone.
   const realHistory = JSON.stringify({ games: 3, seen: { 'cl-everest': 3 } });
   await tv.evaluate((h) => localStorage.setItem('play:history', h), realHistory);
-  await tv.waitForSelector('text=3 packs, one whole game each');
+  await tv.waitForSelector('text=Practice game');
   await shot(tv, 'splash');
   await tv.getByRole('button', { name: 'Open the practice lobby' }).click();
   await tv.waitForFunction(() => window.__engine);
@@ -171,7 +171,7 @@ async function play(browser, pack) {
   await shot(tv, 'lobby-after');
 
   await tv.goto(BASE + '/host');
-  await tv.waitForSelector('text=133 questions loaded', { timeout: 10000 }).catch(() => {});
+  await tv.getByRole('button', { name: 'Open the lobby' }).waitFor({ timeout: 10000 }); // loading and resuming are finished
   check(!(await tv.evaluate(() => window.__engine)), 'the real game page does not pick up the practice room');
   await shot(tv, 'real-splash');
 }
