@@ -11,6 +11,16 @@ Christmas party trivia for 6 to 12 people. The TV runs the show; everyone plays 
 - **After a game:** phones that stay on the final screen follow the TV, both to the next game and to a new room. Leave game (final screen and lobby) takes a player off their team.
 - **Question review:** `/review` lists every question with its answer and source. Mark each one Keep, Fix or Cut. Cut questions are left out of games straight away.
 
+## Fish Bowl
+
+A second game in this repo, at `/fishbowl`. Two teams guess the same bowl of words three times: describe it, then charades, then one word. It needs only phones: whoever creates the lobby is the host, sets how many words everyone writes, and starts the game. `/fishbowl/tv` is an optional big screen; type the room code there to show the timer and scores.
+
+- Code is in `src/fishbowl`, loaded only at that address. It borrows sign-in, server time, room codes and phone buzzing from the trivia game and changes none of it. Its rooms live under `fishbowl/` in the database, apart from the trivia game's `rooms/`.
+- No device is the engine. The rules are plain functions in `src/fishbowl/game.ts`, and whichever phone acts (the host's or the clue giver's) runs one inside a database transaction. If the clue giver's phone dies, another phone ends the turn 15 seconds after time runs out. If the host's drops off, anyone in the game can take over.
+- Words stay private. The database rules let only their writer read them, plus the clue giver during their own turn.
+- The 20 koi players choose from are in `src/fishbowl/characters.ts`; the pond is in `src/fishbowl/art.ts`.
+- `npm run e2e:fishbowl` plays a whole game on four phones and a TV.
+
 ## The game
 
 Up to 4 teams; a player on their own is a team of one. Each team has a captain. Teammates send ideas to the captain's phone and the captain locks the team's answer. If time runs out, whatever the captain had entered still counts.

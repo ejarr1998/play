@@ -16,6 +16,52 @@
         ".validate": "newData.isString() && newData.val().length <= 300 || !newData.exists()"
       }
     },
+    "fishbowl": {
+      "$code": {
+        ".write": "root.child('fishbowl/'+$code+'/meta/hostUid').val() === auth.uid",
+        ".validate": "$code.matches(/^[A-Z]{4}$/)",
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!data.exists() || data.child('hostUid').val() === auth.uid || data.child('createdAt').val() < now - 43200000 || (root.child('fishbowl/'+$code+'/players/'+auth.uid).exists() && root.child('fishbowl/'+$code+'/players/'+data.child('hostUid').val()+'/online').val() !== true && newData.child('createdAt').val() === data.child('createdAt').val()))",
+          ".validate": "newData.child('hostUid').val() === auth.uid && newData.child('createdAt').isNumber()"
+        },
+        "state": {
+          ".read": "auth != null",
+          ".write": "root.child('fishbowl/'+$code+'/meta/hostUid').val() === auth.uid || data.child('turn/giver').val() === auth.uid && newData.exists() || root.child('fishbowl/'+$code+'/players/'+auth.uid).exists() && data.child('phase').val() === 'turn' && data.child('turn/deadline').val() + 15000 < now && newData.exists()",
+          ".validate": "newData.child('phase').isString() && newData.child('phase').val().matches(/^(lobby|write|ready|turn|roundEnd|over)$/) && newData.hasChildren(['scores'])"
+        },
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "$uid === auth.uid && root.child('fishbowl/'+$code+'/meta').exists()",
+            ".validate": "newData.hasChildren(['name','joinedAt','team'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+            "joinedAt": { ".validate": "newData.isNumber()" },
+            "team": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+            "online": { ".validate": "newData.isBoolean()" },
+            "koi": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20 && newData.val() % 1 === 0" },
+            "n": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 8" },
+            "$other": { ".validate": false }
+          }
+        },
+        "words": {
+          ".read": "root.child('fishbowl/'+$code+'/state/turn/giver').val() === auth.uid && (root.child('fishbowl/'+$code+'/state/phase').val() === 'ready' || root.child('fishbowl/'+$code+'/state/phase').val() === 'turn')",
+          "$uid": {
+            ".read": "$uid === auth.uid",
+            "$i": {
+              ".write": "$uid === auth.uid && root.child('fishbowl/'+$code+'/state/phase').val() === 'write' && root.child('fishbowl/'+$code+'/players/'+auth.uid).exists()",
+              ".validate": "$i.matches(/^[0-7]$/) && newData.hasChildren(['text','key']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 40 && newData.child('key').isString() && newData.parent().parent().parent().child('taken/'+newData.child('key').val()).val() === auth.uid"
+            }
+          }
+        },
+        "taken": {
+          "$key": {
+            ".write": "auth != null && root.child('fishbowl/'+$code+'/state/phase').val() === 'write' && (!data.exists() || data.val() === auth.uid)",
+            ".validate": "newData.val() === auth.uid && $key.length <= 40"
+          }
+        }
+      }
+    },
     "rooms": {
       "$code": {
         ".write": "root.child('rooms/'+$code+'/meta/hostUid').val() === auth.uid",
