@@ -36,11 +36,36 @@ const WORDS = { Ethan: ['Dolly Parton', 'Hot tub'], Maya: ['Moonwalk', 'Escape r
   await phones.Ethan.getByText('Friends scan this').waitFor();
   const code = new URL(phones.Ethan.url()).searchParams.get('code');
   check(/^[A-Z]{4}$/.test(code), 'a phone creates the lobby and is the host');
+  const full = () => phones.Ethan.evaluate(() => !!document.fullscreenElement);
+  check(await full(), 'creating a lobby takes the phone full screen');
+  await phones.Ethan.getByRole('button', { name: 'Exit full screen' }).click();
+  await phones.Ethan.waitForFunction(() => !document.fullscreenElement);
+  await phones.Ethan.getByRole('button', { name: 'Full screen', exact: true }).click();
+  await phones.Ethan.waitForFunction(() => !!document.fullscreenElement);
+  check(true, 'the button leaves and re-enters full screen');
   for (const n of names.slice(1)) {
     await open(n, `/fishbowl?code=${code}`);
     await phones[n].getByRole('button', { name: `Join game ${code}` }).click();
     await phones[n].getByText('starts the game when').waitFor();
   }
+  const teams = () => phones.Sam.locator('.fb-team0, .fb-team1').evaluateAll((ts) => ts.map((t) => ['Ethan', 'Maya', 'Jordan', 'Sam'].filter((n) => t.innerText.includes(n)).join('+')));
+  const original = await teams();
+  let changed = true;
+  for (let i = 0; i < 6; i++) {
+    const was = (await teams()).sort().join('|');
+    await phones.Ethan.getByRole('button', { name: /Mix/ }).click();
+    await phones.Ethan.waitForTimeout(500);
+    const now = (await teams()).sort().join('|');
+    changed &&= now !== was && now.split('|').every((t) => t.split('+').length === 2);
+  }
+  await shot('Ethan', 'mixed');
+  check(changed, 'mixing up the teams changes them every time, on every phone');
+  for (const n of names) {
+    const want = original[0].includes(n) ? 0 : 1;
+    const join = phones[n].locator(`.fb-team${want}`).getByRole('button', { name: 'Join this team' });
+    if (await join.count()) await join.click();
+  }
+  await phones.Ethan.waitForTimeout(400);
   await phones.Maya.getByRole('button', { name: /Change koi/ }).click();
   await shot('Maya', 'pick');
   const free = phones.Maya.locator('.fb-pick button:not([disabled])[aria-pressed=false]');

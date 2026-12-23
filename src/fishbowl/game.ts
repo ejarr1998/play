@@ -261,3 +261,18 @@ export function wordKey(text: string) {
 export function cleanWord(text: string) {
   return text.trim().replace(/\s+/g, ' ').slice(0, 40);
 }
+
+/**
+ * Deal everyone into two even teams. With three or more players the split is never the one they
+ * already had, not even with the sides swapped, so a tap always gives somebody new teammates.
+ */
+export function mixTeams(players: Players, rnd: () => number = Math.random): Record<string, TeamIdx> {
+  const ids = Object.keys(players);
+  if (ids.length === 2) return { [ids[0]]: players[ids[0]].team ? 0 : 1, [ids[1]]: players[ids[0]].team };
+  for (;;) {
+    const extra = rnd() < 0.5 ? 0 : 1; // which side gets the odd player
+    const next = Object.fromEntries(shuffle(ids, rnd).map((u, i) => [u, ((i + extra) % 2) as TeamIdx]));
+    const moved = ids.filter((u) => next[u] !== players[u].team).length;
+    if (ids.length < 2 || (moved > 0 && moved < ids.length)) return next;
+  }
+}

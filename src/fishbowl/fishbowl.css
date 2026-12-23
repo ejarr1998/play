@@ -23,6 +23,7 @@
 .fb-team0 { background: var(--red); color: #fff; } .fb-team1 { background: var(--black); color: #fff; }
 .fb-face { display: inline-block; flex: none; line-height: 0; }
 .fb-face svg { overflow: visible; display: block; }
+.fb-icon { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 6px; background: var(--paper); color: var(--ink); padding: 0; }
 .fb-seg { display: flex; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; }
 .fb-seg button { flex: 1; min-height: 46px; border: 0; background: var(--paper); color: var(--ink); font: 900 17px var(--text-font); }
 .fb-seg button + button { border-left: 3px solid var(--ink); }

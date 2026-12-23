@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { haptics, keepAwake } from '../lib/device';
 import { serverNow } from '../lib/firebase';
-import { balanceTeams } from '../lib/teams';
+import { enterFullscreen, exitFullscreen, useFullscreen } from '../lib/fullscreen';
 import { KOI } from './characters';
 import * as g from './game';
 import * as net from './net';
@@ -60,6 +60,19 @@ function Shell({ round, children, still, keyed }: { round: number; children: Rea
   );
 }
 
+/** Android only: iPhone browsers don't let a page go full screen, so there it isn't shown. */
+function FullScreen() {
+  const { supported, active, toggle } = useFullscreen();
+  if (!supported) return null;
+  return (
+    <button type="button" className="fb-icon" onClick={toggle} aria-label={active ? 'Exit full screen' : 'Full screen'}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={active ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'} />
+      </svg>
+    </button>
+  );
+}
+
 const Loading = () => (
   <div style={{ margin: 'auto' }}>
     <Ring size={200} disc={false} seconds={6} />
@@ -81,6 +94,7 @@ function Home({ code: urlCode, onIn }: { code: string; onIn: (s: Seat) => void }
   const [error, setError] = useState('');
   const go = async (fn: () => Promise<Seat>) => {
     if (!name.trim()) return setError('Enter your name first.');
+    enterFullscreen(); // has to happen inside the tap
     setBusy(true);
     setError('');
     localStorage.setItem('fishbowl:koi', String(koi));
@@ -94,7 +108,10 @@ function Home({ code: urlCode, onIn }: { code: string; onIn: (s: Seat) => void }
   const invited = urlCode.length === 4;
   return (
     <Shell round={1}>
-      <h1 className="t" style={{ fontSize: 'min(17vw, 76px)', lineHeight: 0.98, marginTop: 8 }}>Fish<br />Bowl</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <h1 className="t" style={{ fontSize: 'min(17vw, 76px)', lineHeight: 0.98, marginTop: 8 }}>Fish<br />Bowl</h1>
+        <FullScreen />
+      </div>
       <div style={{ alignSelf: 'center', margin: '-12px 0 -6px' }}>
         <Ring size={248}>
           <button type="button" onClick={() => setPicking(true)} aria-label={`Your koi is ${koiName(koi)}. Change it`} style={{ border: 0, background: 'none', padding: 0 }}>
@@ -218,7 +235,7 @@ function Game({ seat: { code, uid }, onOut }: { seat: Seat; onOut: () => void })
       {s.phase === 'over' && <Over v={v} />}
       {problem && <p role="alert" className="fb-card" style={{ position: 'fixed', left: 20, right: 20, bottom: 20, zIndex: 50 }}>{problem}</p>}
       <HostGone v={v} hostUid={hostUid} />
-      {menu && <Menu v={v} onClose={() => setMenu(false)} onLeave={() => { void net.leave(code, uid).catch(() => {}); onOut(); }} />}
+      {menu && <Menu v={v} onClose={() => setMenu(false)} onLeave={() => { void net.leave(code, uid).catch(() => {}); exitFullscreen(); onOut(); }} />}
     </Shell>
   );
 }
@@ -246,7 +263,10 @@ function Bar({ v, left }: { v: View; left: ReactNode }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
       <div style={{ minWidth: 0 }}>{left}</div>
-      <button className="fb-link" onClick={v.menu} style={{ flex: 'none' }}>Menu</button>
+      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <FullScreen />
+        <button className="fb-link" onClick={v.menu}>Menu</button>
+      </div>
     </div>
   );
 }
@@ -256,6 +276,12 @@ function Lobby({ v }: { v: View }) {
   const [picking, setPicking] = useState(false);
   const [who, setWho] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [mixed, setMixed] = useState(0);
+  useEffect(() => {
+    if (!mixed) return;
+    const id = setTimeout(() => setMixed(0), 2500);
+    return () => clearTimeout(id);
+  }, [mixed]);
   const link = net.joinLink(code);
   const count = Object.keys(players).length;
   useRise(count, sounds.drop);
@@ -271,8 +297,7 @@ function Lobby({ v }: { v: View }) {
     }
   };
   const mix = () => {
-    const t = balanceTeams(Object.keys(players), 2);
-    void net.setTeams(code, Object.fromEntries([...t.t0.map((u) => [u, 0]), ...t.t1.map((u) => [u, 1])]) as Record<string, g.TeamIdx>);
+    void net.setTeams(code, g.mixTeams(players)).then(() => setMixed((n) => n + 1)).catch(() => {});
     haptics.lock();
   };
   const problem = g.startProblem(players);
@@ -302,7 +327,7 @@ function Lobby({ v }: { v: View }) {
       </div>
       {isHost ? (
         <>
-          <button className="fb-link" onClick={mix} disabled={count < 2}>Mix up the teams</button>
+          <button className="fb-link" onClick={mix} disabled={count < 2} aria-live="polite">{mixed ? 'New teams! Mix again' : 'Mix up the teams'}</button>
           <div className="fb-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ flex: 1, fontSize: 17, fontWeight: 900, lineHeight: 1.25 }}>Words each person writes</span>
@@ -504,7 +529,7 @@ function Giver({ v }: { v: View }) {
     <>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div><RoundTitle s={s} /></div>
-        <Clock ms={left} total={t.ms} size={84} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><FullScreen /><Clock ms={left} total={t.ms} size={84} /></div>
       </div>
       <WordCard key={t.word} text={text} />
       <p style={{ textAlign: 'center', fontSize: 19, fontWeight: 900 }}>{round.rule}</p>

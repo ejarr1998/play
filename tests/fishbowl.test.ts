@@ -24,6 +24,24 @@ describe('starting', () => {
   });
 });
 
+describe('mixing up the teams', () => {
+  it('is always even and always changes who is with whom, from 2 to 12 players', () => {
+    for (let n = 2; n <= 12; n++) {
+      let now = Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}`, { name: `P${i}`, team: i % 2, joinedAt: i }])) as unknown as g.Players;
+      for (let k = 0; k < 200; k++) {
+        const next = g.mixTeams(now);
+        const ids = Object.keys(now);
+        const moved = ids.filter((u) => next[u] !== now[u].team).length;
+        const ones = ids.filter((u) => next[u] === 1).length;
+        expect(Math.abs(n - 2 * ones)).toBeLessThanOrEqual(1);
+        expect(moved).toBeGreaterThan(0);
+        if (n > 2) expect(moved).toBeLessThan(n);
+        now = Object.fromEntries(ids.map((u) => [u, { ...now[u], team: next[u] }])) as g.Players;
+      }
+    }
+  });
+});
+
 describe('a turn', () => {
   it('counts down before the clock and ignores taps until then', () => {
     const s = begin(start(), 1000);
