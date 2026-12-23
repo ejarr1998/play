@@ -1,6 +1,6 @@
 import { get, onDisconnect, onValue, ref, set, update, type Unsubscribe } from 'firebase/database';
 import { closestTiming, RANKED_TIMING } from '../lib/timing';
-import { DEFAULT_FINALE, DEFAULT_PLAN, freshCount, questionsForRound, TIMERS, topicOf } from '../lib/bank';
+import { DEFAULT_FINALE, DEFAULT_PLAN, freshCount, packsIn, questionsForRound, TIMERS, topicOf } from '../lib/bank';
 import { loadHistory, saveHistory, type PlayHistory } from '../lib/history';
 import { db, ensureUser, serverNow } from '../lib/firebase';
 import { ClimbRound } from './climb';
@@ -15,6 +15,8 @@ import {
   scoreSurvey,
   textMatches,
 } from '../lib/scoring';
+import { isRobot } from '../lib/robots';
+import { Robots } from './robots';
 import { balanceTeams, roomCode, shuffle } from '../lib/teams';
 import {
   TEAM_IDS,
@@ -38,6 +40,8 @@ export interface HostPrivate {
   roundQs: string[];
   qIdx: number;
   finalId: string | null;
+  /** The pack this game plays, or null to draw from every question (the /climb playtest). */
+  pack: number | null;
   /** This game's number in the TV's play history (0 before the game starts). */
   game: number;
   /** Ranked: secret correct order of public item ids for the live question. */
@@ -46,8 +50,6 @@ export interface HostPrivate {
   speedAnswer: string | null;
   /** Final: host's right/wrong call per team, before confirming. */
   finalMarks: Partial<Record<TeamId, boolean>>;
-  /** Playtest: teams played by robots. */
-  bots?: TeamId[];
 }
 
 export const INITIAL_STATE: GameState = {
@@ -71,6 +73,8 @@ export const INITIAL_STATE: GameState = {
 
 export interface HostOptions {
   finale?: Finale;
+  /** A whole game with its own questions and history, and robots on any team nobody joined. */
+  practice?: boolean;
   /** Straight to Push Your Luck, with robots on any team nobody joined. */
   playtest?: boolean;
 }
@@ -108,13 +112,17 @@ export const UNDO_HOLD_MS = 2500;
 
 export class HostEngine {
   readonly code: string;
+  /** Every question loaded. Rounds pick from `playable()`. */
   readonly pool: Question[];
+  /** A practice game: its own questions and history, and robots on empty teams. */
+  readonly practice: boolean;
+  readonly robots = new Robots(this);
   state: GameState = { ...INITIAL_STATE };
   teams: Partial<Record<TeamId, Team>> = {};
   players: Record<string, Player> = {};
   priv: HostPrivate = emptyPrivate();
   /** Questions this TV has played in earlier games (see lib/history). */
-  private history: PlayHistory = loadHistory();
+  private history: PlayHistory;
   /** Live data the host reads for the current question. */
   answers: Partial<Record<TeamId, TeamAnswer>> = {};
   buzzes: Partial<Record<TeamId, Buzz>> = {};
@@ -123,7 +131,7 @@ export class HostEngine {
   wagers: Partial<Record<TeamId, number>> = {};
 
   readonly climb = new ClimbRound(this);
-  playtest = false;
+  readonly playtest: boolean;
 
   private subs: Unsubscribe[] = [];
   private qSubs: Unsubscribe[] = [];
@@ -132,9 +140,12 @@ export class HostEngine {
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
   private busy = false;
 
-  private constructor(code: string, pool: Question[]) {
+  private constructor(code: string, pool: Question[], opts: HostOptions) {
     this.code = code;
     this.pool = pool;
+    this.practice = !!opts.practice;
+    this.playtest = !!opts.playtest;
+    this.history = loadHistory(this.practice);
   }
 
   // ---------- Lifecycle ----------
@@ -150,10 +161,9 @@ export class HostEngine {
       } catch {
         continue; // taken by a live room
       }
-      const e = new HostEngine(code, pool);
+      const e = new HostEngine(code, pool, opts);
       e.state = { ...INITIAL_STATE, finale: opts.finale ?? DEFAULT_FINALE };
-      e.playtest = !!opts.playtest;
-      e.priv = emptyPrivate();
+      e.priv = { ...emptyPrivate(), pack: e.nextPack() };
       await update(ref(db, `rooms/${code}`), {
         state: e.state,
         teams: null,
@@ -181,11 +191,11 @@ export class HostEngine {
     const user = await ensureUser();
     const meta = await get(ref(db, `rooms/${code}/meta`));
     if (meta.val()?.hostUid !== user.uid) return null;
-    const e = new HostEngine(code, pool);
+    const e = new HostEngine(code, pool, opts);
     const [st, pv] = await Promise.all([get(ref(db, `rooms/${code}/state`)), get(ref(db, `rooms/${code}/host`))]);
-    e.playtest = !!opts.playtest;
     e.state = { ...INITIAL_STATE, ...(st.val() ?? {}) };
     e.priv = { ...emptyPrivate(), ...(pv.val() ?? {}) };
+    if (e.state.phase === 'lobby') e.priv.pack ??= e.nextPack(); // a room opened before there were packs
     e.attach();
     if (e.state.question) e.watchQuestion(e.state.question.key);
     // A game opened before an update still gets the current final round, unless it is already in one.
@@ -193,6 +203,20 @@ export class HostEngine {
     if (e.state.finale !== finale && !e.state.climb && !['wager', 'final', 'finalReveal', 'over'].includes(e.state.phase)) await e.setState({ finale });
     e.climb.resume();
     return e;
+  }
+
+  /**
+   * Sends everyone in this TV's previous room here: phones still on it follow, and phones paired
+   * as the host's remote stay paired. Best effort, since players can always scan the new code.
+   */
+  async bringFrom(old: string) {
+    if (old === this.code) return;
+    const paired = Object.keys((await get(ref(db, `rooms/${old}/remotes`))).val() ?? {});
+    if (paired.length) {
+      const key = (await get(ref(db, `rooms/${old}/remoteKey`))).val() as string;
+      await this.write({ remoteKey: key, ...Object.fromEntries(paired.map((u) => [`remotes/${u}`, key])) });
+    }
+    await update(ref(db, `rooms/${old}/state`), { next: { code: this.code, at: serverNow() } });
   }
 
   subscribe(fn: Listener) {
@@ -224,6 +248,7 @@ export class HostEngine {
       }),
       onValue(r('players'), (s) => {
         this.players = s.val() ?? {};
+        this.dropPlayersWhoLeft();
         this.autoAssignNewPlayers();
         this.watchCaptains();
         this.emit();
@@ -439,17 +464,39 @@ export class HostEngine {
     }
   }
 
+  /** A phone that tapped Leave game removes only itself; its place on the team is ours to clear. */
+  private dropPlayersWhoLeft() {
+    const paths: Record<string, unknown> = {};
+    for (const t of this.activeTeamIds()) {
+      const team = this.teams[t]!;
+      const uids = Object.keys(team.members ?? {});
+      const gone = uids.filter((u) => !this.players[u] && !isRobot(u));
+      if (!gone.length) continue;
+      for (const u of gone) paths[`teams/${t}/members/${u}`] = null;
+      const stay = uids.filter((u) => this.players[u]);
+      const captain = team.captain && gone.includes(team.captain) ? (stay.find((u) => this.players[u]!.online !== false) ?? stay[0] ?? null) : team.captain;
+      if (captain !== team.captain) paths[`teams/${t}/captain`] = captain;
+      this.teams[t] = { ...team, captain, members: Object.fromEntries(stay.map((u) => [u, true])) };
+    }
+    if (Object.keys(paths).length) void this.write(paths);
+  }
+
   private autoAssignNewPlayers() {
     const ids = this.activeTeamIds();
     if (!ids.length) return;
-    const unplaced = Object.keys(this.players).filter((u) => !this.teamOf(u));
+    const unplaced = Object.keys(this.players).filter((u) => !this.teamOf(u) && !isRobot(u));
     if (!unplaced.length) return;
     const paths: Record<string, unknown> = {};
-    const sizes = Object.fromEntries(ids.map((t) => [t, Object.keys(this.teams[t]!.members ?? {}).length])) as Record<TeamId, number>;
+    const sizes = Object.fromEntries(ids.map((t) => [t, Object.keys(this.teams[t]!.members ?? {}).filter((u) => !isRobot(u)).length])) as Record<TeamId, number>;
     for (const uid of unplaced) {
       const t = ids.reduce((a, b) => (sizes[b] < sizes[a] ? b : a));
       sizes[t]++;
       paths[`teams/${t}/members/${uid}`] = true;
+      if (isRobot(this.teams[t]!.captain)) {
+        // A person takes over from the robot, score and all.
+        Object.assign(paths, this.robots.removeFrom(t), { [`teams/${t}/captain`]: uid });
+        this.teams[t] = { ...this.teams[t]!, captain: uid, members: {} };
+      }
       if (!this.teams[t]!.captain && !Object.keys(paths).some((p) => p === `teams/${t}/captain`)) paths[`teams/${t}/captain`] = uid;
       // Optimistic, so a burst of joins doesn't stack everyone on one team.
       this.teams[t] = { ...this.teams[t]!, members: { ...(this.teams[t]!.members ?? {}), [uid]: true } };
@@ -466,6 +513,7 @@ export class HostEngine {
   canStart() {
     const ids = this.activeTeamIds();
     if (this.playtest) return ids.length >= 2;
+    if (this.practice) return ids.length >= 2 && ids.some((t) => this.teams[t]!.captain);
     return ids.length >= 2 && ids.every((t) => this.teams[t]!.captain);
   }
 
@@ -476,15 +524,42 @@ export class HostEngine {
     await this.setState({ plan });
   }
 
+  /** The questions this game can use: the chosen pack, plus the Final Wager ones, which belong to no pack. */
+  playable(): Question[] {
+    const { pack } = this.priv;
+    return pack == null ? this.pool : this.pool.filter((q) => q.pack === pack || q.mechanic === 'final');
+  }
+
+  /** The packs, and whether this TV has started a game with each. Empty in the playtest. */
+  packs() {
+    if (this.playtest) return [];
+    return packsIn(this.pool).map((n) => ({ n, played: !!this.history.packs?.[n] }));
+  }
+
+  /** The unplayed pack with the fewest questions seen here, or once all are played, the one played longest ago. */
+  private nextPack(): number | null {
+    if (this.playtest) return null;
+    const last = (n: number) => this.history.packs?.[n] ?? 0;
+    const seen = (n: number) => this.pool.filter((q) => q.pack === n && this.lastPlayed(q.id)).length;
+    return packsIn(this.pool).sort((a, b) => last(a) - last(b) || seen(a) - seen(b) || a - b)[0] ?? null;
+  }
+
+  async setPack(n: number) {
+    if (this.state.phase !== 'lobby' || !packsIn(this.pool).includes(n)) return;
+    this.priv.pack = n;
+    this.emit();
+    await this.savePrivate();
+  }
+
   /** Never-played questions per mechanic, so the lobby can warn before repeats. */
   available(mechanic: Mechanic) {
-    return freshCount(this.pool, mechanic, new Set(Object.keys(this.priv.used)), this.lastPlayed);
+    return freshCount(this.playable(), mechanic, new Set(Object.keys(this.priv.used)), this.lastPlayed);
   }
 
   /** Forget which questions earlier games used (the lobby offers this once repeats loom). */
   resetHistory() {
     this.history = { games: 0, seen: {} };
-    saveHistory(this.history);
+    saveHistory(this.history, this.practice);
     this.emit();
   }
 
@@ -492,10 +567,11 @@ export class HostEngine {
 
   /** Records a question as played the moment it's shown, so an abandoned game only burns what people saw. */
   markPlayed(id: string) {
-    this.history = loadHistory(); // another tab may have played since
+    this.history = loadHistory(this.practice); // another tab may have played since
     this.history.seen[id] = Math.max(this.priv.game, 1);
+    if (this.priv.pack != null) this.history.packs = { ...this.history.packs, [this.priv.pack]: this.history.seen[id] };
     this.history.games = Math.max(this.history.games, this.priv.game);
-    saveHistory(this.history);
+    saveHistory(this.history, this.practice);
   }
 
   private pickOptions() {
@@ -512,15 +588,15 @@ export class HostEngine {
     if (this.playtest) return this.climb.startPlaytest();
     await this.exclusive(async () => {
       if (this.state.phase !== 'lobby' || !this.canStart()) return;
-      const paths: Record<string, unknown> = {};
+      const paths: Record<string, unknown> = this.practice ? this.robots.fill() : {};
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
       await this.write(paths);
-      this.history = loadHistory();
+      this.history = loadHistory(this.practice);
       this.priv.game = this.history.games + 1;
       this.history.games = this.priv.game;
-      saveHistory(this.history);
+      saveHistory(this.history, this.practice);
       // Finals from earlier games are avoided for as long as the bank has fresh ones.
-      this.priv.finalId = questionsForRound(this.pool, 'final', 1, { lastPlayed: this.lastPlayed })[0]?.id ?? null;
+      this.priv.finalId = questionsForRound(this.playable(), 'final', 1, { lastPlayed: this.lastPlayed })[0]?.id ?? null;
       await this.beginRound(1);
     });
   }
@@ -532,7 +608,7 @@ export class HostEngine {
     while (i <= plan.length && plan[i - 1].count <= 0) i++;
     if (i > plan.length) return this.state.finale === 'climb' ? this.climb.begin() : this.beginWager();
     const r = plan[i - 1];
-    const qs = questionsForRound(this.pool, r.mechanic, r.count, this.pickOptions());
+    const qs = questionsForRound(this.playable(), r.mechanic, r.count, this.pickOptions());
     if (!qs.length) return this.beginRound(i + 1);
     this.priv.roundQs = qs.map((q) => q.id);
     this.priv.qIdx = 0;
@@ -545,7 +621,7 @@ export class HostEngine {
     return this.state.plan[this.state.round - 1]?.multiplier ?? 1;
   }
 
-  private current(): Question | null {
+  current(): Question | null {
     const id = this.state.phase === 'final' || this.state.phase === 'finalReveal' || this.state.phase === 'wager'
       ? this.priv.finalId
       : this.priv.roundQs[this.priv.qIdx];
@@ -608,6 +684,7 @@ export class HostEngine {
   }
 
   private async onTick() {
+    if (this.practice) this.robots.tick();
     const s = this.state;
     if (s.deadline == null || serverNow() < s.deadline) return;
     if (this.climb.active()) {
@@ -772,8 +849,13 @@ export class HostEngine {
   // they bank the points shown at the moment they buzzed. Wrong (or out of time): that team is
   // locked out and typing resumes for everyone else. No host judging.
 
+  /** Time (ms) the live question takes to type out in full. */
+  typingTotal() {
+    return this.state.question ? typingMs(this.state.question) : 0;
+  }
+
   /** Typing time (ms) elapsed at server time `at`. */
-  private typedAt(at: number) {
+  typedAt(at: number) {
     const ty = this.state.typing;
     if (!ty) return 0;
     return ty.elapsed + (ty.since == null ? 0 : Math.max(0, at - ty.since));
@@ -1014,11 +1096,9 @@ export class HostEngine {
   async playAgain() {
     await this.exclusive(async () => {
       this.climb.stop();
-      const bots = this.priv.bots ?? [];
-      this.priv = emptyPrivate();
-      const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null };
+      this.priv = { ...emptyPrivate(), pack: this.nextPack() };
+      const paths: Record<string, unknown> = { host: this.priv, suggestions: null, answers: null, buzzes: null, wagers: null, choices: null, ...this.robots.clear() };
       for (const t of this.activeTeamIds()) paths[`teams/${t}/score`] = 0;
-      for (const t of bots) Object.assign(paths, this.climb.removeBot(t));
       await this.setState({ ...INITIAL_STATE, plan: this.state.plan, finale: this.state.finale }, paths);
     });
   }
@@ -1030,6 +1110,7 @@ function emptyPrivate(): HostPrivate {
     roundQs: [],
     qIdx: 0,
     finalId: null,
+    pack: null,
     game: 0,
     rankedCorrect: null,
     speedAnswer: null,

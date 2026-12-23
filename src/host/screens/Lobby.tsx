@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { CLIMB_STEPS } from '../../lib/climb';
 import { finaleLabel, MECHANIC_LABEL } from '../../lib/bank';
+import { CLIMB_STEPS } from '../../lib/climb';
 import { members } from '../../lib/room';
 import { sfx } from '../../lib/sfx';
 import type { TeamId } from '../../lib/types';
@@ -29,6 +29,8 @@ export function Lobby({ engine }: { engine: HostEngine }) {
   }, [playerCount]);
 
   const plan = engine.state.plan;
+  const packs = engine.packs();
+  const many = packs.length > 4;
   const climbs = engine.state.finale === 'climb';
   const totalQs = plan.reduce((n, r) => n + r.count, 0) + (climbs ? CLIMB_STEPS : 1);
   const repeats = plan.some((r) => r.count > engine.available(r.mechanic)) || (!climbs && engine.available('final') === 0);
@@ -44,13 +46,36 @@ export function Lobby({ engine }: { engine: HostEngine }) {
 
       {/* Title */}
       <div className="enter" style={{ position: 'absolute', left: 56, top: 44, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '.28em', color: 'rgba(247,243,234,.85)' }}>CHRISTMAS TRIVIA · 2026</span>
+        <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '.28em', color: engine.practice ? 'var(--mint)' : 'rgba(247,243,234,.85)' }}>{engine.practice ? 'PRACTICE GAME' : 'CHRISTMAS TRIVIA · 2026'}</span>
         <h1 className="display" style={{ margin: 0, fontSize: 92, lineHeight: 0.9, color: 'var(--gold)', textShadow: '0 0 40px rgba(240,185,65,.5), 0 3px 0 rgba(0,0,0,.35)' }}>
           Operation
           <br />
           Play
         </h1>
       </div>
+
+      {/* Which pack of questions to play. More than four go on two rows. */}
+      {packs.length > 0 && (
+        <div className="frost enter" role="group" aria-label="Question pack" style={{ position: 'absolute', left: 48, bottom: 298, width: 462, display: 'grid', gridTemplateColumns: `repeat(${packs.length > 4 ? Math.ceil(packs.length / 2) : packs.length}, 1fr)`, gap: many ? 8 : 10, padding: 12, borderRadius: 20, animationDelay: '60ms' }}>
+          {packs.map(({ n, played }) => {
+            const on = engine.priv.pack === n;
+            return (
+              <button
+                key={n}
+                onClick={() => void engine.setPack(n)}
+                aria-pressed={on}
+                style={{
+                  height: many ? 54 : 64, borderRadius: 12, border: '1px solid rgba(255,255,255,.2)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+                  background: on ? (engine.practice ? 'var(--mint)' : 'var(--gold)') : 'rgba(255,255,255,.06)', color: on ? 'var(--bg)' : 'var(--text)',
+                }}
+              >
+                <span className="display" style={{ fontSize: many ? 21 : 24, lineHeight: 1 }}>Pack {n}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, opacity: 0.8 }}>{played ? 'Played' : 'New'}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Join card */}
       <div className="frost enter" style={{ position: 'absolute', left: 48, bottom: 84, display: 'flex', alignItems: 'center', gap: 20, padding: '14px 24px 14px 14px', borderRadius: 22, animationDelay: '120ms' }}>
@@ -100,7 +125,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
               >
                 <TeamTitle engine={engine} t={t} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', minHeight: 0 }}>
-                  {n === 0 && <span style={{ fontSize: 14, color: 'rgba(247,243,234,.55)', padding: '6px 4px' }}>{engine.playtest ? 'Robots play this team' : 'Waiting for players…'}</span>}
+                  {n === 0 && <span style={{ fontSize: 14, color: 'rgba(247,243,234,.55)', padding: '6px 4px' }}>{engine.playtest || (engine.practice && playerCount > 0) ? 'A robot will play' : 'Waiting for players…'}</span>}
                   {list.map((p) => (
                     <div
                       key={p.uid}
@@ -163,7 +188,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
           </button>
           <span style={{ flexGrow: 1 }} />
           <button className="btn btn-primary" style={{ height: 50, minHeight: 50, fontSize: engine.canStart() ? 18 : 15, padding: '0 22px', whiteSpace: 'nowrap' }} disabled={!engine.canStart()} onClick={() => void engine.start()}>
-            {engine.canStart() ? 'Start game' : 'Need players on 2 teams'}
+            {engine.canStart() ? 'Start game' : engine.practice ? 'Join on your phone first' : 'Need players on 2 teams'}
           </button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -194,7 +219,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
           </span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13, color: 'rgba(247,243,234,.6)', whiteSpace: 'nowrap' }}>
-          <span>Point at a name to crown or remove · drag to move</span>
+          <span>{engine.practice ? 'Robots play any team without a person on it' : 'Point at a name to crown or remove · drag to move'}</span>
           {repeats && (
             <span style={{ color: 'var(--gold)' }}>
               Some will repeat.{' '}
