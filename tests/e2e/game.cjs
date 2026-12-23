@@ -1,5 +1,6 @@
 // Full test game: one TV and five phones play every round type against the emulators.
 // Start `npm run emulators` and `npm run dev:emu` first, then `npm run e2e`. Screenshots land in tests/e2e/shots.
+// `PACK=5 npm run e2e` plays pack 5 (default 1). Every question asked must come from that pack.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const BASE = process.env.BASE_URL || 'http://localhost:5173';
@@ -8,6 +9,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const bank = JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../public/questions.json'), 'utf8')).questions;
 bank.push(...JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../public/climb.json'), 'utf8')).questions);
 const byPrompt = (p, climb = false) => bank.find((q) => q.prompt === p && (q.mechanic === 'climb') === climb);
+const PACK = Number(process.env.PACK || 1);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(14, 23), ...a);
 let shotN = 0;
@@ -54,6 +56,10 @@ const errors = [];
       await page.screenshot({ path: `${OUT}/${String(shotN).padStart(2, '0')}-${label}-${w}.png` });
     }
   };
+  if ((await tv.evaluate(() => window.__engine.priv.pack)) !== 1) throw new Error('a new TV should start on pack 1');
+  if ((await tv.getByRole('button', { name: /^Pack \d/ }).count()) !== 7) throw new Error('the lobby should offer seven packs');
+  await tv.getByRole('button', { name: `Pack ${PACK}` }).click();
+  await sleep(300);
   await shot('lobby', ['TV', 'Ana', 'Eve']);
 
   const roles = async () => {
@@ -79,6 +85,10 @@ const errors = [];
     if (key === lastKey && !['reveal', 'question'].includes(s.phase)) { await sleep(300); continue; }
     const fresh = key !== lastKey;
     lastKey = key;
+    if (fresh && s.question && s.question.stage !== 'choose' && s.question.mechanic !== 'final') {
+      const asked = byPrompt(s.question.prompt, s.question.mechanic === 'climb' && s.question.stage !== 'tie');
+      if (asked?.pack !== PACK) throw new Error(`Not a pack ${PACK} question: ${s.question.prompt}`);
+    }
     if (fresh) log('phase', s.phase, s.question?.mechanic ?? '', s.question?.number ?? '', s.round);
     if (s.phase === 'intro') {
       await sleep(1500); await shot('intro-r' + s.round); await tv.keyboard.press('Space'); await sleep(600);

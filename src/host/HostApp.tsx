@@ -42,7 +42,8 @@ async function loadPlayablePool(practice: boolean): Promise<Question[]> {
 const finaleOf = (real: boolean) => (real && new URLSearchParams(location.search).get('final') === 'wager' ? 'wager' : 'climb');
 
 /**
- * `practice` (the /practice page) is the same game with its own questions, in packs.
+ * Every game plays one pack of questions, picked in the lobby.
+ * `practice` (the /practice page) is the same game with its own packs.
  * `playtest` (the /climb page) goes straight to Push Your Luck. Both put robots on empty teams.
  */
 export default function HostApp({ practice = false, playtest = false }: { practice?: boolean; playtest?: boolean }) {

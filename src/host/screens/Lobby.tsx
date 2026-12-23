@@ -30,6 +30,7 @@ export function Lobby({ engine }: { engine: HostEngine }) {
 
   const plan = engine.state.plan;
   const packs = engine.packs();
+  const many = packs.length > 4;
   const climbs = engine.state.finale === 'climb';
   const totalQs = plan.reduce((n, r) => n + r.count, 0) + (climbs ? CLIMB_STEPS : 1);
   const repeats = plan.some((r) => r.count > engine.available(r.mechanic)) || (!climbs && engine.available('final') === 0);
@@ -53,9 +54,9 @@ export function Lobby({ engine }: { engine: HostEngine }) {
         </h1>
       </div>
 
-      {/* Practice: which pack of questions to play */}
+      {/* Which pack of questions to play. More than four go on two rows. */}
       {packs.length > 0 && (
-        <div className="frost enter" role="group" aria-label="Question pack" style={{ position: 'absolute', left: 48, bottom: 298, width: 462, display: 'flex', alignItems: 'center', gap: 10, padding: 12, borderRadius: 20, animationDelay: '60ms' }}>
+        <div className="frost enter" role="group" aria-label="Question pack" style={{ position: 'absolute', left: 48, bottom: 298, width: 462, display: 'grid', gridTemplateColumns: `repeat(${packs.length > 4 ? Math.ceil(packs.length / 2) : packs.length}, 1fr)`, gap: many ? 8 : 10, padding: 12, borderRadius: 20, animationDelay: '60ms' }}>
           {packs.map(({ n, played }) => {
             const on = engine.priv.pack === n;
             return (
@@ -64,11 +65,11 @@ export function Lobby({ engine }: { engine: HostEngine }) {
                 onClick={() => void engine.setPack(n)}
                 aria-pressed={on}
                 style={{
-                  flex: 1, height: 64, borderRadius: 12, border: '1px solid rgba(255,255,255,.2)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
-                  background: on ? 'var(--mint)' : 'rgba(255,255,255,.06)', color: on ? 'var(--bg)' : 'var(--text)',
+                  height: many ? 54 : 64, borderRadius: 12, border: '1px solid rgba(255,255,255,.2)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+                  background: on ? (engine.practice ? 'var(--mint)' : 'var(--gold)') : 'rgba(255,255,255,.06)', color: on ? 'var(--bg)' : 'var(--text)',
                 }}
               >
-                <span className="display" style={{ fontSize: 24, lineHeight: 1 }}>Pack {n}</span>
+                <span className="display" style={{ fontSize: many ? 21 : 24, lineHeight: 1 }}>Pack {n}</span>
                 <span style={{ fontSize: 14, fontWeight: 600, opacity: 0.8 }}>{played ? 'Played' : 'New'}</span>
               </button>
             );

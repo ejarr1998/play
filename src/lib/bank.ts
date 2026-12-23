@@ -152,7 +152,7 @@ export function questionsForRound(pool: Question[], mechanic: Mechanic, count: n
   return out;
 }
 
-/** The practice packs in a pool, in order. Empty for the real bank, which isn't split up. */
+/** The packs in a pool, in order. */
 export function packsIn(pool: Question[]): number[] {
   return [...new Set(pool.flatMap((q) => q.pack ?? []))].sort((a, b) => a - b);
 }

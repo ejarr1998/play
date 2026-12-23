@@ -40,7 +40,7 @@ export interface HostPrivate {
   roundQs: string[];
   qIdx: number;
   finalId: string | null;
-  /** Practice: the pack this game plays, or null when the questions aren't in packs. */
+  /** The pack this game plays, or null to draw from every question (the /climb playtest). */
   pack: number | null;
   /** This game's number in the TV's play history (0 before the game starts). */
   game: number;
@@ -195,7 +195,7 @@ export class HostEngine {
     const [st, pv] = await Promise.all([get(ref(db, `rooms/${code}/state`)), get(ref(db, `rooms/${code}/host`))]);
     e.state = { ...INITIAL_STATE, ...(st.val() ?? {}) };
     e.priv = { ...emptyPrivate(), ...(pv.val() ?? {}) };
-    e.priv.pack ??= e.nextPack(); // a room opened before there were packs
+    if (e.state.phase === 'lobby') e.priv.pack ??= e.nextPack(); // a room opened before there were packs
     e.attach();
     if (e.state.question) e.watchQuestion(e.state.question.key);
     // A game opened before an update still gets the current final round, unless it is already in one.
@@ -524,21 +524,24 @@ export class HostEngine {
     await this.setState({ plan });
   }
 
-  /** The questions this game can use: the whole bank, or the chosen practice pack. */
+  /** The questions this game can use: the chosen pack, plus the Final Wager ones, which belong to no pack. */
   playable(): Question[] {
     const { pack } = this.priv;
-    return pack == null ? this.pool : this.pool.filter((q) => q.pack === pack);
+    return pack == null ? this.pool : this.pool.filter((q) => q.pack === pack || q.mechanic === 'final');
   }
 
-  /** Practice packs, and whether this TV has started a game with each. Empty in the real game. */
+  /** The packs, and whether this TV has started a game with each. Empty in the playtest. */
   packs() {
-    return packsIn(this.pool).map((n) => ({ n, played: this.pool.some((q) => q.pack === n && this.lastPlayed(q.id)) }));
+    if (this.playtest) return [];
+    return packsIn(this.pool).map((n) => ({ n, played: !!this.history.packs?.[n] }));
   }
 
-  /** The first pack nobody has played here, or once all are played, the one played longest ago. */
+  /** The unplayed pack with the fewest questions seen here, or once all are played, the one played longest ago. */
   private nextPack(): number | null {
-    const last = (n: number) => Math.max(...this.pool.filter((q) => q.pack === n).map((q) => this.lastPlayed(q.id)));
-    return packsIn(this.pool).reduce<number | null>((best, n) => (best == null || last(n) < last(best) ? n : best), null);
+    if (this.playtest) return null;
+    const last = (n: number) => this.history.packs?.[n] ?? 0;
+    const seen = (n: number) => this.pool.filter((q) => q.pack === n && this.lastPlayed(q.id)).length;
+    return packsIn(this.pool).sort((a, b) => last(a) - last(b) || seen(a) - seen(b) || a - b)[0] ?? null;
   }
 
   async setPack(n: number) {
@@ -566,6 +569,7 @@ export class HostEngine {
   markPlayed(id: string) {
     this.history = loadHistory(this.practice); // another tab may have played since
     this.history.seen[id] = Math.max(this.priv.game, 1);
+    if (this.priv.pack != null) this.history.packs = { ...this.history.packs, [this.priv.pack]: this.history.seen[id] };
     this.history.games = Math.max(this.history.games, this.priv.game);
     saveHistory(this.history, this.practice);
   }

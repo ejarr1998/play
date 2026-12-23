@@ -53,10 +53,10 @@ describe('push your luck questions', () => {
     const all = [...qs, ...load('questions.json')].map((q) => q.id);
     expect(new Set(all).size).toBe(all.length);
   });
-  it('fill every step, with one of each held back from playtests', () => {
+  it('fill every step, with three of each held back from playtests', () => {
     for (let s = 1; s <= CLIMB_STEPS; s++) {
       expect(qs.filter((q) => q.step === s && !q.reserve).length).toBeGreaterThanOrEqual(4);
-      expect(qs.filter((q) => q.step === s && q.reserve)).toHaveLength(1);
+      expect(qs.filter((q) => q.step === s && q.reserve)).toHaveLength(3);
     }
   });
   it('never use a team name as an answer option', () => {

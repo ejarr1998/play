@@ -6,6 +6,7 @@
    "mechanic": "closest",
    "category": "Christmas Music",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "Counting every repeat, how many gifts does the singer receive across all 12 verses of \"The Twelve Days of Christmas\"?",
    "answer": 364,
    "unit": "gifts",
@@ -18,6 +19,7 @@
    "mechanic": "closest",
    "category": "Christmas Music",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "In what year was \"Jingle Bells\" first published?",
    "answer": 1857,
    "format": "year",
@@ -30,6 +32,7 @@
    "mechanic": "closest",
    "category": "Christmas History",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "In what year did Henry Cole commission the first commercial Christmas card in London?",
    "answer": 1843,
    "format": "year",
@@ -41,6 +44,7 @@
    "mechanic": "closest",
    "category": "Christmas History",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "In what year was Rudolph the Red-Nosed Reindeer created?",
    "answer": 1939,
    "format": "year",
@@ -53,6 +57,7 @@
    "mechanic": "closest",
    "category": "Christmas History",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "The first text message ever sent said \"Merry Christmas.\" In what year was it sent?",
    "answer": 1992,
    "format": "year",
@@ -65,6 +70,7 @@
    "mechanic": "closest",
    "category": "Christmas History",
    "difficulty": 3,
+   "pack": 1,
    "prompt": "In what year did Coca-Cola first run its famous Santa Claus ads painted by Haddon Sundblom?",
    "answer": 1931,
    "format": "year",
@@ -77,6 +83,7 @@
    "mechanic": "closest",
    "category": "Christmas",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "The tallest Rockefeller Center Christmas tree on record went up in 1999. How tall was it, in feet?",
    "answer": 100,
    "unit": "feet",
@@ -88,6 +95,7 @@
    "mechanic": "closest",
    "category": "Christmas Movies",
    "difficulty": 3,
+   "pack": 2,
    "prompt": "How much did \"Home Alone\" (1990) gross worldwide at the box office, in millions of dollars (rounded to the nearest million)?",
    "answer": 477,
    "unit": "million dollars",
@@ -100,6 +108,7 @@
    "mechanic": "closest",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "How many minutes long is \"A Charlie Brown Christmas\", the original 1965 TV special?",
    "answer": 25,
    "unit": "minutes",
@@ -111,6 +120,7 @@
    "mechanic": "closest",
    "category": "Christmas Music",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "In what year was Mariah Carey's \"All I Want for Christmas Is You\" released?",
    "answer": 1994,
    "format": "year",
@@ -122,6 +132,7 @@
    "mechanic": "closest",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "In what year was \"It's a Wonderful Life\" released?",
    "answer": 1946,
    "format": "year",
@@ -134,6 +145,7 @@
    "mechanic": "closest",
    "category": "Geography",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "How tall is Mount Everest, in feet (to the nearest foot), according to the 2020 China-Nepal survey?",
    "answer": 29032,
    "unit": "feet",
@@ -145,6 +157,7 @@
    "mechanic": "closest",
    "category": "Science",
    "difficulty": 3,
+   "pack": 1,
    "prompt": "What is the average distance from Earth to the Moon, in miles?",
    "answer": 238855,
    "unit": "miles",
@@ -156,6 +169,7 @@
    "mechanic": "closest",
    "category": "Sports",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "How many regular-season goals did Wayne Gretzky score in his NHL career?",
    "answer": 894,
    "unit": "goals",
@@ -168,6 +182,7 @@
    "mechanic": "closest",
    "category": "Sports",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "What is Joey Chestnut's record for hot dogs eaten in 10 minutes at Nathan's July 4th contest?",
    "answer": 76,
    "unit": "hot dogs",
@@ -179,6 +194,7 @@
    "mechanic": "closest",
    "category": "TV",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "How many episodes of \"Friends\" were made?",
    "answer": 236,
    "unit": "episodes",
@@ -190,6 +206,7 @@
    "mechanic": "closest",
    "category": "History",
    "difficulty": 3,
+   "pack": 4,
    "prompt": "How many U.S. patents did Thomas Edison hold?",
    "answer": 1093,
    "unit": "patents",
@@ -201,6 +218,7 @@
    "mechanic": "closest",
    "category": "History",
    "difficulty": 3,
+   "pack": 6,
    "prompt": "How long was the Berlin Wall in total, in miles, including the part around West Berlin?",
    "answer": 96,
    "unit": "miles",
@@ -212,6 +230,7 @@
    "mechanic": "closest",
    "category": "History",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "How tall is the Statue of Liberty from the ground to the tip of the torch, in feet?",
    "answer": 305,
    "unit": "feet",
@@ -223,6 +242,7 @@
    "mechanic": "closest",
    "category": "Sports",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "How many double stitches are on an official Major League baseball?",
    "answer": 108,
    "unit": "stitches",
@@ -234,6 +254,7 @@
    "mechanic": "closest",
    "category": "Sports",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "How long is an NBA basketball court, in feet?",
    "answer": 94,
    "unit": "feet",
@@ -245,6 +266,7 @@
    "mechanic": "closest",
    "category": "History",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "In what year was the Eiffel Tower completed?",
    "answer": 1889,
    "format": "year",
@@ -257,6 +279,7 @@
    "mechanic": "closest",
    "category": "History",
    "difficulty": 3,
+   "pack": 5,
    "prompt": "In what year did LEGO patent its modern interlocking brick?",
    "answer": 1958,
    "format": "year",
@@ -269,6 +292,7 @@
    "mechanic": "closest",
    "category": "Geography",
    "difficulty": 1,
+   "pack": 2,
    "prompt": "How many member states does the United Nations have?",
    "answer": 193,
    "unit": "countries",
@@ -280,6 +304,7 @@
    "mechanic": "closest",
    "category": "Christmas Music",
    "difficulty": 3,
+   "pack": 7,
    "prompt": "Guinness lists Bing Crosby's \"White Christmas\" as the best-selling single of all time. How many million copies is it estimated to have sold?",
    "answer": 50,
    "unit": "million copies",
@@ -291,6 +316,7 @@
    "mechanic": "ranked",
    "category": "Christmas TV",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "Put these classic Christmas TV specials in the order they first aired.",
    "orderLabel": "oldest first",
    "items": [
@@ -319,6 +345,7 @@
    "mechanic": "ranked",
    "category": "Christmas Music",
    "difficulty": 3,
+   "pack": 7,
    "prompt": "Put these Christmas songs in the order they were first released.",
    "orderLabel": "oldest first",
    "items": [
@@ -347,6 +374,7 @@
    "mechanic": "ranked",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "Put these Christmas movies in release order.",
    "orderLabel": "oldest first",
    "items": [
@@ -375,6 +403,7 @@
    "mechanic": "ranked",
    "category": "Christmas Movies",
    "difficulty": 3,
+   "pack": 6,
    "prompt": "Rank these Christmas movies by worldwide box office (all releases).",
    "orderLabel": "highest first",
    "items": [
@@ -403,6 +432,7 @@
    "mechanic": "ranked",
    "category": "Geography",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "Rank these countries by population (UN 2025 estimates).",
    "orderLabel": "most people first",
    "items": [
@@ -431,6 +461,7 @@
    "mechanic": "ranked",
    "category": "Science",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "Rank these planets by number of known moons.",
    "orderLabel": "most first",
    "items": [
@@ -459,6 +490,7 @@
    "mechanic": "ranked",
    "category": "Geography",
    "difficulty": 3,
+   "pack": 2,
    "prompt": "Rank these U.S. states by total area.",
    "orderLabel": "largest first",
    "items": [
@@ -487,6 +519,7 @@
    "mechanic": "ranked",
    "category": "Food",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "Put these sodas in the order they were invented.",
    "orderLabel": "oldest first",
    "items": [
@@ -515,6 +548,7 @@
    "mechanic": "ranked",
    "category": "Food",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "Rank these U.S. McDonald's items by calories.",
    "orderLabel": "most first",
    "items": [
@@ -543,6 +577,7 @@
    "mechanic": "ranked",
    "category": "Sports",
    "difficulty": 3,
+   "pack": 1,
    "prompt": "Put these sporting events in the order they were first held.",
    "orderLabel": "oldest first",
    "items": [
@@ -571,6 +606,7 @@
    "mechanic": "ranked",
    "category": "Science",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "Rank these planets by average surface temperature.",
    "orderLabel": "hottest first",
    "items": [
@@ -600,6 +636,7 @@
    "mechanic": "ranked",
    "category": "Pop Culture",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "Put these characters in the order they first appeared.",
    "orderLabel": "oldest first",
    "items": [
@@ -628,6 +665,7 @@
    "mechanic": "ranked",
    "category": "Video Games",
    "difficulty": 3,
+   "pack": 5,
    "prompt": "Rank these game consoles by lifetime units sold.",
    "orderLabel": "most first",
    "items": [
@@ -656,6 +694,7 @@
    "mechanic": "ranked",
    "category": "Business",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "Put these companies in the order they were founded.",
    "orderLabel": "oldest first",
    "items": [
@@ -684,6 +723,7 @@
    "mechanic": "ranked",
    "category": "Food",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "Rank these chili peppers by heat.",
    "orderLabel": "hottest first",
    "items": [
@@ -712,6 +752,7 @@
    "mechanic": "ranked",
    "category": "Geography",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "Rank these oceans by area.",
    "orderLabel": "largest first",
    "items": [
@@ -740,6 +781,7 @@
    "mechanic": "ranked",
    "category": "History",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "Put these states in the order they joined the Union.",
    "orderLabel": "earliest first",
    "items": [
@@ -768,6 +810,7 @@
    "mechanic": "ranked",
    "category": "Christmas",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "Rank these U.S. states by how many Christmas trees they harvested (USDA, 2022).",
    "orderLabel": "most first",
    "items": [
@@ -797,6 +840,7 @@
    "mechanic": "speed",
    "category": "Christmas Around the World",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "Thanks to a 1970s ad campaign, millions of families in Japan celebrate Christmas Eve with a bucket from which fast food chain?",
    "answer": "KFC",
    "choices": [
@@ -812,6 +856,7 @@
    "mechanic": "speed",
    "category": "Christmas Around the World",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "As thanks for help during World War II, which country sends London a Christmas tree for Trafalgar Square every year?",
    "answer": "Norway",
    "choices": [
@@ -842,6 +887,7 @@
    "mechanic": "speed",
    "category": "Christmas History",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "The real Saint Nicholas was a 4th-century bishop of Myra, a city in what is now which country?",
    "answer": "Turkey",
    "choices": [
@@ -857,6 +903,7 @@
    "mechanic": "speed",
    "category": "Christmas History",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "The X in \"Xmas\" is not a shortcut invented by marketers: it is the first letter of Christ in which alphabet?",
    "answer": "Greek",
    "choices": [
@@ -872,6 +919,7 @@
    "mechanic": "speed",
    "category": "Christmas Music",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "\"Silent Night\" was first performed on Christmas Eve 1818 at a church in a small village in which country?",
    "answer": "Austria",
    "choices": [
@@ -887,6 +935,7 @@
    "mechanic": "speed",
    "category": "Food",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "Before serving, a traditional British Christmas pudding is doused in which spirit and set on fire?",
    "answer": "Brandy",
    "choices": [
@@ -902,6 +951,7 @@
    "mechanic": "speed",
    "category": "Christmas History",
    "difficulty": 3,
+   "pack": 5,
    "prompt": "German gingerbread houses are closely linked to which fairy tale, published by the Brothers Grimm in 1812?",
    "answer": "Hansel and Gretel",
    "choices": [
@@ -917,6 +967,7 @@
    "mechanic": "speed",
    "category": "Christmas",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "Which reindeer does NOT appear in the 1823 poem \"A Visit from St. Nicholas\", also called \"The Night Before Christmas\"?",
    "answer": "Rudolph",
    "choices": [
@@ -932,6 +983,7 @@
    "mechanic": "speed",
    "category": "Christmas Books",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "In \"A Christmas Carol\", the first ghost to visit Scrooge, rattling chains, is his dead business partner. What is his name?",
    "answer": "Jacob Marley",
    "choices": [
@@ -947,6 +999,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "In \"Elf\", Buddy finds his father working as a children's book publisher in which New York landmark?",
    "answer": "Empire State Building",
    "choices": [
@@ -962,6 +1015,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 1,
+   "pack": 3,
    "prompt": "In \"Home Alone\", the McCallister family is flying to which city when Kevin's mom realizes he's missing?",
    "answer": "Paris",
    "choices": [
@@ -978,6 +1032,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "In \"Die Hard\", Holly McClane works at the Los Angeles office of which fictional corporation?",
    "answer": "Nakatomi",
    "choices": [
@@ -994,6 +1049,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "In \"National Lampoon's Christmas Vacation\", instead of a cash bonus, Clark Griswold gets a one-year membership in what?",
    "answer": "The Jelly of the Month Club",
    "choices": [
@@ -1009,6 +1065,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "In \"Love Actually\", which actor plays the British Prime Minister who dances around 10 Downing Street?",
    "answer": "Hugh Grant",
    "choices": [
@@ -1024,6 +1081,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "In \"The Polar Express\", what does the boy receive from Santa as the first gift of Christmas?",
    "answer": "A silver sleigh bell",
    "choices": [
@@ -1039,6 +1097,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 1,
+   "pack": 2,
    "prompt": "In \"How the Grinch Stole Christmas!\", what is the name of the Grinch's long-suffering dog, who pulls the sleigh?",
    "answer": "Max",
    "choices": [
@@ -1069,6 +1128,7 @@
    "mechanic": "speed",
    "category": "Christmas Music",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "Which 1984 Band Aid charity single asks a question in its title and features Bono singing \"Well, tonight thank God it's them instead of you\"?",
    "answer": "Do They Know It's Christmas?",
    "choices": [
@@ -1084,6 +1144,7 @@
    "mechanic": "speed",
    "category": "TV",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "On \"Seinfeld\", Frank Costanza invents this December holiday \"for the rest of us\", complete with an aluminum pole.",
    "answer": "Festivus",
    "choices": [
@@ -1100,6 +1161,7 @@
    "mechanic": "speed",
    "category": "TV",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "In \"The Office\" episode \"Christmas Party\", Michael blows way past the $20 Secret Santa limit to give Ryan what gift?",
    "answer": "A video iPod",
    "choices": [
@@ -1115,6 +1177,7 @@
    "mechanic": "speed",
    "category": "TV",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "On \"Friends\", what is the name of Ross's pet capuchin monkey?",
    "answer": "Marcel",
    "choices": [
@@ -1130,6 +1193,7 @@
    "mechanic": "speed",
    "category": "TV",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "Its first full episode was a Christmas special in 1989. Which show is the longest-running scripted primetime series in U.S. history?",
    "answer": "The Simpsons",
    "choices": [
@@ -1145,6 +1209,7 @@
    "mechanic": "speed",
    "category": "Sports",
    "difficulty": 1,
+   "pack": 4,
    "prompt": "In the 1980 \"Miracle on Ice\", a team of American college players beat which hockey powerhouse at the Lake Placid Olympics?",
    "answer": "The Soviet Union",
    "choices": [
@@ -1160,6 +1225,7 @@
    "mechanic": "speed",
    "category": "Sports",
    "difficulty": 1,
+   "pack": 2,
    "prompt": "Which country has won the most men's FIFA World Cups?",
    "answer": "Brazil",
    "choices": [
@@ -1175,6 +1241,7 @@
    "mechanic": "speed",
    "category": "History",
    "difficulty": 3,
+   "pack": 1,
    "prompt": "Cleopatra lived closer in time to the Moon landing than to the building of which wonder?",
    "answer": "The Great Pyramid of Giza",
    "choices": [
@@ -1190,6 +1257,7 @@
    "mechanic": "speed",
    "category": "History",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "Which Founding Father, who was never president, appears on the U.S. $100 bill?",
    "answer": "Benjamin Franklin",
    "choices": [
@@ -1205,6 +1273,7 @@
    "mechanic": "speed",
    "category": "Food",
    "difficulty": 1,
+   "pack": 2,
    "prompt": "Archaeologists have found pots of it in Egyptian tombs, thousands of years old and still edible. What food is it?",
    "answer": "Honey",
    "choices": [
@@ -1220,6 +1289,7 @@
    "mechanic": "speed",
    "category": "Science",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "Botanically speaking, which of these is a true berry?",
    "answer": "Banana",
    "choices": [
@@ -1236,6 +1306,7 @@
    "mechanic": "speed",
    "category": "Science",
    "difficulty": 1,
+   "pack": 4,
    "prompt": "How many hearts does an octopus have?",
    "answer": "3",
    "choices": [
@@ -1251,6 +1322,7 @@
    "mechanic": "speed",
    "category": "Science",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "A group of owls is a parliament. What is a group of crows called?",
    "answer": "A murder",
    "choices": [
@@ -1267,6 +1339,7 @@
    "mechanic": "speed",
    "category": "Food",
    "difficulty": 3,
+   "pack": 5,
    "prompt": "The Caesar salad was invented in the 1920s by Italian immigrant Caesar Cardini at his restaurant in which country?",
    "answer": "Mexico",
    "choices": [
@@ -1283,6 +1356,7 @@
    "mechanic": "speed",
    "category": "Food",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "Hand-picked from crocus flowers, which spice is the most expensive in the world by weight?",
    "answer": "Saffron",
    "choices": [
@@ -1298,6 +1372,7 @@
    "mechanic": "speed",
    "category": "Geography",
    "difficulty": 1,
+   "pack": 3,
    "prompt": "Chosen as a compromise between two rival cities, what is the capital of Australia?",
    "answer": "Canberra",
    "choices": [
@@ -1313,6 +1388,7 @@
    "mechanic": "speed",
    "category": "Geography",
    "difficulty": 3,
+   "pack": 3,
    "prompt": "Counting its overseas territories, which country covers the most time zones?",
    "answer": "France",
    "choices": [
@@ -1329,6 +1405,7 @@
    "mechanic": "speed",
    "category": "Geography",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "Which country has the longest coastline in the world?",
    "answer": "Canada",
    "choices": [
@@ -1344,6 +1421,7 @@
    "mechanic": "speed",
    "category": "Geography",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "The summit of Mount Everest sits on the border between Nepal and which country?",
    "answer": "China",
    "choices": [
@@ -1359,6 +1437,7 @@
    "mechanic": "speed",
    "category": "Video Games",
    "difficulty": 1,
+   "pack": 4,
    "prompt": "With over 400 million copies sold, what is the best-selling video game of all time?",
    "answer": "Minecraft",
    "choices": [
@@ -1374,6 +1453,7 @@
    "mechanic": "speed",
    "category": "Video Games",
    "difficulty": 3,
+   "pack": 7,
    "prompt": "In Japan, Pac-Man was first released in 1980 under which name?",
    "answer": "Puck Man",
    "choices": [
@@ -1389,6 +1469,7 @@
    "mechanic": "speed",
    "category": "Science",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "Which element has the chemical symbol Au?",
    "answer": "Gold",
    "choices": [
@@ -1404,6 +1485,7 @@
    "mechanic": "speed",
    "category": "Christmas History",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "The famous Christmas Truce, when soldiers played football in no man's land, happened during which war?",
    "answer": "World War I",
    "choices": [
@@ -1419,6 +1501,7 @@
    "mechanic": "speed",
    "category": "Christmas History",
    "difficulty": 3,
+   "pack": 2,
    "prompt": "Tinsel was invented in 17th-century Germany, where it was originally made from thin strips of what?",
    "answer": "Silver",
    "choices": [
@@ -1434,6 +1517,7 @@
    "mechanic": "speed",
    "category": "Christmas Music",
    "difficulty": 3,
+   "pack": 3,
    "prompt": "In the carol \"Good King Wenceslas\", on which feast day does the king look out?",
    "answer": "The Feast of Stephen",
    "choices": [
@@ -1449,6 +1533,7 @@
    "mechanic": "survey",
    "category": "Christmas",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "Name something kids leave out for Santa or his reindeer.",
    "answers": [
     {
@@ -1503,6 +1588,7 @@
    "mechanic": "survey",
    "category": "Christmas",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "Name something people hang on a Christmas tree.",
    "answers": [
     {
@@ -1564,6 +1650,7 @@
    "mechanic": "survey",
    "category": "Christmas",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "Name a gift that shows someone didn't put much thought into it.",
    "answers": [
     {
@@ -1631,6 +1718,7 @@
    "mechanic": "survey",
    "category": "Holidays",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "Name something that goes wrong at a big family holiday dinner.",
    "answers": [
     {
@@ -1709,6 +1797,7 @@
    "mechanic": "survey",
    "category": "New Year",
    "difficulty": 1,
+   "pack": 4,
    "prompt": "Name a New Year's resolution people break first.",
    "answers": [
     {
@@ -1777,6 +1866,7 @@
    "mechanic": "survey",
    "category": "Parties",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "Name a reason you'd leave a party early.",
    "answers": [
     {
@@ -1843,6 +1933,7 @@
    "mechanic": "survey",
    "category": "Christmas",
    "difficulty": 3,
+   "pack": 3,
    "prompt": "Name something that could stop Santa from delivering presents.",
    "answers": [
     {
@@ -1914,6 +2005,7 @@
    "mechanic": "survey",
    "category": "Holidays",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "Name a topic you avoid bringing up at family dinner.",
    "answers": [
     {
@@ -1976,6 +2068,7 @@
    "mechanic": "survey",
    "category": "Christmas",
    "difficulty": 1,
+   "pack": 4,
    "prompt": "Name a reason people return a Christmas gift.",
    "answers": [
     {
@@ -2033,6 +2126,7 @@
    "mechanic": "survey",
    "category": "Winter",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "Name something you need to build a snowman.",
    "answers": [
     {
@@ -2093,6 +2187,7 @@
    "mechanic": "survey",
    "category": "Christmas",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "Name a sound that makes you think of Christmas.",
    "answers": [
     {
@@ -2154,6 +2249,7 @@
    "mechanic": "survey",
    "category": "New Year",
    "difficulty": 1,
+   "pack": 4,
    "prompt": "Name something people do at midnight on New Year's Eve.",
    "answers": [
     {
@@ -2211,6 +2307,7 @@
    "mechanic": "survey",
    "category": "Christmas",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "Name something people spend way too much money on during the holidays.",
    "answers": [
     {
@@ -2272,6 +2369,7 @@
    "mechanic": "survey",
    "category": "Parties",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "Name something people lie about on a dating profile.",
    "answers": [
     {
@@ -2331,6 +2429,7 @@
    "mechanic": "survey",
    "category": "Food",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "Name a food people eat way too much of over the holidays.",
    "answers": [
     {
@@ -2390,6 +2489,7 @@
    "mechanic": "survey",
    "category": "Christmas",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "Name something people do on Christmas morning before they open presents.",
    "answers": [
     {
@@ -2518,6 +2618,7 @@
    "mechanic": "closest",
    "category": "Indiana",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "In what year did Indiana become a state?",
    "answer": 1816,
    "format": "year",
@@ -2530,6 +2631,7 @@
    "mechanic": "closest",
    "category": "Indiana Sports",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "How many touchdown passes did Peyton Manning throw in his NFL regular-season career?",
    "answer": 539,
    "unit": "touchdowns",
@@ -2542,6 +2644,7 @@
    "mechanic": "closest",
    "category": "Indiana Sports",
    "difficulty": 3,
+   "pack": 3,
    "prompt": "How many three-pointers did Reggie Miller make in his NBA regular-season career?",
    "answer": 2560,
    "unit": "threes",
@@ -2553,6 +2656,7 @@
    "mechanic": "closest",
    "category": "Indiana Sports",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "In what year did the Colts move from Baltimore to Indianapolis in Mayflower moving vans in the middle of the night?",
    "answer": 1984,
    "format": "year",
@@ -2564,6 +2668,7 @@
    "mechanic": "closest",
    "category": "Tech",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "What was the U.S. launch price of the original 4GB iPhone in June 2007, in dollars?",
    "answer": 499,
    "unit": "dollars",
@@ -2577,6 +2682,7 @@
    "mechanic": "closest",
    "category": "TV",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "How many episodes of the U.S. version of \"The Office\" aired, counting each hour-long or two-part episode as two?",
    "answer": 201,
    "unit": "episodes",
@@ -2588,6 +2694,7 @@
    "mechanic": "closest",
    "category": "Tech",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "In what year did Mark Zuckerberg launch \"TheFacebook\" at Harvard?",
    "answer": 2004,
    "format": "year",
@@ -2599,6 +2706,7 @@
    "mechanic": "closest",
    "category": "Video Games",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "How many Pokémon were in the original Pokémon Red and Blue games?",
    "answer": 151,
    "unit": "Pokémon",
@@ -2611,6 +2719,7 @@
    "mechanic": "ranked",
    "category": "Indiana",
    "difficulty": 3,
+   "pack": 4,
    "prompt": "Rank these Indiana cities by population in the 2020 Census.",
    "orderLabel": "most people first",
    "items": [
@@ -2639,6 +2748,7 @@
    "mechanic": "ranked",
    "category": "Indiana",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "Put these Indiana sports milestones in order.",
    "orderLabel": "oldest first",
    "items": [
@@ -2667,6 +2777,7 @@
    "mechanic": "ranked",
    "category": "Movies",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "Put these Pixar movies in release order.",
    "orderLabel": "oldest first",
    "items": [
@@ -2695,6 +2806,7 @@
    "mechanic": "ranked",
    "category": "Music",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "Put these Taylor Swift albums in order of their original release (not Taylor's Version).",
    "orderLabel": "oldest first",
    "items": [
@@ -2723,6 +2835,7 @@
    "mechanic": "ranked",
    "category": "Movies",
    "difficulty": 3,
+   "pack": 7,
    "prompt": "Rank these Harry Potter films by worldwide box office (original runs plus re-releases).",
    "orderLabel": "highest first",
    "items": [
@@ -2751,6 +2864,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "\"A Christmas Story\" is set in a fictional Indiana town based on author Jean Shepherd's real hometown. Which city?",
    "answer": "Hammond",
    "choices": [
@@ -2781,6 +2895,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "Michael Jackson and his siblings grew up in a tiny two-bedroom house in which Indiana city?",
    "answer": "Gary",
    "choices": [
@@ -2796,6 +2911,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "Which southern Indiana town has a post office where volunteers answer thousands of letters to Santa every December?",
    "answer": "Santa Claus",
    "choices": [
@@ -2812,6 +2928,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 3,
+   "pack": 3,
    "prompt": "Launched in Indianapolis in 1921 and named after a balloon race, which bread brand has red, yellow and blue dots?",
    "answer": "Wonder Bread",
    "choices": [
@@ -2827,6 +2944,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 3,
+   "pack": 7,
    "prompt": "Before Indianapolis, which town served as Indiana's first state capital from 1816 to 1825?",
    "answer": "Corydon",
    "choices": [
@@ -2843,6 +2961,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "Garfield's creator ran his studio, Paws Inc., near Muncie, Indiana, for 30 years. Who is he?",
    "answer": "Jim Davis",
    "choices": [
@@ -2858,6 +2977,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "In \"Mean Girls\", the Plastics perform a Christmas talent show dance until their music cuts out. Which song?",
    "answer": "Jingle Bell Rock",
    "choices": [
@@ -2873,6 +2993,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "Harry Potter's first Christmas at Hogwarts brings an anonymous gift that once belonged to his father. What is it?",
    "answer": "An Invisibility Cloak",
    "choices": [
@@ -2889,6 +3010,7 @@
    "mechanic": "speed",
    "category": "Video Games",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "Which Pokémon is number 001 in the National Pokédex?",
    "answer": "Bulbasaur",
    "choices": [
@@ -2904,6 +3026,7 @@
    "mechanic": "survey",
    "category": "Christmas Movies",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "We asked Americans: what is your favorite Christmas movie?",
    "answers": [
     {
@@ -2974,6 +3097,7 @@
    "mechanic": "survey",
    "category": "Christmas Music",
    "difficulty": 1,
+   "pack": 2,
    "prompt": "We asked Americans: what is your favorite Christmas song?",
    "answers": [
     {
@@ -3061,6 +3185,7 @@
    "mechanic": "survey",
    "category": "Christmas Music",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "We asked Americans: what Christmas song do you dislike the most?",
    "answers": [
     {
@@ -3123,6 +3248,7 @@
    "mechanic": "survey",
    "category": "Christmas Food",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "We asked Americans who have one: what is your favorite Christmas cookie?",
    "answers": [
     {
@@ -3214,6 +3340,7 @@
    "mechanic": "speed",
    "category": "Christmas Around the World",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "Every December, a giant straw Christmas goat goes up in the town of Gävle, and pranksters keep trying to burn it. Which country?",
    "answer": "Sweden",
    "choices": [
@@ -3229,6 +3356,7 @@
    "mechanic": "speed",
    "category": "Christmas Around the World",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "Before Christmas in Caracas, Venezuela, some streets have been closed to cars so people can get to early-morning Mass how?",
    "answer": "On roller skates",
    "choices": [
@@ -3244,6 +3372,7 @@
    "mechanic": "speed",
    "category": "Christmas Around the World",
    "difficulty": 3,
+   "pack": 2,
    "prompt": "In Ukraine, Christmas trees are often decorated with ornaments shaped like what, after a folk tale about a poor widow's tree?",
    "answer": "Spiders and webs",
    "choices": [
@@ -3289,6 +3418,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "In \"Die Hard\", John McClane sends a dead terrorist down in the elevator wearing a Santa hat and a sweatshirt that says what?",
    "answer": "Now I have a machine gun. Ho-ho-ho.",
    "choices": [
@@ -3304,6 +3434,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "In \"Home Alone\", which of Kevin's older brothers keeps a pet tarantula?",
    "answer": "Buzz",
    "choices": [
@@ -3336,6 +3467,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "In \"Elf\", which comedy legend plays Papa Elf, who raises Buddy at the North Pole?",
    "answer": "Bob Newhart",
    "choices": [
@@ -3352,6 +3484,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 3,
+   "pack": 2,
    "prompt": "In \"National Lampoon's Christmas Vacation\", what is the name of Cousin Eddie's dog?",
    "answer": "Snots",
    "choices": [
@@ -3383,6 +3516,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 3,
+   "pack": 4,
    "prompt": "The Grinch lives in a cave on top of which mountain, high above Whoville?",
    "answer": "Mount Crumpit",
    "choices": [
@@ -3398,6 +3532,7 @@
    "mechanic": "speed",
    "category": "Christmas TV",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "In the 1964 \"Rudolph the Red-Nosed Reindeer\" special, which elf would rather be a dentist than make toys?",
    "answer": "Hermey",
    "choices": [
@@ -3413,6 +3548,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 3,
+   "pack": 6,
    "prompt": "In \"Love Actually\", aging rocker Billy Mack hits Christmas No. 1 with a reworked version of a love song. What is his single called?",
    "answer": "Christmas Is All Around",
    "choices": [
@@ -3428,6 +3564,7 @@
    "mechanic": "speed",
    "category": "Christmas Movies",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "In \"A Christmas Story\", Ralphie's mom gets little brother Randy to eat by asking him to show her how what animals eat?",
    "answer": "The piggies",
    "choices": [
@@ -3443,6 +3580,7 @@
    "mechanic": "speed",
    "category": "Christmas Books",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "In the first Harry Potter book, Harry asks Dumbledore over Christmas what he sees in the Mirror of Erised. What does Dumbledore say?",
    "answer": "A pair of thick woolen socks",
    "choices": [
@@ -3474,6 +3612,7 @@
    "mechanic": "speed",
    "category": "History",
    "difficulty": 3,
+   "pack": 6,
    "prompt": "Which country has more ancient pyramids than Egypt?",
    "answer": "Sudan",
    "choices": [
@@ -3489,6 +3628,7 @@
    "mechanic": "speed",
    "category": "Geography",
    "difficulty": 3,
+   "pack": 6,
    "prompt": "The world's shortest scheduled passenger flight takes under two minutes and links two islands in which country?",
    "answer": "Scotland",
    "choices": [
@@ -3504,6 +3644,7 @@
    "mechanic": "speed",
    "category": "Geography",
    "difficulty": 2,
+   "pack": 1,
    "prompt": "Which is the only letter of the alphabet that does not appear in any U.S. state name?",
    "answer": "Q",
    "choices": [
@@ -3564,6 +3705,7 @@
    "mechanic": "speed",
    "category": "Food",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "In the 1830s, tomato ketchup was promoted in the U.S. as what?",
    "answer": "Medicine",
    "choices": [
@@ -3579,6 +3721,7 @@
    "mechanic": "speed",
    "category": "Food",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "German chocolate cake is named after what?",
    "answer": "A chocolate maker named Sam German",
    "choices": [
@@ -3594,6 +3737,7 @@
    "mechanic": "speed",
    "category": "Food",
    "difficulty": 3,
+   "pack": 1,
    "prompt": "Fortune cookies are almost unknown in China. In which country did they become popular?",
    "answer": "United States",
    "choices": [
@@ -3609,6 +3753,7 @@
    "mechanic": "speed",
    "category": "Christmas History",
    "difficulty": 3,
+   "pack": 4,
    "prompt": "Which president, a Hoosier, is usually credited with the first indoor Christmas tree in the White House, in 1889?",
    "answer": "Benjamin Harrison",
    "choices": [
@@ -3624,6 +3769,7 @@
    "mechanic": "speed",
    "category": "Christmas History",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "From 1659 to 1681, celebrating Christmas could get you fined five shillings in which American colony?",
    "answer": "Massachusetts",
    "choices": [
@@ -3639,6 +3785,7 @@
    "mechanic": "speed",
    "category": "History",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "According to a famous story, Napoleon was once chased off during a hunt by a swarm of what?",
    "answer": "Rabbits",
    "choices": [
@@ -3669,6 +3816,7 @@
    "mechanic": "speed",
    "category": "History",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "Before it was a kids' toy, Play-Doh was sold as what?",
    "answer": "Wallpaper cleaner",
    "choices": [
@@ -3684,6 +3832,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "In 1934, which Indiana-born gangster broke out of the Crown Point jail using a fake gun carved from wood?",
    "answer": "John Dillinger",
    "choices": [
@@ -3699,6 +3848,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "Which Indiana city calls itself the \"RV Capital of the World\"?",
    "answer": "Elkhart",
    "choices": [
@@ -3714,6 +3864,7 @@
    "mechanic": "speed",
    "category": "Indiana",
    "difficulty": 1,
+   "pack": 3,
    "prompt": "Which late-night host grew up in Indianapolis and worked as a TV weatherman there before moving to L.A.?",
    "answer": "David Letterman",
    "choices": [
@@ -3729,6 +3880,7 @@
    "mechanic": "speed",
    "category": "TV",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "On \"New Girl\", the loft's chaotic drinking game where the floor is lava is called what?",
    "answer": "True American",
    "choices": [
@@ -3744,6 +3896,7 @@
    "mechanic": "speed",
    "category": "Movies",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "In \"Shrek\", Lord Farquaad rules over which kingdom?",
    "answer": "Duloc",
    "choices": [
@@ -3759,6 +3912,7 @@
    "mechanic": "speed",
    "category": "Tech",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "Before it was called Google, Larry Page and Sergey Brin's search engine had what name?",
    "answer": "BackRub",
    "choices": [
@@ -3774,6 +3928,7 @@
    "mechanic": "speed",
    "category": "Tech",
    "difficulty": 3,
+   "pack": 1,
    "prompt": "Snapchat launched in 2011 under what original name?",
    "answer": "Picaboo",
    "choices": [
@@ -3789,6 +3944,7 @@
    "mechanic": "speed",
    "category": "Christmas History",
    "difficulty": 3,
+   "pack": 7,
    "prompt": "The first electric Christmas tree lights were shown off in 1882 by a partner of which inventor?",
    "answer": "Thomas Edison",
    "choices": [
@@ -3804,6 +3960,7 @@
    "mechanic": "speed",
    "category": "Christmas",
    "difficulty": 3,
+   "pack": 4,
    "prompt": "In the 1950s, a priest invented a machine that bent candy canes for his brother-in-law's candy company. Which state was the company in?",
    "answer": "Georgia",
    "choices": [
@@ -3819,6 +3976,7 @@
    "mechanic": "speed",
    "category": "Christmas Books",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "\"'Twas the Night Before Christmas\" is traditionally credited to Clement Clarke Moore, but some scholars argue it was written by whom?",
    "answer": "Henry Livingston Jr.",
    "choices": [
@@ -3828,6 +3986,791 @@
    ],
    "source": "Columbia Magazine, 'The Story Behind the Most Famous Christmas Poem of All', https://magazine.columbia.edu/article/story-behind-most-famous-christmas-poem-all",
    "verified": "source"
+  },
+  {
+   "id": "cl-norad",
+   "mechanic": "closest",
+   "category": "Christmas History",
+   "difficulty": 3,
+   "pack": 6,
+   "prompt": "A child calling Santa reached a U.S. air defense center instead, and the military has tracked his sleigh ever since. In what year did that start?",
+   "answer": 1955,
+   "format": "year",
+   "fact": "A Sears ad had listed a Santa hotline, and the call landed on Colonel Harry Shoup's desk.",
+   "source": "https://en.wikipedia.org/wiki/NORAD_Tracks_Santa",
+   "verified": "source"
+  },
+  {
+   "id": "cl-carrey-grinch",
+   "mechanic": "closest",
+   "category": "Christmas Movies",
+   "difficulty": 1,
+   "pack": 3,
+   "prompt": "In what year did the Jim Carrey version of \"How the Grinch Stole Christmas\" come out in theaters?",
+   "answer": 2000,
+   "format": "year",
+   "fact": "It was the top-earning movie of its year in the U.S.",
+   "source": "https://en.wikipedia.org/wiki/How_the_Grinch_Stole_Christmas_(2000_film)",
+   "verified": "source"
+  },
+  {
+   "id": "cl-titanic-film",
+   "mechanic": "closest",
+   "category": "Movies",
+   "difficulty": 1,
+   "pack": 4,
+   "prompt": "In what year did \"Titanic\", with Leonardo DiCaprio and Kate Winslet, open in U.S. theaters?",
+   "answer": 1997,
+   "format": "year",
+   "fact": "It opened the week before Christmas, after missing its original summer date.",
+   "source": "https://en.wikipedia.org/wiki/Titanic_(1997_film)",
+   "verified": "source"
+  },
+  {
+   "id": "cl-breaking-bad",
+   "mechanic": "closest",
+   "category": "TV",
+   "difficulty": 2,
+   "pack": 6,
+   "prompt": "How many episodes of \"Breaking Bad\" were made?",
+   "answer": 62,
+   "unit": "episodes",
+   "fact": "Five seasons, from January 2008 to September 2013.",
+   "source": "https://en.wikipedia.org/wiki/List_of_Breaking_Bad_episodes",
+   "verified": "source"
+  },
+  {
+   "id": "cl-indy-laps",
+   "mechanic": "closest",
+   "category": "Indiana Sports",
+   "difficulty": 1,
+   "pack": 4,
+   "prompt": "How many laps do drivers have to complete to finish the full Indianapolis 500?",
+   "answer": 200,
+   "unit": "laps",
+   "fact": "The track is 2.5 miles around.",
+   "source": "IndyCar, https://www.indycar.com/Schedule/2013/Indianapolis-500",
+   "verified": "source"
+  },
+  {
+   "id": "cl-empire-floors",
+   "mechanic": "closest",
+   "category": "Geography",
+   "difficulty": 2,
+   "pack": 2,
+   "prompt": "How many floors does the Empire State Building have, according to its owners?",
+   "answer": 102,
+   "unit": "floors",
+   "fact": "It is 1,860 stairs to the top floor.",
+   "source": "Empire State Building, https://www.esbnyc.com/about/facts-figures",
+   "verified": "source"
+  },
+  {
+   "id": "cl-scrabble",
+   "mechanic": "closest",
+   "category": "Games",
+   "difficulty": 2,
+   "pack": 1,
+   "prompt": "How many tiles come in a standard English Scrabble set, counting the blanks?",
+   "answer": 100,
+   "unit": "tiles",
+   "fact": "98 have letters on them and 2 are blank.",
+   "source": "https://en.wikipedia.org/wiki/Scrabble_letter_distributions",
+   "verified": "source"
+  },
+  {
+   "id": "cl-piano-keys",
+   "mechanic": "closest",
+   "category": "Music",
+   "difficulty": 1,
+   "pack": 3,
+   "prompt": "How many keys are on a standard full-size piano?",
+   "answer": 88,
+   "unit": "keys",
+   "fact": "52 white and 36 black.",
+   "source": "https://en.wikipedia.org/wiki/Piano",
+   "verified": "source"
+  },
+  {
+   "id": "cl-dice",
+   "mechanic": "closest",
+   "category": "Games",
+   "difficulty": 2,
+   "pack": 5,
+   "prompt": "How many dots are there in total on a pair of ordinary six-sided dice?",
+   "answer": 42,
+   "unit": "dots",
+   "fact": "21 on each die.",
+   "source": "Arithmetic: 2 x (1+2+3+4+5+6)",
+   "verified": "source"
+  },
+  {
+   "id": "rk-xmas-eras",
+   "mechanic": "ranked",
+   "category": "Christmas Movies",
+   "difficulty": 1,
+   "pack": 2,
+   "prompt": "Put these Christmas movies in release order.",
+   "orderLabel": "oldest first",
+   "items": [
+    {
+     "label": "White Christmas",
+     "detail": "1954"
+    },
+    {
+     "label": "A Christmas Story",
+     "detail": "1983"
+    },
+    {
+     "label": "The Santa Clause",
+     "detail": "1994"
+    },
+    {
+     "label": "Elf",
+     "detail": "2003"
+    }
+   ],
+   "source": "https://en.wikipedia.org/wiki/List_of_Christmas_films",
+   "verified": "source"
+  },
+  {
+   "id": "rk-planet-size",
+   "mechanic": "ranked",
+   "category": "Science",
+   "difficulty": 1,
+   "pack": 5,
+   "prompt": "Rank these planets by size.",
+   "orderLabel": "biggest first",
+   "items": [
+    {
+     "label": "Jupiter",
+     "detail": "88,846 miles across"
+    },
+    {
+     "label": "Neptune",
+     "detail": "30,775 miles across"
+    },
+    {
+     "label": "Earth",
+     "detail": "7,926 miles across"
+    },
+    {
+     "label": "Mercury",
+     "detail": "3,032 miles across"
+    }
+   ],
+   "source": "NASA JPL, https://www.jpl.nasa.gov/_edu/pdfs/scaless_reference.pdf",
+   "verified": "source"
+  },
+  {
+   "id": "rk-great-lakes",
+   "mechanic": "ranked",
+   "category": "Geography",
+   "difficulty": 2,
+   "pack": 2,
+   "prompt": "Rank these Great Lakes by surface area.",
+   "orderLabel": "largest first",
+   "items": [
+    {
+     "label": "Lake Superior",
+     "detail": "31,700 sq mi"
+    },
+    {
+     "label": "Lake Huron",
+     "detail": "23,000 sq mi"
+    },
+    {
+     "label": "Lake Michigan",
+     "detail": "22,300 sq mi"
+    },
+    {
+     "label": "Lake Ontario",
+     "detail": "7,340 sq mi"
+    }
+   ],
+   "source": "EPA, https://www.epa.gov/greatlakes/physical-features-great-lakes",
+   "verified": "source"
+  },
+  {
+   "id": "rk-disney",
+   "mechanic": "ranked",
+   "category": "Movies",
+   "difficulty": 1,
+   "pack": 3,
+   "prompt": "Put these Disney movies in release order.",
+   "orderLabel": "oldest first",
+   "items": [
+    {
+     "label": "Snow White and the Seven Dwarfs",
+     "detail": "1937"
+    },
+    {
+     "label": "Cinderella",
+     "detail": "1950"
+    },
+    {
+     "label": "The Little Mermaid",
+     "detail": "1989"
+    },
+    {
+     "label": "Frozen",
+     "detail": "2013"
+    }
+   ],
+   "source": "https://en.wikipedia.org/wiki/List_of_Walt_Disney_Animation_Studios_films",
+   "verified": "source"
+  },
+  {
+   "id": "rk-cartoons",
+   "mechanic": "ranked",
+   "category": "TV",
+   "difficulty": 2,
+   "pack": 2,
+   "prompt": "Put these animated shows in the order they first aired.",
+   "orderLabel": "oldest first",
+   "items": [
+    {
+     "label": "The Simpsons",
+     "detail": "1989"
+    },
+    {
+     "label": "South Park",
+     "detail": "1997"
+    },
+    {
+     "label": "SpongeBob SquarePants",
+     "detail": "1999"
+    },
+    {
+     "label": "Rick and Morty",
+     "detail": "2013"
+    }
+   ],
+   "source": "https://en.wikipedia.org/wiki/The_Simpsons (also South_Park, SpongeBob_SquarePants, Rick_and_Morty)",
+   "verified": "source"
+  },
+  {
+   "id": "sv-stocking",
+   "mechanic": "survey",
+   "category": "Christmas",
+   "difficulty": 1,
+   "pack": 2,
+   "prompt": "Name something you would find in a Christmas stocking.",
+   "answers": [
+    {
+     "text": "Candy",
+     "points": 42,
+     "accept": [
+      "chocolate",
+      "candy cane",
+      "sweets",
+      "chocolates"
+     ]
+    },
+    {
+     "text": "Small toys",
+     "points": 17,
+     "accept": [
+      "toy",
+      "toys"
+     ]
+    },
+    {
+     "text": "Socks",
+     "points": 14,
+     "accept": [
+      "sock"
+     ]
+    },
+    {
+     "text": "Fruit",
+     "points": 10,
+     "accept": [
+      "orange",
+      "oranges",
+      "apple"
+     ]
+    },
+    {
+     "text": "Gift card",
+     "points": 9,
+     "accept": [
+      "gift cards",
+      "money",
+      "cash"
+     ]
+    },
+    {
+     "text": "Lip balm",
+     "points": 4,
+     "accept": [
+      "chapstick",
+      "lotion"
+     ]
+    }
+   ],
+   "verified": "estimate"
+  },
+  {
+   "id": "sv-shopping-hate",
+   "mechanic": "survey",
+   "category": "Christmas",
+   "difficulty": 1,
+   "pack": 3,
+   "prompt": "Name something people hate about Christmas shopping.",
+   "answers": [
+    {
+     "text": "Crowds",
+     "points": 40,
+     "accept": [
+      "people",
+      "too many people",
+      "busy stores",
+      "other shoppers"
+     ]
+    },
+    {
+     "text": "Long lines",
+     "points": 20,
+     "accept": [
+      "line",
+      "lines",
+      "waiting",
+      "waiting in line"
+     ]
+    },
+    {
+     "text": "The cost",
+     "points": 16,
+     "accept": [
+      "prices",
+      "money",
+      "expensive",
+      "spending money"
+     ]
+    },
+    {
+     "text": "Parking",
+     "points": 12,
+     "accept": [
+      "parking lot",
+      "finding a parking spot",
+      "traffic"
+     ]
+    },
+    {
+     "text": "Not knowing what to buy",
+     "points": 7,
+     "accept": [
+      "ideas",
+      "deciding",
+      "picking gifts",
+      "finding the right gift"
+     ]
+    },
+    {
+     "text": "Sold out",
+     "points": 4,
+     "accept": [
+      "out of stock",
+      "empty shelves"
+     ]
+    }
+   ],
+   "verified": "estimate"
+  },
+  {
+   "id": "sv-yard",
+   "mechanic": "survey",
+   "category": "Christmas",
+   "difficulty": 2,
+   "pack": 5,
+   "prompt": "Besides lights, name a Christmas decoration you would see in a front yard.",
+   "answers": [
+    {
+     "text": "Inflatables",
+     "points": 28,
+     "accept": [
+      "inflatable",
+      "blow up",
+      "blow ups",
+      "blow up santa"
+     ]
+    },
+    {
+     "text": "Santa",
+     "points": 21,
+     "accept": [
+      "santa claus",
+      "sleigh"
+     ]
+    },
+    {
+     "text": "Reindeer",
+     "points": 18,
+     "accept": [
+      "deer",
+      "rudolph"
+     ]
+    },
+    {
+     "text": "Snowman",
+     "points": 14,
+     "accept": [
+      "snowmen",
+      "frosty"
+     ]
+    },
+    {
+     "text": "Nativity scene",
+     "points": 11,
+     "accept": [
+      "nativity",
+      "manger",
+      "baby jesus"
+     ]
+    },
+    {
+     "text": "Candy canes",
+     "points": 6,
+     "accept": [
+      "candy cane"
+     ]
+    }
+   ],
+   "verified": "estimate"
+  },
+  {
+   "id": "sv-bad-gift",
+   "mechanic": "survey",
+   "category": "Christmas",
+   "difficulty": 2,
+   "pack": 5,
+   "prompt": "Name something people do with a gift they do not like.",
+   "answers": [
+    {
+     "text": "Return it",
+     "points": 36,
+     "accept": [
+      "return",
+      "exchange it",
+      "take it back"
+     ]
+    },
+    {
+     "text": "Regift it",
+     "points": 30,
+     "accept": [
+      "regift",
+      "give it to someone else",
+      "pass it on"
+     ]
+    },
+    {
+     "text": "Donate it",
+     "points": 13,
+     "accept": [
+      "donate",
+      "goodwill",
+      "give it away"
+     ]
+    },
+    {
+     "text": "Hide it",
+     "points": 9,
+     "accept": [
+      "closet",
+      "put it away",
+      "shove it in a closet"
+     ]
+    },
+    {
+     "text": "Throw it away",
+     "points": 6,
+     "accept": [
+      "trash",
+      "toss it",
+      "throw it out"
+     ]
+    },
+    {
+     "text": "Sell it",
+     "points": 4,
+     "accept": [
+      "sell",
+      "ebay"
+     ]
+    }
+   ],
+   "verified": "estimate"
+  },
+  {
+   "id": "sv-wake-night",
+   "mechanic": "survey",
+   "category": "Home",
+   "difficulty": 2,
+   "pack": 7,
+   "prompt": "Name something that wakes people up in the middle of the night.",
+   "answers": [
+    {
+     "text": "Having to pee",
+     "points": 30,
+     "accept": [
+      "bathroom",
+      "pee",
+      "bladder",
+      "going to the bathroom"
+     ]
+    },
+    {
+     "text": "A loud noise",
+     "points": 18,
+     "accept": [
+      "noise",
+      "noises",
+      "neighbors",
+      "sirens"
+     ]
+    },
+    {
+     "text": "Kids",
+     "points": 16,
+     "accept": [
+      "baby",
+      "children",
+      "crying baby"
+     ]
+    },
+    {
+     "text": "A bad dream",
+     "points": 13,
+     "accept": [
+      "nightmare",
+      "dream"
+     ]
+    },
+    {
+     "text": "Snoring",
+     "points": 10,
+     "accept": [
+      "partner",
+      "spouse snoring"
+     ]
+    },
+    {
+     "text": "A pet",
+     "points": 8,
+     "accept": [
+      "dog",
+      "cat",
+      "dog barking"
+     ]
+    },
+    {
+     "text": "Phone",
+     "points": 4,
+     "accept": [
+      "phone call",
+      "text",
+      "ringing phone"
+     ]
+    }
+   ],
+   "verified": "estimate"
+  },
+  {
+   "id": "sv-in-car",
+   "mechanic": "survey",
+   "category": "Travel",
+   "difficulty": 1,
+   "pack": 3,
+   "prompt": "Besides driving, name something people do in their car.",
+   "answers": [
+    {
+     "text": "Sing",
+     "points": 30,
+     "accept": [
+      "singing",
+      "karaoke"
+     ]
+    },
+    {
+     "text": "Talk on the phone",
+     "points": 21,
+     "accept": [
+      "phone",
+      "call people",
+      "text",
+      "texting"
+     ]
+    },
+    {
+     "text": "Listen to music",
+     "points": 18,
+     "accept": [
+      "music",
+      "radio",
+      "podcast",
+      "podcasts"
+     ]
+    },
+    {
+     "text": "Eat",
+     "points": 16,
+     "accept": [
+      "eating",
+      "drink coffee",
+      "fast food"
+     ]
+    },
+    {
+     "text": "Sleep",
+     "points": 7,
+     "accept": [
+      "nap",
+      "napping"
+     ]
+    },
+    {
+     "text": "Put on makeup",
+     "points": 5,
+     "accept": [
+      "makeup",
+      "do makeup"
+     ]
+    }
+   ],
+   "verified": "estimate"
+  },
+  {
+   "id": "sv-runs-out",
+   "mechanic": "survey",
+   "category": "Parties",
+   "difficulty": 1,
+   "pack": 6,
+   "prompt": "Name something that always runs out at a party.",
+   "answers": [
+    {
+     "text": "Alcohol",
+     "points": 34,
+     "accept": [
+      "beer",
+      "wine",
+      "booze",
+      "liquor",
+      "drinks"
+     ]
+    },
+    {
+     "text": "Ice",
+     "points": 20,
+     "accept": [
+      "ice cubes"
+     ]
+    },
+    {
+     "text": "Food",
+     "points": 17,
+     "accept": [
+      "snacks",
+      "pizza"
+     ]
+    },
+    {
+     "text": "Cups",
+     "points": 11,
+     "accept": [
+      "cup",
+      "plates",
+      "solo cups"
+     ]
+    },
+    {
+     "text": "Chips and dip",
+     "points": 9,
+     "accept": [
+      "chips",
+      "dip",
+      "salsa"
+     ]
+    },
+    {
+     "text": "Toilet paper",
+     "points": 6,
+     "accept": [
+      "tp",
+      "napkins",
+      "paper towels"
+     ]
+    }
+   ],
+   "verified": "estimate"
+  },
+  {
+   "id": "sv-couples-argue",
+   "mechanic": "survey",
+   "category": "Couples",
+   "difficulty": 1,
+   "pack": 5,
+   "prompt": "Name something couples argue about.",
+   "answers": [
+    {
+     "text": "Money",
+     "points": 40,
+     "accept": [
+      "bills",
+      "finances",
+      "spending"
+     ]
+    },
+    {
+     "text": "Chores",
+     "points": 18,
+     "accept": [
+      "dishes",
+      "housework",
+      "cleaning",
+      "laundry"
+     ]
+    },
+    {
+     "text": "Kids",
+     "points": 13,
+     "accept": [
+      "children",
+      "parenting"
+     ]
+    },
+    {
+     "text": "Family",
+     "points": 11,
+     "accept": [
+      "in laws",
+      "mother in law",
+      "parents"
+     ]
+    },
+    {
+     "text": "What to eat",
+     "points": 9,
+     "accept": [
+      "dinner",
+      "food",
+      "where to eat"
+     ]
+    },
+    {
+     "text": "Jealousy",
+     "points": 6,
+     "accept": [
+      "cheating",
+      "exes",
+      "other women",
+      "other men"
+     ]
+    }
+   ],
+   "verified": "estimate"
   }
  ]
 }

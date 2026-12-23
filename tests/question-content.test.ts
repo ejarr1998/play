@@ -80,6 +80,43 @@ describe.each([
   });
 });
 
+describe('packs in the real game', () => {
+  const main = load('questions.json');
+  const all = [...main, ...load('climb.json')];
+
+  it('there are seven, each a whole game with a spare for a tie-break', () => {
+    expect(packsIn(all)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    for (const n of packsIn(all)) {
+      const pack = all.filter((q) => q.pack === n);
+      const count = (m: Question['mechanic']) => pack.filter((q) => q.mechanic === m).length;
+      expect(count('closest'), `pack ${n} closest`).toBe(6);
+      expect(count('ranked'), `pack ${n} ranked`).toBe(4);
+      expect(count('survey'), `pack ${n} survey`).toBe(4);
+      expect(count('speed'), `pack ${n} speed`).toBeGreaterThanOrEqual(8); // extras make a replay fresher
+      expect(pack.flatMap((q) => (q.mechanic === 'climb' ? q.step : [])).sort(), `pack ${n} final`).toEqual([1, 2, 3, 4, 5, 6]);
+    }
+  });
+
+  it('no question gives away an answer to another one in its pack', () => {
+    const bare = (s: string) => normalize(s.toLowerCase().replace(/^(the|an?) /, ''));
+    const text = (q: Question) => ` ${normalize(JSON.stringify({ ...q, id: '', source: '', clash: '' }).replace(/(\d),(?=\d{3})/g, '$1'))} `;
+    const leaks = all.flatMap((q) => {
+      if (!q.pack || !('answer' in q)) return [];
+      const a = bare(String(q.answer));
+      return a.length < 3 ? [] : all.filter((o) => o !== q && o.pack === q.pack && o.mechanic !== 'survey' && text(o).includes(` ${a} `)).map((o) => `${o.id} mentions "${a}" (${q.id})`);
+    });
+    expect(leaks).toEqual([]);
+  });
+
+  it('the final never asks what an earlier round of any pack asks', () => {
+    const answer = (q: Question) => ('answer' in q ? normalize(String(q.answer).toLowerCase()) : '');
+    const packed = new Map(main.filter((q) => q.pack).map((q) => [q.id, q]));
+    // Same answer, but a different question.
+    const fine = ['cb-poinsettia', 'cb-croissant', 'cb-twinkie'];
+    expect(all.filter((q) => q.mechanic === 'climb' && q.clash && packed.has(q.clash) && !fine.includes(q.id)).map((q) => `${q.id} ${answer(q)}`)).toEqual([]);
+  });
+});
+
 describe('practice questions', () => {
   const real = [...load('questions.json'), ...load('climb.json')];
   const practice = load('practice.json');

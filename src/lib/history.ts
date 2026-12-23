@@ -5,6 +5,8 @@
 export interface PlayHistory {
   games: number;
   seen: Record<string, number>;
+  /** The game each pack was last played in. Questions seen before there were packs don't count as playing one. */
+  packs?: Record<string, number>;
 }
 
 /** Practice games keep their own history, so they never use up or reset the real one. */
