@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { get, ref } from 'firebase/database';
 import { loadBank } from '../lib/bank';
 import { db, ensureUser } from '../lib/firebase';
@@ -10,6 +11,7 @@ import { TvScene, type TvCentre } from './TvScene';
 import { SCENE_OF } from '../lib/scenery';
 import { standings } from '../lib/room';
 import { HostControls } from './HostControls';
+import { LIGHT_UP_MS, Splash } from './screens/Splash';
 import { Lobby } from './screens/Lobby';
 import { Intro } from './screens/Intro';
 import { QuestionScreen } from './screens/QuestionScreen';
@@ -46,6 +48,7 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
   const [pool, setPool] = useState<Question[] | null>(null);
   const [error, setError] = useState('');
   const [resuming, setResuming] = useState(true);
+  const [lighting, setLighting] = useState(false);
   const [, rerender] = useReducer((x: number) => x + 1, 0);
 
   useEffect(() => {
@@ -91,20 +94,41 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
   const newGame = useCallback(async () => {
     if (!pool) return;
     unlockAudio();
+    // From the opening screen, the room is created while the tree lights up.
+    const opening = !engine;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lit = opening && !calm ? new Promise((r) => setTimeout(r, LIGHT_UP_MS)) : null;
+    if (opening) {
+      setError('');
+      setLighting(true);
+      sfx.lightUp();
+    }
     try {
       engine?.dispose();
       const e = await HostEngine.create(pool, { playtest, finale: finaleOf(playtest) });
       localStorage.setItem(roomKey, e.code);
-      setEngine(e);
+      await lit;
+      if (lit && document.startViewTransition) document.startViewTransition(() => flushSync(() => setEngine(e)));
+      else setEngine(e);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLighting(false);
     }
   }, [pool, engine, unlockAudio, playtest, roomKey]);
 
   if (!engine) {
     return (
-      <Stage>
-        <Splash ready={!!pool && !resuming} error={error} playtest={playtest} onStart={newGame} count={pool?.length ?? 0} />
+      <Stage bleed>
+        <Splash
+          eyebrow={playtest ? 'Playtest · final round only' : 'Christmas Trivia · 2026'}
+          title={playtest ? ['Push', 'Your Luck'] : ['Operation', 'Play']}
+          button="Open the lobby"
+          ready={!!pool && !resuming}
+          lighting={lighting}
+          error={error}
+          onStart={newGame}
+        />
       </Stage>
     );
   }
@@ -171,25 +195,5 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
       </div>
       <HostControls engine={engine} onUnlock={unlockAudio} />
     </Stage>
-  );
-}
-
-function Splash({ playtest, ready, error, onStart, count }: { playtest: boolean; ready: boolean; error: string; onStart: () => void; count: number }) {
-  return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28 }}>
-      <span className="eyebrow">{playtest ? 'Playtest · the final round only' : 'Christmas Trivia · 2026'}</span>
-      <h1 className="display" style={{ margin: 0, fontSize: 120, lineHeight: 1, color: 'var(--gold)' }}>
-        {playtest ? 'Push Your Luck' : 'Operation Play'}
-      </h1>
-      {error ? (
-        <p style={{ color: 'var(--red)', fontSize: 20, maxWidth: 760, textAlign: 'center' }}>{error}</p>
-      ) : (
-        <p style={{ color: 'var(--muted)', fontSize: 20, margin: 0 }}>{ready ? `${count} questions loaded` : 'Loading…'}</p>
-      )}
-      <button className="btn btn-primary" style={{ height: 64, fontSize: 20, padding: '0 36px' }} disabled={!ready} onClick={onStart} autoFocus>
-        Open the lobby
-      </button>
-      <p style={{ color: 'var(--faint)', fontSize: 15, margin: 0 }}>Put this screen on the TV. Sound comes from here.</p>
-    </div>
   );
 }

@@ -138,6 +138,16 @@ class Sfx {
     [523, 659, 784, 1047].forEach((f, i) => this.tone(delay + i * 0.12, f, 0.5, 'triangle', 0.12));
     this.chord(delay + 0.5, 523, 2.2);
   }
+  /** The opening tree: bells climb with the lights for about 1.3 seconds, then the star lands. */
+  lightUp() {
+    [262, 330, 392, 523, 659, 784, 1047, 1319, 1568].forEach((f, i) => {
+      this.tone(0.08 + i * 0.13, f, 0.7, 'sine', 0.1);
+      this.tone(0.08 + i * 0.13, f * 2, 0.35, 'sine', 0.03);
+    });
+    this.whoosh(1.0);
+    this.boom(1.3);
+    this.chord(1.3, 523, 2.4);
+  }
   /** Survey board flip. Higher pitch for bigger answers. */
   flip(delay = 0, rank = 0) { this.tone(delay, 880 - rank * 60, 0.25, 'triangle', 0.13); this.noise(delay, 0.12, 0.06, 2000, 6000); }
   wrong(delay = 0) { this.tone(delay, 196, 0.5, 'sawtooth', 0.1, 98); }
