@@ -125,6 +125,8 @@ button:disabled { cursor: default; opacity: 0.5; }
    Each light sets --d, its place in the climb. */
 .splash-btn { height: 80px; padding: 0 44px; border-radius: 22px; font-size: 27px; box-shadow: 0 10px 40px rgba(240, 185, 65, .28); }
 .splash-btn:hover:not(:disabled) { background: var(--gold-hi); }
+.splash-link { color: rgba(247, 243, 234, .85); font-size: 20px; font-weight: 600; text-underline-offset: 5px; }
+.splash-link:hover { color: var(--gold-hi); }
 .splash-actions { transition: opacity 0.35s ease; }
 .splash.lit .splash-actions { opacity: 0; pointer-events: none; }
 .sp-core { opacity: 0.55; }

@@ -8,6 +8,7 @@
    "step": 1,
    "category": "Christmas Movies",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "In \"Home Alone\", what do burglars Harry and Marv call themselves?",
    "answer": "The Wet Bandits",
    "choices": [
@@ -25,6 +26,7 @@
    "step": 1,
    "category": "Christmas Movies",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "In \"A Christmas Story\", the dad wins a \"major award\". What is it?",
    "answer": "A leg-shaped lamp",
    "choices": [
@@ -42,6 +44,7 @@
    "step": 1,
    "category": "TV",
    "difficulty": 1,
+   "pack": 4,
    "prompt": "In the first episode of \"The Office\", Jim hides Dwight's stapler inside what?",
    "answer": "Jell-O",
    "choices": [
@@ -58,6 +61,7 @@
    "step": 1,
    "category": "Christmas Movies",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "In \"Elf\", what does Buddy pour all over his spaghetti?",
    "answer": "Maple syrup",
    "choices": [
@@ -75,6 +79,7 @@
    "step": 1,
    "category": "Geography",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "What is the smallest country in the world by area?",
    "answer": "Vatican City",
    "choices": [
@@ -92,6 +97,7 @@
    "step": 2,
    "category": "Food",
    "difficulty": 1,
+   "pack": 6,
    "prompt": "Marzipan is traditionally made from sugar and which ground nut?",
    "answer": "Almond",
    "choices": [
@@ -108,6 +114,7 @@
    "step": 2,
    "category": "Science",
    "difficulty": 1,
+   "pack": 4,
    "prompt": "How many bones does a typical adult human have?",
    "answer": "206",
    "choices": [
@@ -125,6 +132,7 @@
    "step": 2,
    "category": "Music",
    "difficulty": 1,
+   "pack": 7,
    "prompt": "\"Mr. Brightside\" was the debut single of which band?",
    "answer": "The Killers",
    "choices": [
@@ -142,6 +150,7 @@
    "step": 2,
    "category": "Geography",
    "difficulty": 1,
+   "pack": 1,
    "prompt": "What is the capital of Canada?",
    "answer": "Ottawa",
    "choices": [
@@ -160,6 +169,7 @@
    "step": 2,
    "category": "TV",
    "difficulty": 1,
+   "pack": 5,
    "prompt": "\"Stranger Things\" takes place in which fictional Indiana town?",
    "answer": "Hawkins",
    "choices": [
@@ -177,6 +187,7 @@
    "step": 3,
    "category": "History",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "Who was the first president to live in the White House?",
    "answer": "John Adams",
    "choices": [
@@ -194,6 +205,7 @@
    "step": 3,
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "Who voices the Grinch in the 2018 animated movie?",
    "answer": "Benedict Cumberbatch",
    "choices": [
@@ -211,6 +223,7 @@
    "step": 3,
    "category": "Christmas",
    "difficulty": 2,
+   "pack": 3,
    "prompt": "The poinsettia, the red Christmas plant, grows wild in which country?",
    "answer": "Mexico",
    "choices": [
@@ -229,6 +242,7 @@
    "step": 3,
    "category": "Geography",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "Which is the only U.S. state whose name is one syllable?",
    "answer": "Maine",
    "choices": [
@@ -245,6 +259,7 @@
    "step": 3,
    "category": "Geography",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "What is the largest desert in the world?",
    "answer": "Antarctica",
    "choices": [
@@ -262,6 +277,7 @@
    "step": 4,
    "category": "Video Games",
    "difficulty": 2,
+   "pack": 4,
    "prompt": "In the 1981 arcade game \"Donkey Kong\", what was Mario first called?",
    "answer": "Jumpman",
    "choices": [
@@ -280,6 +296,7 @@
    "step": 4,
    "category": "Christmas Movies",
    "difficulty": 2,
+   "pack": 6,
    "prompt": "What is the name of George Bailey's hometown in \"It's a Wonderful Life\"?",
    "answer": "Bedford Falls",
    "choices": [
@@ -298,6 +315,7 @@
    "step": 4,
    "category": "Science",
    "difficulty": 2,
+   "pack": 5,
    "prompt": "Under all that fur, what color is an adult polar bear's skin?",
    "answer": "Black",
    "choices": [
@@ -316,6 +334,7 @@
    "step": 4,
    "category": "Science",
    "difficulty": 2,
+   "pack": 2,
    "prompt": "Which animal is the only one known to poop cubes?",
    "answer": "Wombat",
    "choices": [
@@ -334,6 +353,7 @@
    "step": 4,
    "category": "Geography",
    "difficulty": 2,
+   "pack": 7,
    "prompt": "What is the national animal of Scotland?",
    "answer": "Unicorn",
    "choices": [
@@ -350,6 +370,7 @@
    "step": 5,
    "category": "Christmas Music",
    "difficulty": 3,
+   "pack": 5,
    "prompt": "Who recorded the original \"Santa Baby\" in 1953?",
    "answer": "Eartha Kitt",
    "choices": [
@@ -368,6 +389,7 @@
    "step": 5,
    "category": "Business",
    "difficulty": 3,
+   "pack": 6,
    "prompt": "Nintendo was founded in the 1800s. What did it make first?",
    "answer": "Playing cards",
    "choices": [
@@ -385,6 +407,7 @@
    "step": 5,
    "category": "Christmas TV",
    "difficulty": 3,
+   "pack": 4,
    "prompt": "Which horror movie star narrated the 1966 \"How the Grinch Stole Christmas!\"?",
    "answer": "Boris Karloff",
    "choices": [
@@ -402,6 +425,7 @@
    "step": 5,
    "category": "Christmas Music",
    "difficulty": 3,
+   "pack": 2,
    "prompt": "In 1965, two Gemini 6 astronauts played the first song in space. Which song?",
    "answer": "Jingle Bells",
    "choices": [
@@ -421,6 +445,7 @@
    "step": 5,
    "category": "Science",
    "difficulty": 3,
+   "pack": 7,
    "prompt": "Which planet takes longer to spin around once than to go around the Sun?",
    "answer": "Venus",
    "choices": [
@@ -438,6 +463,7 @@
    "step": 6,
    "category": "Christmas Music",
    "difficulty": 3,
+   "pack": 6,
    "prompt": "\"Do You Hear What I Hear?\" was written in response to which event?",
    "answer": "The Cuban Missile Crisis",
    "choices": [
@@ -455,6 +481,7 @@
    "step": 6,
    "category": "Christmas History",
    "difficulty": 3,
+   "pack": 7,
    "prompt": "The 1826 Eggnog Riot, a drunken Christmas party gone wrong, broke out where?",
    "answer": "West Point",
    "choices": [
@@ -472,6 +499,7 @@
    "step": 6,
    "category": "Business",
    "difficulty": 3,
+   "pack": 4,
    "prompt": "In 1952, what became the first toy ever advertised on TV?",
    "answer": "Mr. Potato Head",
    "choices": [
@@ -489,6 +517,7 @@
    "step": 6,
    "category": "Geography",
    "difficulty": 3,
+   "pack": 5,
    "prompt": "The point on Earth's surface farthest from the planet's center is a mountaintop in which country?",
    "answer": "Ecuador",
    "choices": [
@@ -507,6 +536,7 @@
    "step": 6,
    "category": "Food",
    "difficulty": 3,
+   "pack": 2,
    "prompt": "Food historians trace the croissant back to a crescent-shaped pastry from which country?",
    "answer": "Austria",
    "choices": [
@@ -517,6 +547,235 @@
    "fact": "The kipferl reached Paris with a Viennese bakery in the late 1830s.",
    "source": "https://en.wikipedia.org/wiki/Croissant",
    "verified": "source",
+   "reserve": true
+  },
+  {
+   "id": "cb-joey",
+   "mechanic": "climb",
+   "category": "Science",
+   "difficulty": 1,
+   "pack": 2,
+   "prompt": "What is a baby kangaroo called?",
+   "answer": "Joey",
+   "choices": [
+    "Kit",
+    "Cub",
+    "Pup"
+   ],
+   "fact": "A newborn one is about the size of a jelly bean.",
+   "source": "https://en.wikipedia.org/wiki/Kangaroo",
+   "verified": "source",
+   "step": 1,
+   "reserve": true
+  },
+  {
+   "id": "cb-clownfish",
+   "mechanic": "climb",
+   "category": "Movies",
+   "difficulty": 1,
+   "pack": 3,
+   "prompt": "In \"Finding Nemo\", what kind of fish is Nemo?",
+   "answer": "Clownfish",
+   "choices": [
+    "Blue tang",
+    "Goldfish",
+    "Angelfish"
+   ],
+   "fact": "Dory is the blue tang.",
+   "source": "https://en.wikipedia.org/wiki/Finding_Nemo",
+   "verified": "source",
+   "step": 1,
+   "reserve": true
+  },
+  {
+   "id": "cb-mojito",
+   "mechanic": "climb",
+   "category": "Food",
+   "difficulty": 1,
+   "pack": 3,
+   "prompt": "Which spirit goes in a mojito?",
+   "answer": "Rum",
+   "choices": [
+    "Vodka",
+    "Gin",
+    "Tequila"
+   ],
+   "fact": "The rest is lime, mint, sugar and soda water.",
+   "source": "https://en.wikipedia.org/wiki/Mojito",
+   "verified": "source",
+   "step": 2,
+   "reserve": true
+  },
+  {
+   "id": "cb-bullseye",
+   "mechanic": "climb",
+   "category": "Movies",
+   "difficulty": 1,
+   "pack": 2,
+   "prompt": "In \"Toy Story 2\", what is the name of Woody's horse?",
+   "answer": "Bullseye",
+   "choices": [
+    "Buckshot",
+    "Dusty",
+    "Lucky"
+   ],
+   "fact": "He never says a word.",
+   "source": "https://en.wikipedia.org/wiki/Toy_Story_2",
+   "verified": "source",
+   "step": 2,
+   "reserve": true
+  },
+  {
+   "id": "cb-scranton",
+   "mechanic": "climb",
+   "category": "TV",
+   "difficulty": 1,
+   "pack": 1,
+   "prompt": "Michael Scott runs the Dunder Mifflin branch in which Pennsylvania city?",
+   "answer": "Scranton",
+   "choices": [
+    "Allentown",
+    "Harrisburg",
+    "Erie"
+   ],
+   "fact": "The opening credits use real shots of the city.",
+   "source": "https://en.wikipedia.org/wiki/The_Office_(American_TV_series)",
+   "verified": "source",
+   "step": 3,
+   "reserve": true
+  },
+  {
+   "id": "cb-plaza",
+   "mechanic": "climb",
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "pack": 2,
+   "prompt": "In \"Home Alone 2\", Kevin uses his dad's credit card to check into which New York hotel?",
+   "answer": "The Plaza",
+   "choices": [
+    "The Waldorf Astoria",
+    "The Ritz-Carlton",
+    "The St. Regis"
+   ],
+   "fact": "Tim Curry plays the suspicious concierge.",
+   "source": "https://en.wikipedia.org/wiki/Home_Alone_2:_Lost_in_New_York",
+   "verified": "source",
+   "step": 3,
+   "reserve": true
+  },
+  {
+   "id": "cb-twinkie",
+   "mechanic": "climb",
+   "category": "Food",
+   "difficulty": 2,
+   "pack": 1,
+   "prompt": "What flavor was the cream inside the original Twinkies?",
+   "answer": "Banana",
+   "choices": [
+    "Strawberry",
+    "Lemon",
+    "Chocolate"
+   ],
+   "fact": "Banana shortages during World War II forced the switch to vanilla.",
+   "source": "https://en.wikipedia.org/wiki/Twinkie",
+   "verified": "source",
+   "step": 4,
+   "reserve": true,
+   "clash": "sp-banana-berry"
+  },
+  {
+   "id": "cb-zero",
+   "mechanic": "climb",
+   "category": "Christmas Movies",
+   "difficulty": 2,
+   "pack": 3,
+   "prompt": "In \"The Nightmare Before Christmas\", what is the name of Jack Skellington's ghost dog?",
+   "answer": "Zero",
+   "choices": [
+    "Bones",
+    "Spooky",
+    "Shadow"
+   ],
+   "fact": "His glowing nose is a tiny jack-o'-lantern.",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Nightmare_Before_Christmas_characters",
+   "verified": "source",
+   "step": 4,
+   "reserve": true
+  },
+  {
+   "id": "cb-barbie",
+   "mechanic": "climb",
+   "category": "History",
+   "difficulty": 3,
+   "pack": 3,
+   "prompt": "According to Mattel, what is Barbie's last name?",
+   "answer": "Roberts",
+   "choices": [
+    "Carson",
+    "Miller",
+    "Handler"
+   ],
+   "fact": "Her full name is Barbara Millicent Roberts. Ruth Handler created her.",
+   "source": "https://www.fox13seattle.com/news/barbie-has-a-last-name-and-the-internet-is-going-crazy",
+   "verified": "source",
+   "step": 5,
+   "reserve": true
+  },
+  {
+   "id": "cb-qtips",
+   "mechanic": "climb",
+   "category": "Business",
+   "difficulty": 3,
+   "pack": 1,
+   "prompt": "According to the company, what does the Q in \"Q-tips\" stand for?",
+   "answer": "Quality",
+   "choices": [
+    "Quick",
+    "Quilted",
+    "Quiet"
+   ],
+   "fact": "They were first sold as Baby Gays.",
+   "source": "https://www.straightdope.com/21341723/why-do-they-call-cotton-swabs-q-tips",
+   "verified": "source",
+   "step": 5,
+   "reserve": true
+  },
+  {
+   "id": "cb-forty",
+   "mechanic": "climb",
+   "category": "Words",
+   "difficulty": 3,
+   "pack": 1,
+   "prompt": "Which is the only number whose letters are in alphabetical order when you spell it out?",
+   "answer": "Forty",
+   "choices": [
+    "Eight",
+    "Sixty",
+    "Ninety"
+   ],
+   "fact": "F, O, R, T, Y.",
+   "source": "https://proofwiki.org/wiki/Letters_of_Names_of_Numbers_in_Alphabetical_Order",
+   "verified": "source",
+   "step": 6,
+   "reserve": true
+  },
+  {
+   "id": "cb-ebay",
+   "mechanic": "climb",
+   "category": "Tech",
+   "difficulty": 3,
+   "pack": 3,
+   "prompt": "What was the first item ever sold on eBay, back in 1995?",
+   "answer": "A broken laser pointer",
+   "choices": [
+    "A used textbook",
+    "A Beanie Baby",
+    "A signed baseball"
+   ],
+   "fact": "It went for $14.83. The buyer knew it was broken.",
+   "source": "https://ebayinc.com/stories/news/meet-the-buyer-of-the-broken-laser-pointer",
+   "verified": "source",
+   "step": 6,
    "reserve": true
   }
  ]

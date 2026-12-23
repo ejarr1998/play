@@ -5,6 +5,7 @@ import {
 } from '../lib/climb';
 import { questionsForRound } from '../lib/bank';
 import { db, serverNow } from '../lib/firebase';
+import { isRobot, robotUid } from '../lib/robots';
 import { shuffle } from '../lib/teams';
 import type { AnswerValue, ClimbChoice, ClimbQuestion, ClimbState, Suggestion, TeamId } from '../lib/types';
 import type { HostEngine } from './engine';
@@ -16,9 +17,6 @@ export const PLAYTEST_STARTS = {
   ahead: { label: "You're first", scores: [6200, 5200, 4300, 3100] },
 } as const;
 export type PlaytestStart = keyof typeof PLAYTEST_STARTS;
-
-const BOT_NAMES: Record<TeamId, string> = { t0: 'Robot Dasher', t1: 'Robot Comet', t2: 'Robot Blitzen', t3: 'Robot Vixen' };
-const botUid = (t: TeamId) => `bot-${t}`;
 
 type Votes = Record<string, Suggestion> | null;
 
@@ -61,34 +59,23 @@ export class ClimbRound {
       if (e.state.phase !== 'lobby') return;
       const ids = e.activeTeamIds();
       const isHuman = (t: TeamId) => Object.keys(e.teams[t]?.members ?? {}).some((u) => e.players[u]);
-      const bots = ids.filter((t) => !isHuman(t));
-      const paths: Record<string, unknown> = {};
-      for (const t of bots) {
-        paths[`players/${botUid(t)}`] = { name: BOT_NAMES[t], joinedAt: serverNow(), online: true };
-        paths[`teams/${t}/members`] = { [botUid(t)]: true };
-        paths[`teams/${t}/captain`] = botUid(t);
-      }
-      const order = [...ids.filter(isHuman), ...bots];
+      const paths: Record<string, unknown> = e.robots.fill();
+      const order = [...ids.filter(isHuman), ...ids.filter((t) => !isHuman(t))];
       const scores: Partial<Record<TeamId, number>> = {};
       order.forEach((t, i) => {
         scores[t] = PLAYTEST_STARTS[this.start].scores[i]!;
         paths[`teams/${t}/score`] = scores[t];
       });
-      e.priv.bots = bots;
       e.priv.game = 1;
       await e.write(paths);
       await this.begin(scores);
     });
   }
 
-  removeBot(t: TeamId) {
-    return { [`players/${botUid(t)}`]: null, [`teams/${t}/members/${botUid(t)}`]: null, [`teams/${t}/captain`]: null };
-  }
-
   /** The title card. Called with the scores from the rest of the night. */
   async begin(scores = this.engine.scores()) {
     const e = this.engine;
-    const pool = e.pool.filter((q): q is ClimbQuestion => q.mechanic === 'climb' && !(e.playtest && q.reserve));
+    const pool = e.playable().filter((q): q is ClimbQuestion => q.mechanic === 'climb' && !(e.playtest && q.reserve));
     const qs = pickClimb(pool, e.lastPlayed);
     if (qs.length < CLIMB_STEPS) {
       await e.setState({ phase: 'over', deadline: null });
@@ -262,7 +249,7 @@ export class ClimbRound {
 
   private async openTie(teams: TeamId[]) {
     const e = this.engine;
-    const q = questionsForRound(e.pool, 'closest', 1, { exclude: new Set(Object.keys(e.priv.used)), lastPlayed: e.lastPlayed })[0];
+    const q = questionsForRound(e.playable(), 'closest', 1, { exclude: new Set(Object.keys(e.priv.used)), lastPlayed: e.lastPlayed })[0];
     if (!q || q.mechanic !== 'closest') return this.end();
     e.priv.used[q.id] = true;
     e.priv.finalId = q.id;
@@ -353,7 +340,8 @@ export class ClimbRound {
     const pq = s.question;
     if (!pq?.stage) return;
     const best = Math.max(...e.activeTeamIds().map((t) => this.total(t)));
-    for (const t of e.priv.bots ?? []) {
+    for (const t of e.activeTeamIds()) {
+      if (!isRobot(e.teams[t]!.captain)) continue;
       if (pq.stage === 'tie' && !this.climb.tie?.teams.includes(t)) continue;
       let value: AnswerValue;
       if (pq.stage === 'choose') value = botChoice({ step: pq.number, pot: this.climb.pot[t] ?? 0, total: this.total(t), best, value: pq.value ?? 0 });
@@ -367,8 +355,8 @@ export class ClimbRound {
       const wait = 2500 + Math.random() * 6500;
       this.timers.push(
         setTimeout(() => {
-          if (e.state.question?.key !== pq.key || e.state.phase !== 'question' || e.answers[t]?.locked) return;
-          void e.write({ [`answers/${pq.key}/${t}`]: { value, by: botUid(t), locked: true, at: serverNow() } });
+          if (e.state.question?.key !== pq.key || e.state.phase !== 'question' || e.answers[t]?.locked || !isRobot(e.teams[t]?.captain)) return;
+          void e.write({ [`answers/${pq.key}/${t}`]: { value, by: robotUid(t), locked: true, at: serverNow() } });
         }, wait),
       );
     }

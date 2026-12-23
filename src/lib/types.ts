@@ -8,6 +8,8 @@ interface QuestionBase {
   category: string;
   /** 1 = easy, 2 = medium, 3 = hard */
   difficulty: 1 | 2 | 3;
+  /** Which pack it belongs to. A pack is one whole game. Without one, normal games never ask it. */
+  pack?: number;
   prompt: string;
   /** Shown on the TV after the reveal. Keep it short. */
   fact?: string;
@@ -217,6 +219,8 @@ export interface GameState {
   /** Which final this game ends with. */
   finale?: Finale;
   climb?: ClimbState | null;
+  /** The host opened another room: phones still here follow it. `at` is server time. */
+  next?: { code: string; at: number } | null;
 }
 
 /** A captain's team answer. Value shape depends on the mechanic. */

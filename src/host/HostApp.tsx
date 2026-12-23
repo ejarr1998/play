@@ -23,10 +23,12 @@ import { ClimbScreen } from './screens/Climb';
 import { GameOver } from './screens/GameOver';
 
 const HOST_ROOM = 'play:hostRoom';
+const PRACTICE_ROOM = 'play:practiceRoom';
 const PLAYTEST_ROOM = 'play:climbRoom';
 
 /** Questions marked "cut" on the review page are left out of the game. */
-async function loadPlayablePool(): Promise<Question[]> {
+async function loadPlayablePool(practice: boolean): Promise<Question[]> {
+  if (practice) return (await Promise.all([loadBank('/practice.json'), ensureUser()]))[0];
   const [main, climb] = await Promise.all([loadBank(), loadBank('/climb.json'), ensureUser()]);
   const bank = [...main, ...climb];
   try {
@@ -38,12 +40,16 @@ async function loadPlayablePool(): Promise<Question[]> {
   return bank;
 }
 
-/** `/host?final=wager` still ends the game with the Final Wager. */
-const finaleOf = (playtest: boolean) => (!playtest && new URLSearchParams(location.search).get('final') === 'wager' ? 'wager' : 'climb');
+/** `/host?final=wager` still ends the real game with the Final Wager. */
+const finaleOf = (real: boolean) => (real && new URLSearchParams(location.search).get('final') === 'wager' ? 'wager' : 'climb');
 
-/** `playtest` (the /climb page) goes straight to Push Your Luck, with robots on empty teams. */
-export default function HostApp({ playtest = false }: { playtest?: boolean }) {
-  const roomKey = playtest ? PLAYTEST_ROOM : HOST_ROOM;
+/**
+ * Every game plays one pack of questions, picked in the lobby.
+ * `practice` (the /practice page) is the same game with its own packs.
+ * `playtest` (the /climb page) goes straight to Push Your Luck. Both put robots on empty teams.
+ */
+export default function HostApp({ practice = false, playtest = false }: { practice?: boolean; playtest?: boolean }) {
+  const roomKey = practice ? PRACTICE_ROOM : playtest ? PLAYTEST_ROOM : HOST_ROOM;
   const [engine, setEngine] = useState<HostEngine | null>(null);
   const [pool, setPool] = useState<Question[] | null>(null);
   const [error, setError] = useState('');
@@ -52,16 +58,16 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
   const [, rerender] = useReducer((x: number) => x + 1, 0);
 
   useEffect(() => {
-    document.title = 'Operation Play · TV';
+    document.title = practice ? 'Operation Play · Practice' : 'Operation Play · TV';
     let live = true;
     (async () => {
       try {
-        const p = await loadPlayablePool();
+        const p = await loadPlayablePool(practice);
         if (!live) return;
         setPool(p);
         const code = localStorage.getItem(roomKey);
         if (code) {
-          const e = await HostEngine.resume(code, p, { playtest, finale: finaleOf(playtest) });
+          const e = await HostEngine.resume(code, p, { practice, playtest, finale: finaleOf(!practice && !playtest) });
           if (e && live && e.state.phase !== 'over') setEngine(e);
           else e?.dispose();
         }
@@ -74,7 +80,7 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
     return () => {
       live = false;
     };
-  }, [playtest, roomKey]);
+  }, [practice, playtest, roomKey]);
 
   useEffect(() => {
     if (!engine) return;
@@ -105,8 +111,10 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
     }
     try {
       engine?.dispose();
-      const e = await HostEngine.create(pool, { playtest, finale: finaleOf(playtest) });
+      const e = await HostEngine.create(pool, { practice, playtest, finale: finaleOf(!practice && !playtest) });
+      const old = engine?.code ?? localStorage.getItem(roomKey);
       localStorage.setItem(roomKey, e.code);
+      if (old) await e.bringFrom(old).catch(() => {}); // expired or not ours any more
       await lit;
       // The lights stay on until the lobby is showing, so the tree doesn't go dark in the cross-fade.
       const show = () => {
@@ -119,20 +127,23 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
       setError(err instanceof Error ? err.message : String(err));
       setLighting(false);
     }
-  }, [pool, engine, unlockAudio, playtest, roomKey]);
+  }, [pool, engine, unlockAudio, practice, playtest, roomKey]);
 
   if (!engine) {
     return (
       <Stage bleed>
         <Splash
-          eyebrow={playtest ? 'Playtest · final round only' : 'Christmas Trivia · 2026'}
+          eyebrow={practice ? 'Practice game · separate questions' : playtest ? 'Playtest · final round only' : 'Christmas Trivia · 2026'}
+          accent={practice ? 'var(--mint)' : undefined}
           title={playtest ? ['Push', 'Your Luck'] : ['Operation', 'Play']}
-          button="Open the lobby"
+          button={practice ? 'Open the practice lobby' : 'Open the lobby'}
           ready={!!pool && !resuming}
           lighting={lighting}
           error={error}
           onStart={newGame}
-        />
+        >
+          <a className="splash-link" href={practice ? '/host' : '/practice'}>{practice ? 'Go to the real game' : 'Play a practice game first'}</a>
+        </Splash>
       </Stage>
     );
   }
@@ -197,6 +208,9 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
       <div key={s.phase + (s.question?.key ?? '')} className={s.phase !== 'lobby' ? 'tv-frost' : undefined} style={{ position: 'absolute', inset: 0 }}>
         {screen}
       </div>
+      {practice && s.phase !== 'lobby' && (
+        <span className="tag" style={{ position: 'absolute', left: engine.climb.active() ? 780 : '50%', top: 12, transform: 'translateX(-50%)', zIndex: 80, background: 'var(--mint)' }}>Practice</span>
+      )}
       <HostControls engine={engine} onUnlock={unlockAudio} />
     </Stage>
   );

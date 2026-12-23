@@ -152,6 +152,11 @@ export function questionsForRound(pool: Question[], mechanic: Mechanic, count: n
   return out;
 }
 
+/** The packs in a pool, in order. */
+export function packsIn(pool: Question[]): number[] {
+  return [...new Set(pool.flatMap((q) => q.pack ?? []))].sort((a, b) => a - b);
+}
+
 /** How many questions of a mechanic have never been played (and aren't in this game). */
 export function freshCount(pool: Question[], mechanic: Mechanic, exclude: Set<string>, lastPlayed: (id: string) => number) {
   return pool.filter((q) => q.mechanic === mechanic && !exclude.has(q.id) && !lastPlayed(q.id)).length;

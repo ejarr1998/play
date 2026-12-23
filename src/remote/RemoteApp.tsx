@@ -75,6 +75,11 @@ function Paired({ code, uid }: { code: string; uid: string }) {
   const room = useRoom(code);
   useEffect(() => keepAwake(), []);
   const playing = !!room.players[uid];
+  // The TV opened a new room and kept this phone paired: move the remote there.
+  const next = room.state?.next?.code;
+  useEffect(() => {
+    if (next && next !== code) location.replace(`/remote?code=${next}`);
+  }, [next, code]);
   return (
     <Page>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

@@ -10,8 +10,10 @@ export const LIGHT_UP_MS = 2300;
  * The opening screen: a dark tree in front of the moon. Starting the game lights it from the
  * bottom branch to the star, and the title then glides into its place in the lobby.
  */
-export function Splash({ eyebrow, title, button, ready, lighting, error, onStart, children }: {
+export function Splash({ eyebrow, accent = 'rgba(247,243,234,.85)', title, button, ready, lighting, error, onStart, children }: {
   eyebrow: string;
+  /** Eyebrow color. */
+  accent?: string;
   title: [string, string];
   button: string;
   ready: boolean;
@@ -33,7 +35,7 @@ export function Splash({ eyebrow, title, button, ready, lighting, error, onStart
     <div className={lighting ? 'splash lit' : 'splash'} style={{ position: 'absolute', inset: 0 }}>
       <SplashScene />
       <div style={{ position: 'absolute', left: 72, top: 0, bottom: 0, width: 720, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', paddingBottom: 112 }}>
-        <span className="enter" style={{ fontSize: 19, fontWeight: 700, letterSpacing: '.28em', textTransform: 'uppercase', color: 'rgba(247,243,234,.85)' }}>{eyebrow}</span>
+        <span className="enter" style={{ fontSize: 19, fontWeight: 700, letterSpacing: '.28em', textTransform: 'uppercase', color: accent }}>{eyebrow}</span>
         <h1 className="display tv-title enter" style={{ margin: '18px 0 0 -6px', fontSize: 152, lineHeight: 0.88, color: 'var(--gold)', textShadow: '0 0 60px rgba(240,185,65,.35), 0 4px 0 rgba(0,0,0,.35)', animationDelay: '90ms' }}>
           {title[0]}
           <br />

@@ -6,6 +6,9 @@ Christmas party trivia for 6 to 12 people. The TV runs the show; everyone plays 
 
 - **TV:** open `/host` on a laptop plugged into the TV. Sound comes from the TV.
 - **Phones:** scan the QR code on the TV (or go to the site and type the 4-letter room code).
+- **Packs:** the questions come in seven packs, each a whole game ending in Push Your Luck. Pick one in the lobby; the next unplayed pack is picked for you, and each shows New or Played. Packs hold a few extra Speed Round questions, so replaying one isn't identical.
+- **Practice:** open `/practice` instead of `/host`. Same game, different questions (`public/practice.json`), ending in Push Your Luck. The questions come in three packs, each exactly one whole game; pick one in the lobby. After a game the next unplayed pack is picked for you. And robots play any team without a person on it, so one phone is enough. It never uses up questions in the real game.
+- **After a game:** phones that stay on the final screen follow the TV, both to the next game and to a new room. Leave game (final screen and lobby) takes a player off their team.
 - **Question review:** `/review` lists every question with its answer and source. Mark each one Keep, Fix or Cut. Cut questions are left out of games straight away.
 
 ## The game
@@ -22,7 +25,7 @@ Up to 4 teams; a player on their own is a team of one. Each team has a captain. 
 
 The host can change how many questions each round has in the lobby.
 
-**No repeats, good mix.** The TV laptop remembers every question it has shown, so back-to-back games (even in a new room) get fresh questions until a round runs out; then it reuses the ones played longest ago, and the lobby says so. Each round spreads its questions across topics (Christmas, Indiana, sports, pop culture, history and science, food), avoids the same topic twice in a row, and leans away from topics the game has already had.
+**No repeats, good mix.** The TV laptop remembers every question it has shown, so back-to-back games (even in a new room) move on to the next unplayed pack. Replaying a pack uses its unseen questions first, then repeats, and the lobby says so. Each round spreads its questions across topics (Christmas, Indiana, sports, pop culture, history and science, food), avoids the same topic twice in a row, and leans away from topics the game has already had.
 
 ### Host keys (TV)
 
@@ -58,6 +61,7 @@ The emulators need Java 21 or newer. `npm run dev` (without `:emu`) talks to the
 npm test            # scoring, bank validation, question content
 npm run test:rules  # security rules, run against the emulators
 npm run e2e         # full game with one TV and five phones (needs emulators + dev:emu running, and Playwright)
+npm run e2e:practice # practice game with one phone against robots (same setup)
 ```
 
 ## Deploying
@@ -84,15 +88,16 @@ To deploy by hand instead: `npx firebase login`, then `npm run deploy`.
 - Firebase Realtime Database for live state. The TV's browser is the game engine (`src/host/engine.ts`): it holds the answers privately, scores, and writes the public state. Phones write only their own suggestions, answers, buzzes and wagers, and `database.rules.json` enforces who may write what and when.
 - Fair buzzing: each phone stamps its press in server time, corrected for its clock offset, and the engine orders buzzes by press time (capped at 1 second of latency credit).
 - All animations are timed from the server time each phase began, so the TV and every phone hit the big moments together. Sounds are synthesized in the browser (no audio files).
-- Questions live in `public/questions.json`. `npm test` validates every question.
+- Questions live in `public/questions.json` and `public/climb.json`. `pack` (1 to 7) says which game a question belongs to; ones without a pack are only for the Final Wager and `/climb`, or sit out because they repeat or spoil another question (practice ones in `public/practice.json`). `npm test` validates every question.
 
 ## Push Your Luck (the final round)
 
 Open `/climb` on the TV to play only this round. Robots take any team nobody joins. Rules and point
 values are in `src/lib/climb.ts`, the round itself in `src/host/climb.ts`, and the questions in
 `public/climb.json` (the ones marked `reserve` are kept out of playtests). It uses the same database
-paths and rules as every other round. `/host?final=wager` ends the game with the older Final Wager
-instead; `DEFAULT_FINALE` in `src/lib/bank.ts` sets which one is normal.
+paths and rules as every other round. Practice games end with it too, using their own questions from
+`public/practice.json`. `/host?final=wager` ends the game with the older Final Wager instead;
+`DEFAULT_FINALE` in `src/lib/bank.ts` sets which one is normal.
 
 The round opens with a title card, then a 29-second how-to-play (`src/host/screens/ClimbHowTo.tsx`,
 timings in `HOW_TIMING`) and a rules card that waits for the host. Next skips the how-to; H replays it.

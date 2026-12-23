@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { onValue, ref, set } from 'firebase/database';
-import { MECHANIC_LABEL, validateQuestion } from '../lib/bank';
+import { MECHANIC_LABEL, packsIn, validateQuestion } from '../lib/bank';
 import { db, ensureUser } from '../lib/firebase';
 import type { Mechanic, Question, QuestionBank } from '../lib/types';
 
 type Verdict = 'keep' | 'cut' | 'fix';
 type StatusFilter = 'all' | 'todo' | Verdict;
 
-const MECHANICS: Mechanic[] = ['closest', 'ranked', 'speed', 'survey', 'final'];
+const MECHANICS: Mechanic[] = ['closest', 'ranked', 'speed', 'survey', 'climb', 'final'];
 const VERDICT_COLOR: Record<Verdict, string> = { keep: 'var(--mint)', cut: 'var(--red)', fix: 'var(--gold)' };
 const DIFF = ['', 'Easy', 'Medium', 'Hard'];
 
@@ -24,16 +24,19 @@ export default function ReviewApp() {
   const [mech, setMech] = useState<Mechanic | 'all'>('all');
   const [status, setStatus] = useState<StatusFilter>('todo');
   const [category, setCategory] = useState('all');
+  const [pack, setPack] = useState('all');
 
   useEffect(() => {
     document.title = 'Operation Play · Question review';
     let subs: (() => void)[] = [];
     (async () => {
       try {
-        const res = await fetch('/questions.json', { cache: 'no-cache' });
-        if (!res.ok) throw new Error(`Could not load questions (${res.status})`);
-        const data = (await res.json()) as QuestionBank;
-        setBank(data.questions);
+        const load = async (url: string) => {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (!res.ok) throw new Error(`Could not load questions (${res.status})`);
+          return ((await res.json()) as QuestionBank).questions;
+        };
+        setBank((await Promise.all([load('/questions.json'), load('/climb.json')])).flat());
         await ensureUser();
         subs = [
           onValue(ref(db, 'review'), (s) => setVerdicts(s.val() ?? {})),
@@ -54,9 +57,10 @@ export default function ReviewApp() {
         (q) =>
           (mech === 'all' || q.mechanic === mech) &&
           (category === 'all' || q.category === category) &&
+          (pack === 'all' || String(q.pack ?? 'none') === pack) &&
           (status === 'all' || (status === 'todo' ? !verdicts[q.id] : verdicts[q.id] === status)),
       ),
-    [bank, mech, category, status, verdicts],
+    [bank, mech, category, pack, status, verdicts],
   );
 
   if (error) return <Page><p style={{ color: 'var(--red)' }}>{error}</p></Page>;
@@ -109,6 +113,7 @@ export default function ReviewApp() {
       </table>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, position: 'sticky', top: 0, background: 'var(--bg)', padding: '10px 0', zIndex: 2 }}>
+        <Select label="Pack" value={pack} onChange={setPack} options={[['all', 'All packs'], ...packsIn(bank).map((n) => [String(n), `Pack ${n}`] as [string, string]), ['none', 'Not in a pack']]} />
         <Select label="Round" value={mech} onChange={(v) => { setMech(v as Mechanic | 'all'); setCategory('all'); }} options={[['all', 'All rounds'], ...MECHANICS.map((m) => [m, MECHANIC_LABEL[m]] as [string, string])]} />
         <Select label="Category" value={category} onChange={setCategory} options={[['all', 'All categories'], ...categories.map((c) => [c, c] as [string, string])]} />
         <Select label="Status" value={status} onChange={(v) => setStatus(v as StatusFilter)} options={[['todo', 'Not reviewed'], ['all', 'Everything'], ['keep', 'Kept'], ['fix', 'Needs a fix'], ['cut', 'Cut']]} />
@@ -153,6 +158,7 @@ function Card({ q, verdict, note }: { q: Question; verdict?: Verdict; note: stri
     <article style={{ background: 'var(--panel)', borderRadius: 18, padding: 18, display: 'flex', flexDirection: 'column', gap: 12, borderLeft: `5px solid ${verdict ? VERDICT_COLOR[verdict] : 'var(--line)'}` }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontSize: 13, color: 'var(--muted)' }}>
         <span style={{ fontWeight: 700, color: 'var(--text)' }}>{MECHANIC_LABEL[q.mechanic]}</span>
+        <span>· {q.pack ? `Pack ${q.pack}` : 'Not in a pack'}</span>
         <span>· {q.category}</span>
         <span>· {DIFF[q.difficulty]}</span>
         <span style={{ marginLeft: 'auto', fontFamily: 'monospace' }}>{q.id}</span>
