@@ -15,7 +15,8 @@
     "emulators": "firebase emulators:start --only auth,database",
     "e2e": "node tests/e2e/game.cjs",
     "e2e:practice": "node tests/e2e/practice.cjs",
-    "e2e:leave": "node tests/e2e/leave.cjs"
+    "e2e:leave": "node tests/e2e/leave.cjs",
+    "e2e:fishbowl": "node tests/e2e/fishbowl.cjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",
