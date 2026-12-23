@@ -108,11 +108,15 @@ export default function HostApp({ playtest = false }: { playtest?: boolean }) {
       const e = await HostEngine.create(pool, { playtest, finale: finaleOf(playtest) });
       localStorage.setItem(roomKey, e.code);
       await lit;
-      if (lit && document.startViewTransition) document.startViewTransition(() => flushSync(() => setEngine(e)));
-      else setEngine(e);
+      // The lights stay on until the lobby is showing, so the tree doesn't go dark in the cross-fade.
+      const show = () => {
+        setEngine(e);
+        setLighting(false);
+      };
+      if (lit && document.startViewTransition) document.startViewTransition(() => flushSync(show));
+      else show();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
-    } finally {
       setLighting(false);
     }
   }, [pool, engine, unlockAudio, playtest, roomKey]);
